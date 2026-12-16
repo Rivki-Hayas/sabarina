@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797462466433,
+      "tag": "0000_sabarina_clinic",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797462531639,
+      "tag": "0001_private_customer_profiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797462579913,
+      "tag": "0002_allow_block_after_warning",
+      "breakpoints": true
+    }
+  ]
+}

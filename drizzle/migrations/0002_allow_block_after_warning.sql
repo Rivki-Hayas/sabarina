@@ -1,0 +1,1 @@
+DROP TRIGGER IF EXISTS guard_block_overlap ON public.blocked_times; DROP FUNCTION IF EXISTS public.guard_block_overlap();

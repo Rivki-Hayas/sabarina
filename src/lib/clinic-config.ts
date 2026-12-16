@@ -1,0 +1,5 @@
+export const clinicConfig = { phone: '0548499731', whatsapp: '', address: '', about: '', webFontLicensed: false }; // להשלמה: פרטי הקליניקה האמיתיים בלבד
+export const treatmentNames = ['לייזר VECTUS רפואי','מזותרפיה','טיפולי פנים','טיפולי פלזמה','שעוות','מיקרובליידינג','הסרת שומות ונקודות חן','אפילציה','עיצוב גבות וריסים'];
+export const laserInstructions = ['יש להגיע לטיפול לאחר גילוח האזורים בגוף, מלבד הפנים והעורף.','להתקלח במים נעימים, פושרים עד קרים, ב-24 השעות שלאחר הטיפול.','לא לעשות פעילות גופנית מאומצת במשך 48 שעות.','לא להיחשף לשמש, כגון שיזוף, ים או בריכה, במשך 48 שעות.','למרוח קרם הגנה ומסנן קרינה.'];
+export function whatsappUrl(message: string) { return clinicConfig.whatsapp ? `https://wa.me/${clinicConfig.whatsapp.replace(/\D/g,'')}?text=${encodeURIComponent(message.slice(0,1000))}` : null; }
+export function pageHead(title: string, description: string) { return {meta:[{title},{name:'description',content:description},{property:'og:title',content:title},{property:'og:description',content:description},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}; }

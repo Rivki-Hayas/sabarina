@@ -1,23 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
-});
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { ArrowLeft, Sparkles, HeartHandshake, Leaf } from 'lucide-react';
+import { ContactButton, TreatmentCircles, LaserCard, logo, marble, cactus } from '@/components/clinic';
+import { pageHead, clinicConfig } from '@/lib/clinic-config';
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
+export const Route=createFileRoute('/')({head:()=>pageHead('סברינה | קוסמטיקה פרא רפואית','מרחב של שקט וטיפוח. גלי את טיפולי הקליניקה וקבעי תור.'),component:Index});
+function Index(){return <><section className="hero"><img className="marble-bg" src={marble.url} alt="" width="1440" height="1152" fetchPriority="high"/><div className="hero-content"><span className="hero-kicker"><span/> מקום לעצמך <span/></span><img className="hero-logo" src={logo.url} alt="סברינה, קוסמטיקה פרא רפואית" width="370" height="315"/><h1>הרגע שלך. היופי שבך.</h1><p>טיפול מדויק, יחס אישי, ומקום לעצור לרגע.</p><div className="hero-actions"><ContactButton/><Link to="/treatments" className="secondary">לצפייה בטיפולים<ArrowLeft size={18}/></Link></div><span className="hero-note">קביעת תורים אונליין תיפתח בקרוב</span></div><div className="hero-bottom"><span>טיפוח שמתחיל בך</span><span className="line"/><Leaf size={18}/><span className="line"/><span>מגע אישי בכל טיפול</span></div></section><section className="treatments-section section-wrap"><div className="section-heading"><span className="eyebrow">כל אחת והטיפול שלה</span><h2>מה נעשה בשבילך?</h2><p>מבחר טיפולים לפנים ולגוף, במקום אחד.</p></div><TreatmentCircles/><Link to="/treatments" className="text-link centered">כל הטיפולים <ArrowLeft size={18}/></Link></section><section className="about-section"><div className="about-inner"><div className="about-art"><img src={cactus.url} width="210" height="220" alt="סמל הצבר של סברינה" loading="lazy"/><span className="art-ring"/></div><div><span className="eyebrow">נעים להכיר</span><h2>מקום קטן.<br/>תשומת לב גדולה.</h2><p>{clinicConfig.about||'בקליניקה מחכה לך מרחב שקט לטיפוח הפנים והגוף. בחרי את הטיפול שמעניין אותך, ויחד נוכל להכיר את הצרכים שלך.'}</p><div className="about-values"><span><HeartHandshake size={22}/>יחס אישי</span><span><Sparkles size={22}/>תשומת לב לפרטים</span><span><Leaf size={22}/>זמן לעצמך</span></div><ContactButton label="בואי נדבר" className="text-link"/></div></div></section><section className="care-section section-wrap"><LaserCard/></section><section className="faq-section section-wrap"><div className="section-heading"><span className="eyebrow">כל מה שרצית לשאול</span><h2>לפני שאת מגיעה</h2></div><Accordion type="single" collapsible>{[['איך קובעים תור?','כרגע תוכלי להתקשר לקליניקה בטלפון 0548499731. קביעת תורים אונליין תיפתח לאחר שהקליניקה תעדכן את הטיפולים.'],['צריך להירשם כדי לקבוע תור?','לא. תוכלי לקבוע תור כאורחת, בלי לפתוח חשבון.'],['איך מתכוננים לטיפול לייזר?','יש להגיע לטיפול לאחר גילוח האזורים בגוף, מלבד הפנים והעורף. קראי גם את ההנחיות המלאות שמופיעות מעל.'],['איך בוחרים טיפול שמתאים לי?','פני לקליניקה לקבלת פרטים ושיחה אישית לפני בחירת הטיפול.']].map(([q,a],i)=><AccordionItem key={q} value={`q${i}`}><AccordionTrigger>{q}</AccordionTrigger><AccordionContent>{a}</AccordionContent></AccordionItem>)}</Accordion></section></>}

@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## App architecture
+- Use TanStack file routes and shared clinic UI; public reads use server functions and Query loaders, authenticated management relies on database RLS.
+- Keep brand tokens in src/styles.css and missing business details in src/lib/clinic-config.ts, to preserve the original supplied identity.
