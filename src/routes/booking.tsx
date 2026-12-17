@@ -49,6 +49,7 @@ function Booking() {
   const first = useRef(true);
   useEffect(() => { if (first.current) { first.current = false; return; } heading.current?.focus(); window.scrollTo({ top: 0 }); }, [step, done]);
 
+  const lastT = useRef(search.t); if (search.t) lastT.current = search.t;
   const service = services.find((s) => s.id === serviceId) ?? null;
   const duration = service?.duration_minutes ?? 0;
   const today = now ? todayIl(now) : null;
@@ -136,7 +137,7 @@ function Booking() {
           <h2>{s.name}</h2>
           {s.description?.trim() && <p className="clamp">{s.description}</p>}
           <div className="meta-row"><span><Clock3 size={16} />{s.duration_minutes} דקות</span><span><bdi>{fmtPrice(s.price ?? 0)}</bdi></span></div>
-          <div className="card-actions"><button className="primary" onClick={() => pickService(s.id)}>בחירה<span className="sr-only"> בטיפול {s.name}</span></button><button className="text-link" onClick={() => void navigate({ to: '.', search: (p) => ({ ...p, t: s.id }), resetScroll: false })}>לפרטים<span className="sr-only"> על {s.name}</span></button></div>
+          <div className="card-actions"><button className="primary" onClick={() => pickService(s.id)}>בחירה<span className="sr-only"> בטיפול {s.name}</span></button><button id={`details-${s.id}`} className="text-link" onClick={() => void navigate({ to: '.', search: (p) => ({ ...p, t: s.id }), resetScroll: false })}>לפרטים<span className="sr-only"> על {s.name}</span></button></div>
         </article>))}</div>}
 
       {step === 2 && <div>
@@ -169,7 +170,7 @@ function Booking() {
           {step === 3 && <button className="primary" type="submit" form="booking-form" disabled={pending} aria-busy={pending}>{pending ? 'שומרת…' : 'קביעת התור'}</button>}
         </div>
       </div>
-      <TreatmentModal service={services.find((s) => s.id === search.t) ?? null} open={!!search.t} onClose={closeModal} mode="select" onSelect={(s) => { closeModal(); pickService(s.id); }} />
+      <TreatmentModal returnFocusId={lastT.current ? `details-${lastT.current}` : undefined} service={services.find((s) => s.id === search.t) ?? null} open={!!search.t} onClose={closeModal} mode="select" onSelect={(s) => { closeModal(); pickService(s.id); }} />
     </div>
   );
 }
