@@ -21,12 +21,19 @@ function validate(ranges: R[]): string | null {
 }
 const mins = (ranges: R[]) => ranges.map((r) => ({ start: toMin(r.start), end: toMin(r.end) }));
 
+/** A new range starts where the last one ends, so it never overlaps by default. */
+function nextRange(ranges: R[]): R {
+  const last = Math.max(0, ...ranges.map((r) => toMin(r.end || '0:0')));
+  const start = Math.min(last, 22 * 60), f = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  return { start: f(start), end: f(Math.min(start + 120, 23 * 60 + 45)) };
+}
+
 function RangesEditor({ id, ranges, onChange }: { id: string; ranges: R[]; onChange: (r: R[]) => void }) {
   return <div className="ranges">{ranges.map((r, i) => <div key={i} className="range-row" role="group" aria-label={`טווח ${i + 1}`}>
     <label className="sr-only" htmlFor={`${id}-s${i}`}>משעה</label><input id={`${id}-s${i}`} className="field-input" type="time" step={900} value={r.start} onChange={(e) => onChange(ranges.map((x, j) => (j === i ? { ...x, start: e.target.value } : x)))} /><span aria-hidden="true">עד</span>
     <label className="sr-only" htmlFor={`${id}-e${i}`}>עד שעה</label><input id={`${id}-e${i}`} className="field-input" type="time" step={900} value={r.end} onChange={(e) => onChange(ranges.map((x, j) => (j === i ? { ...x, end: e.target.value } : x)))} />
     {ranges.length > 1 && <button className="icon-btn danger" type="button" aria-label={`מחיקת טווח ${i + 1}`} onClick={() => onChange(ranges.filter((_, j) => j !== i))}><Trash2 size={18} /></button>}
-  </div>)}<button className="text-link" type="button" onClick={() => onChange([...ranges, { start: '16:00', end: '20:00' }])}><Plus size={16} />טווח נוסף (למשל ערב)</button></div>;
+  </div>)}<button className="text-link" type="button" onClick={() => onChange([...ranges, nextRange(ranges)])}><Plus size={16} />טווח נוסף (למשל ערב)</button></div>;
 }
 
 function Hours() {

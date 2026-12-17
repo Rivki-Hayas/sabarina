@@ -32,3 +32,6 @@ use the editor.
 ## App architecture
 - Use TanStack file routes and shared clinic UI; public reads use server functions and Query loaders, authenticated management relies on database RLS.
 - Keep brand tokens in src/styles.css and missing business details in src/lib/clinic-config.ts, to preserve the original supplied identity.
+- Signed-in pages live under src/routes/_authenticated (client-only gate); /admin additionally checks is_admin, and management screens read and write through the browser client so RLS is the enforcement point.
+- Public service and hours reads go through src/lib/clinic.functions.ts; all clinic time maths goes through src/lib/time.ts (Asia/Jerusalem), never the device time zone.
+- Windows opened from public pages are URL search state (`t`, `p`) so the phone back button closes them; use the shared Modal (dialog on desktop, drawer on phones).

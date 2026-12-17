@@ -1,10 +1,10 @@
 # Current work
-- [x] Brand assets, base styles and home page.
-- [ ] Database: treatment detail fields, ordering, multi-range hours, special hours, cancel RPC, realtime.
-- [ ] Booking flow /booking (+ /book), confirmation, treatment detail popup.
-- [ ] Sign-in pages, /account (my appointments, cancel, edit, delete).
-- [ ] Admin: schedule, services, products, hours.
-- [ ] Product catalogue, privacy, accessibility pages.
-- [ ] Contact via email instead of WhatsApp (address pending from user); fewer contact referrals, self-service first.
-- [ ] Checks: concurrent booking, guest cannot read appointments, 360px.
-Waiting: clinic email address; real service prices/durations and activation; product content; address; first administrator account.
+- [x] Database: treatment detail fields, ordering, multi-range hours, special hours, cancel RPC, realtime.
+- [x] Booking flow /booking (+ /book), confirmation, treatment detail popup.
+- [x] Sign-in pages, /account (my appointments, cancel, edit, delete).
+- [x] Admin: schedule, services, products, hours.
+- [x] Product catalogue, privacy, accessibility pages.
+- [x] Checks: concurrent booking, guest/customer isolation, admin gate, 360px.
+- [ ] Contact by email: waiting for the clinic address (clinic-config `email`); phone is used until then.
+- [ ] Automatic emails to customers (confirmation, moved appointment): needs the clinic's own email domain and a customer email field.
+Waiting: clinic email address; real service prices/durations and activation; product content; address, owner name, accessibility details; first administrator account.
