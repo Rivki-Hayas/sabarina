@@ -158,32 +158,75 @@ export type Database = {
       }
       services: {
         Row: {
+          aftercare: string | null
           created_at: string
           description: string | null
           duration_minutes: number
           id: string
+          important_info: string | null
           is_active: boolean
           name: string
+          preparation: string | null
           price: number
+          sort_order: number
+          suitable_for: string | null
         }
         ComputedFields: never
         Insert: {
+          aftercare?: string | null
           created_at?: string
           description?: string | null
           duration_minutes: number
           id?: string
+          important_info?: string | null
           is_active?: boolean
           name: string
+          preparation?: string | null
           price: number
+          sort_order?: number
+          suitable_for?: string | null
         }
         Update: {
+          aftercare?: string | null
           created_at?: string
           description?: string | null
           duration_minutes?: number
           id?: string
+          important_info?: string | null
           is_active?: boolean
           name?: string
+          preparation?: string | null
           price?: number
+          sort_order?: number
+          suitable_for?: string | null
+        }
+        Relationships: []
+      }
+      special_hours: {
+        Row: {
+          created_at: string
+          date: string
+          end_time: string
+          id: string
+          is_working: boolean
+          start_time: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          date: string
+          end_time: string
+          id?: string
+          is_working?: boolean
+          start_time: string
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          end_time?: string
+          id?: string
+          is_working?: boolean
+          start_time?: string
         }
         Relationships: []
       }
@@ -233,6 +276,24 @@ export type Database = {
           service_name: string
         }[]
       }
+      cancel_my_appointment: {
+        Args: { appointment_id: string }
+        Returns: undefined
+      }
+      day_windows: {
+        Args: { target_date: string }
+        Returns: {
+          win_end: string
+          win_start: string
+        }[]
+      }
+      get_busy_range: {
+        Args: { from_date: string; to_date: string }
+        Returns: {
+          slot_end: string
+          slot_start: string
+        }[]
+      }
       get_busy_slots: {
         Args: { target_date: string }
         Returns: {
@@ -241,6 +302,43 @@ export type Database = {
         }[]
       }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      list_public_services: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          aftercare: string
+          description: string
+          duration_minutes: number
+          id: string
+          important_info: string
+          is_active: boolean
+          name: string
+          preparation: string
+          price: number
+          sort_order: number
+          suitable_for: string
+        }[]
+      }
+      my_appointments: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          end_time: string
+          id: string
+          service_active: boolean
+          service_id: string
+          service_name: string
+          start_time: string
+          status: string
+        }[]
+      }
+      set_day_hours: {
+        Args: { p_closed: boolean; p_day: number; p_ranges: Json }
+        Returns: undefined
+      }
+      set_special_hours: {
+        Args: { p_closed: boolean; p_date: string; p_ranges: Json }
+        Returns: undefined
+      }
+      timemultirange: { Args: Record<PropertyKey, never>; Returns: unknown }
     }
     Enums: {
       [_ in never]: never

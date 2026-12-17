@@ -1,9 +1,10 @@
 # Current work
-- [x] Brand assets, base styles and home page; desktop and 360px checks.
-- [ ] Lovable Cloud schema, booking functions, policies and storage; security checks.
-- [ ] Three-step appointment flow and confirmation; booking rule tests.
-- [ ] Protected management screens.
-- [ ] Product catalogue and optional customer account.
-- [ ] Final runtime checks and setup instructions.
-- [ ] Replace all WhatsApp actions with telephone calls (0548499731).
-Waiting: real service prices/durations and activation; product content; contact address; first administrator account.
+- [x] Brand assets, base styles and home page.
+- [ ] Database: treatment detail fields, ordering, multi-range hours, special hours, cancel RPC, realtime.
+- [ ] Booking flow /booking (+ /book), confirmation, treatment detail popup.
+- [ ] Sign-in pages, /account (my appointments, cancel, edit, delete).
+- [ ] Admin: schedule, services, products, hours.
+- [ ] Product catalogue, privacy, accessibility pages.
+- [ ] Contact via email instead of WhatsApp (address pending from user); fewer contact referrals, self-service first.
+- [ ] Checks: concurrent booking, guest cannot read appointments, 360px.
+Waiting: clinic email address; real service prices/durations and activation; product content; address; first administrator account.

@@ -29,6 +29,20 @@
       "when": 1797493871894,
       "tag": "0003_restrict_product_image_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797496170551,
+      "tag": "0004_treatment_details_hours_and_cancel",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797496304097,
+      "tag": "0005_public_service_list_and_my_appointments",
+      "breakpoints": true
     }
   ]
 }
