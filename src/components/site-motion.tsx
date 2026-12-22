@@ -49,11 +49,19 @@ export function NavLine({ path }: { path: string }) {
     if (!el || !nav) return;
     const place = () => {
       const a = nav.querySelector<HTMLElement>('a.active:not(.booking-nav)');
-      if (!a || !a.offsetWidth) { el.style.opacity = '0'; return; }
-      el.style.transform = `translateX(${a.offsetLeft + a.offsetWidth / 2 - el.offsetWidth / 2}px)`;
+      if (!a || !a.offsetWidth) { el.style.opacity = '0'; return 0; }
+      el.style.translate = `${a.offsetLeft + a.offsetWidth / 2 - el.offsetWidth / 2}px 0`;
+      // The line stretches to the width of the chosen link (a little over half of it in the phone menu).
+      const grow = (a.offsetWidth * (nav.classList.contains('mobile-nav') ? 0.55 : 1)) / el.offsetWidth;
+      el.style.scale = `${grow} 1`;
       el.style.opacity = '1';
+      return grow;
     };
-    place();
+    const grow = place();
+    // Choosing a page: the line starts short under the new link and grows to its width.
+    if (grow && el.hasAttribute('data-ready') && !window.matchMedia(REDUCED).matches) {
+      el.animate([{ scale: '0.25 1' }, { scale: `${grow} 1` }], { duration: 620, delay: 120, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+    }
     // The first placement must not slide in from the corner.
     const ready = requestAnimationFrame(() => el.setAttribute('data-ready', ''));
     const ro = new ResizeObserver(place);

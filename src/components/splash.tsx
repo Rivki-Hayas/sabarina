@@ -106,6 +106,8 @@ export function Splash() {
                 {STROKES.map((s) => <path key={s.id} className={`splash-anim splash-stroke stroke-${s.id}`} d={s.d} pathLength={1} strokeWidth={s.w} fill="none" stroke="#000" strokeLinejoin="round" />)}
               </mask>
             </defs>
+            {/* White behind the see-through cactus, so the drawn lines are white and not tinted by the glow. */}
+            <rect x="770" y="225" width="370" height="630" fill="#fff" />
             <rect x="770" y="225" width="370" height="630" fill="url(#splash-gold)" mask="url(#splash-draw)" />
           </svg>
           <img src={logo.url} alt="" width="1920" height="1635" fetchPriority="high" />

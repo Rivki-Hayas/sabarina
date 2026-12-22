@@ -242,11 +242,12 @@ html:is([data-splash=on],[data-splash=out]) .hero-logo{opacity:0;animation:splas
 @keyframes splash-draw{to{stroke-dashoffset:0}}
 @keyframes splash-failsafe{to{opacity:0;visibility:hidden}}
 @keyframes splash-brand{to{opacity:1}}
-/* Home-screen logo: a soft light crosses it when the pointer rests on it. */
-.hero-logo-wrap{position:relative;display:block;width:fit-content;margin:25px auto 20px}.hero-logo-wrap .hero-logo{margin:0}
-.logo-sheen{position:absolute;inset:0;overflow:hidden;pointer-events:none;mask-size:100% 100%;mask-repeat:no-repeat}
-.logo-sheen i{position:absolute;inset:-20% 0;opacity:0;transform:translateX(-120%);background:linear-gradient(100deg,transparent 15%,color-mix(in oklab,var(--white) 42%,transparent) 50%,transparent 85%)}
-@media(hover:hover){.hero-logo-wrap:hover .logo-sheen i{opacity:1;transform:translateX(120%);transition:transform 1700ms cubic-bezier(.37,0,.2,1),opacity 500ms ease-out}}
+/* Home-screen logo: the cactus lines are white (a white patch behind the see-through artwork), and a gold glow rises from below when the pointer rests on it. */
+.hero-logo-wrap{position:relative;isolation:isolate;display:block;width:fit-content;margin:25px auto 20px}.hero-logo-wrap .hero-logo{margin:0}
+.hero-logo-wrap::before{content:'';position:absolute;z-index:-1;left:40.1%;top:13.76%;width:19.27%;height:38.53%;background:var(--white)}
+html:is([data-splash=on],[data-splash=out]) .hero-logo-wrap::before{opacity:0}
+.logo-glow{position:absolute;z-index:-2;inset:auto -14% -16% -14%;height:78%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,color-mix(in oklab,var(--gold-light) 62%,transparent),color-mix(in oklab,var(--gold-light) 24%,transparent) 55%,transparent);opacity:0;transform:translateY(14px) scale(.86);transition:opacity 700ms ease-out,transform 900ms cubic-bezier(.22,1,.36,1)}
+@media(hover:hover){.hero-logo-wrap:hover .logo-glow{opacity:1;transform:none}}
 @media(max-width:767px){.hero-logo-wrap{margin:25px auto}}
 /* The home screen floats in beneath the opening screen as it lifts: its texts, buttons and top menu, one after another. */
 .hero{overflow:clip}
@@ -263,13 +264,15 @@ html[data-splash] .hero h1 .line-mask+.line-mask>span{animation-delay:420ms}
 .line-mask{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.14em;margin-bottom:-.14em}.line-mask>span{display:inline-block}
 
 /* ---- Stage 2: buttons, menu, scroll reveals, cards ---- */
-:root{--gold-light:oklch(0.78 0.105 84);--gold-ink:oklch(0.2 0.03 70);--gold-button:linear-gradient(115deg,var(--logo-disc-to),var(--gold-light) 52%,var(--logo-disc-to));--glow-gold:0 6px 22px color-mix(in oklab,var(--logo-disc-to) 42%,transparent),0 0 0 4px color-mix(in oklab,var(--gold-light) 22%,transparent);--shadow-lift:0 16px 28px color-mix(in oklab,var(--gold-deep) 26%,transparent);--ease-soft:cubic-bezier(.22,1,.36,1)}
-/* Buttons: the light gold of the logo with dark lettering (white on this gold is too faint to read), a soft halo, a sheen on hover and a small squeeze on press. */
-.primary,.secondary{position:relative;overflow:hidden;transition:transform 260ms var(--ease-soft)}
-.primary{background:var(--gold-button);color:var(--gold-ink);border-color:var(--logo-disc-to);box-shadow:var(--glow-gold)}
-.primary::before,.secondary::before{content:'';position:absolute;inset:0;pointer-events:none;transform:translateX(-130%);background:linear-gradient(100deg,transparent 28%,color-mix(in oklab,var(--white) 60%,transparent) 50%,transparent 72%)}
-.secondary::before{background:linear-gradient(100deg,transparent 28%,color-mix(in oklab,var(--gold-light) 38%,transparent) 50%,transparent 72%)}
-@media(hover:hover){.primary:hover,.secondary:hover{transform:translateY(-3px)}.primary:hover::before,.secondary:hover::before{transform:translateX(130%);transition:transform 850ms var(--ease-soft)}}
+:root{--gold-light:oklch(0.78 0.105 84);--gold-ink:oklch(0.2 0.03 70);--button:rgb(148 110 35);--glow-gold:0 6px 20px color-mix(in oklab,var(--button) 34%,transparent);--shadow-lift:0 16px 28px color-mix(in oklab,var(--gold-deep) 26%,transparent);--ease-soft:cubic-bezier(.22,1,.36,1)}
+/* Buttons: one solid gold everywhere (the logo gold, darkened until white lettering reads clearly), a soft glow that strengthens on hover, a lift and a small squeeze on press. No gradient and no sweep. */
+.primary,.secondary{position:relative;transition:transform 260ms var(--ease-soft)}
+.primary{background:var(--button);color:var(--white);border-color:var(--button);box-shadow:var(--glow-gold)}
+.secondary{border-color:var(--button);color:var(--button)}
+.primary::before,.secondary::before{content:'';position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity 320ms;box-shadow:0 10px 30px color-mix(in oklab,var(--button) 55%,transparent)}
+.secondary::before{box-shadow:0 8px 24px color-mix(in oklab,var(--button) 30%,transparent)}
+@media(hover:hover){.primary:hover,.secondary:hover{transform:translateY(-3px)}.primary:hover::before,.secondary:hover::before{opacity:1}}
+.seg button[aria-pressed=true],.steps .current span,.steps .past span,.day-strip .selected,.time-grid .selected{background:var(--button);border-color:var(--button);color:var(--white)}
 .primary:active,.secondary:active,.text-link:active{transform:scale(.96)}
 .primary:disabled,.secondary:disabled,.primary[aria-disabled=true]{transform:none;box-shadow:none}.primary:disabled::before,.secondary:disabled::before,.primary[aria-disabled=true]::before{display:none}
 .primary.danger-bg{background:var(--error);border-color:var(--error);color:var(--white);box-shadow:none}
@@ -281,7 +284,7 @@ html[data-splash] .hero h1 .line-mask+.line-mask>span{animation-delay:420ms}
 html[data-scrolled] .site-header::before{transform:scaleY(.8)}html[data-scrolled] .header-inner{transform:translateY(-6px) scale(.92)}
 .desktop-nav{position:relative}.desktop-nav a.active:after{content:none}.mobile-nav a{position:relative}
 .nav-line{position:absolute;left:0;bottom:5px;width:22px;height:2px;border-radius:2px;background:var(--gold);opacity:0;pointer-events:none}
-.nav-line[data-ready]{transition:transform 420ms var(--ease-soft),opacity 200ms}
+.nav-line[data-ready]{transition:translate 420ms var(--ease-soft),opacity 200ms}
 .mobile-nav .nav-line{bottom:auto;top:0;width:30px}
 .desktop-nav a{transition:color 200ms}@media(hover:hover){.desktop-nav a:hover{color:var(--gold-deep)}}
 /* Home screen marble: taller than the screen so it can drift with the scroll without showing an edge. */
