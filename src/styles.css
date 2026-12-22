@@ -250,12 +250,56 @@ html:is([data-splash=on],[data-splash=out]) .hero-logo{opacity:0;animation:splas
 @media(max-width:767px){.hero-logo-wrap{margin:25px auto}}
 /* The home screen floats in beneath the opening screen as it lifts: its texts, buttons and top menu, one after another. */
 .hero{overflow:clip}
-html:is([data-splash=out],[data-splash=off]) :is(.bsd,.header-inner>a,.desktop-nav a,.hero-kicker,.hero h1,.hero-content>p,.hero-actions>a,.hero-note,.hero-bottom,.hero~.treatments-section .section-heading>*,.hero~.treatments-section>.text-link){animation:site-rise 800ms cubic-bezier(.22,1,.36,1) backwards}
-html:is([data-splash=out],[data-splash=off]) .hero~.treatments-section .treatment-circle{animation:site-fade 700ms 900ms ease-out backwards}
+html:is([data-splash=out],[data-splash=off]) :is(.bsd,.header-inner>a,.desktop-nav a,.hero-kicker,.hero-content>p,.hero-actions>a,.hero-note,.hero-bottom){animation:site-rise 800ms cubic-bezier(.22,1,.36,1) backwards}
 html:is([data-splash=out],[data-splash=off]) .hero>.marble-bg{animation:site-settle 1600ms cubic-bezier(.22,1,.36,1) backwards}
 html[data-splash] .desktop-nav a:nth-child(1){animation-delay:80ms}html[data-splash] .desktop-nav a:nth-child(2){animation-delay:150ms}html[data-splash] .desktop-nav a:nth-child(3){animation-delay:220ms}html[data-splash] .desktop-nav a:nth-child(4){animation-delay:290ms}html[data-splash] .header-inner>.header-book{animation-delay:360ms}
-html[data-splash] .hero-kicker{animation-delay:150ms}html[data-splash] .hero h1{animation-delay:280ms}html[data-splash] .hero-content>p{animation-delay:380ms}html[data-splash] .hero-actions>a:nth-child(1){animation-delay:480ms}html[data-splash] .hero-actions>a:nth-child(2){animation-delay:560ms}html[data-splash] .hero-note{animation-delay:640ms}html[data-splash] .hero-bottom{animation-delay:720ms}
-html[data-splash] .hero~.treatments-section .section-heading>*{animation-delay:780ms}html[data-splash] .hero~.treatments-section>.text-link{animation-delay:1000ms}
+html[data-splash] .hero-kicker{animation-delay:150ms}html[data-splash] .hero-content>p{animation-delay:380ms}html[data-splash] .hero-actions>a:nth-child(1){animation-delay:480ms}html[data-splash] .hero-actions>a:nth-child(2){animation-delay:560ms}html[data-splash] .hero-note{animation-delay:640ms}html[data-splash] .hero-bottom{animation-delay:720ms}
 @keyframes site-rise{from{opacity:0;transform:translateY(18px)}}
 @keyframes site-fade{from{opacity:0}}
 @keyframes site-settle{from{opacity:0;transform:scale(1.07)}}
+html:is([data-splash=out],[data-splash=off]) .hero h1 .line-mask>span{animation:line-up 950ms cubic-bezier(.22,1,.36,1) backwards;animation-delay:260ms}
+html[data-splash] .hero h1 .line-mask+.line-mask>span{animation-delay:420ms}
+@keyframes line-up{from{transform:translateY(115%)}}
+.line-mask{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.14em;margin-bottom:-.14em}.line-mask>span{display:inline-block}
+
+/* ---- Stage 2: buttons, menu, scroll reveals, cards ---- */
+:root{--gold-light:oklch(0.78 0.105 84);--gold-ink:oklch(0.2 0.03 70);--gold-button:linear-gradient(115deg,var(--logo-disc-to),var(--gold-light) 52%,var(--logo-disc-to));--glow-gold:0 6px 22px color-mix(in oklab,var(--logo-disc-to) 42%,transparent),0 0 0 4px color-mix(in oklab,var(--gold-light) 22%,transparent);--shadow-lift:0 16px 28px color-mix(in oklab,var(--gold-deep) 26%,transparent);--ease-soft:cubic-bezier(.22,1,.36,1)}
+/* Buttons: the light gold of the logo with dark lettering (white on this gold is too faint to read), a soft halo, a sheen on hover and a small squeeze on press. */
+.primary,.secondary{position:relative;overflow:hidden;transition:transform 260ms var(--ease-soft)}
+.primary{background:var(--gold-button);color:var(--gold-ink);border-color:var(--logo-disc-to);box-shadow:var(--glow-gold)}
+.primary::before,.secondary::before{content:'';position:absolute;inset:0;pointer-events:none;transform:translateX(-130%);background:linear-gradient(100deg,transparent 28%,color-mix(in oklab,var(--white) 60%,transparent) 50%,transparent 72%)}
+.secondary::before{background:linear-gradient(100deg,transparent 28%,color-mix(in oklab,var(--gold-light) 38%,transparent) 50%,transparent 72%)}
+@media(hover:hover){.primary:hover,.secondary:hover{transform:translateY(-3px)}.primary:hover::before,.secondary:hover::before{transform:translateX(130%);transition:transform 850ms var(--ease-soft)}}
+.primary:active,.secondary:active,.text-link:active{transform:scale(.96)}
+.primary:disabled,.secondary:disabled,.primary[aria-disabled=true]{transform:none;box-shadow:none}.primary:disabled::before,.secondary:disabled::before,.primary[aria-disabled=true]::before{display:none}
+.primary.danger-bg{background:var(--error);border-color:var(--error);color:var(--white);box-shadow:none}
+.text-link svg{transition:transform 260ms var(--ease-soft)}@media(hover:hover){.text-link:hover svg:last-child{transform:translateX(-4px)}}
+/* Menu: stays at the top, and once the page is scrolled its bar and contents shrink (transform only, so nothing below it moves). */
+.site-header{position:sticky;top:0;z-index:30;isolation:isolate;background:none;border-bottom:0}
+.site-header::before{content:'';position:absolute;inset:0;z-index:-1;background:color-mix(in oklab,var(--white) 78%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);transform-origin:top;transition:transform 340ms var(--ease-soft)}
+.header-inner{transform-origin:top center;transition:transform 340ms var(--ease-soft)}
+html[data-scrolled] .site-header::before{transform:scaleY(.8)}html[data-scrolled] .header-inner{transform:translateY(-6px) scale(.92)}
+.desktop-nav{position:relative}.desktop-nav a.active:after{content:none}.mobile-nav a{position:relative}
+.nav-line{position:absolute;left:0;bottom:5px;width:22px;height:2px;border-radius:2px;background:var(--gold);opacity:0;pointer-events:none}
+.nav-line[data-ready]{transition:transform 420ms var(--ease-soft),opacity 200ms}
+.mobile-nav .nav-line{bottom:auto;top:0;width:30px}
+.desktop-nav a{transition:color 200ms}@media(hover:hover){.desktop-nav a:hover{color:var(--gold-deep)}}
+/* Home screen marble: taller than the screen so it can drift with the scroll without showing an edge. */
+.hero{overflow:hidden}.hero>.marble-bg{top:-130px;height:calc(100% + 130px)}
+/* Scroll reveals: hidden only when the head script allowed motion; shown once by site-motion.tsx. */
+.reveal{transition:opacity 850ms var(--ease-soft),translate 850ms var(--ease-soft);transition-delay:calc(var(--i,0)*80ms)}
+html[data-motion] .reveal:not([data-in]),html[data-splash=on] .reveal{opacity:0;translate:0 26px}
+/* Cards: lift, soft shadow, and a gold line that draws the frame. */
+.frame-line{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;fill:none;stroke:var(--gold);stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 750ms cubic-bezier(.45,0,.25,1);pointer-events:none}
+.frame-line.round{inset:-7px;width:calc(100% + 14px);height:calc(100% + 14px);overflow:visible;stroke-width:1.4;transform:rotate(-90deg)}
+.circle-art{position:relative;isolation:isolate;transition:transform 320ms var(--ease-soft)}
+.circle-art::before,.product-img::after{content:'';position:absolute;inset:10% 10% 2%;border-radius:50%;box-shadow:var(--shadow-lift);opacity:0;transition:opacity 320ms;z-index:-1}
+.product-img{position:relative;isolation:isolate;overflow:visible;transition:transform 320ms var(--ease-soft)}.product-img img{border-radius:5px}.product-img::after{inset:6% 4% 0;border-radius:6px}
+.treatment-circle:hover .circle-art{transform:none}
+@media(hover:hover){.treatment-circle:hover .circle-art{transform:translateY(-6px) scale(1.05)}.product-card:hover .product-img{transform:translateY(-5px)}.treatment-circle:hover .circle-art::before,.product-card:hover .product-img::after{opacity:1}.treatment-circle:hover .frame-line,.product-card:hover .frame-line{stroke-dashoffset:0}}
+.treatment-circle:focus-visible .frame-line,.product-card:focus-visible .frame-line,.treatment-circle:active .frame-line,.product-card:active .frame-line{stroke-dashoffset:0}
+.treatment-circle:active .circle-art,.product-card:active .product-img{transform:scale(.95)}
+/* Questions: the answer fades in while its panel opens. */
+.faq-section [role=region]>div{animation:site-fade 450ms ease-out}
+.faq-section [role=region]{animation-duration:320ms;animation-timing-function:var(--ease-soft)}
+@media(max-width:767px){html[data-scrolled] .site-header::before{transform:scaleY(.84)}html[data-scrolled] .header-inner{transform:translateY(-4px) scale(.94)}}

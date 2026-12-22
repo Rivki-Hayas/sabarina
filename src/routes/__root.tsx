@@ -12,7 +12,9 @@ import {
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { Header, Footer } from "../components/clinic";
+import { animate } from "motion";
 import { Splash, splashBootScript, REDUCED_MOTION } from "../components/splash";
+import { SiteMotion } from "../components/site-motion";
 import { AuthProvider } from "../hooks/use-auth";
 import { Toaster } from "../components/ui/sonner";
 import appCss from "../styles.css?url";
@@ -134,6 +136,7 @@ function RootComponent() {
   // for a page load, and this effect does the same when the visitor navigates back to it.
   const [splashRun, setSplashRun] = useState(() => (path === "/" ? 1 : 0));
   const lastPath = useRef(path);
+  const main = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     if (lastPath.current === path) return;
     lastPath.current = path;
@@ -145,6 +148,10 @@ function RootComponent() {
     } else {
       html.dataset["splash"] = "off";
       setSplashRun(0);
+      // Pages change with a soft fade (opacity only, so fixed bars inside the page stay put).
+      if (main.current && !window.matchMedia(REDUCED_MOTION).matches) {
+        animate(main.current, { opacity: [0, 1] }, { duration: 0.45, ease: "easeOut" });
+      }
     }
   }, [path]);
 
@@ -154,7 +161,8 @@ function RootComponent() {
         {/* Required: nested routes render in <Outlet />. The management area brings its own navigation. */}
         {splashRun > 0 && <Splash key={splashRun} />}
         {!admin && <Header />}
-        <main id="main"><Outlet /></main>
+        <SiteMotion />
+        <main id="main" ref={main}><Outlet /></main>
         {!admin && <Footer />}
         <Toaster position="top-center" dir="rtl" />
       </AuthProvider>

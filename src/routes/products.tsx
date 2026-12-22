@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { FrameLine } from '@/components/site-motion';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { ContactButton, Field, RouteError, RouteNotFound, StateCard, cactus } from '@/components/clinic';
 import { Modal } from '@/components/modal';
@@ -32,7 +33,7 @@ function Products() {
           {cats.length > 0 && <div className="chips" role="group" aria-label="סינון לפי קטגוריה"><button aria-pressed={!cat} onClick={() => setCat(undefined)}>הכול</button>{cats.map((c) => <button key={c} aria-pressed={cat === c} onClick={() => setCat(c)}>{c}</button>)}</div>}
         </div>
         {!list.length ? <StateCard title="לא נמצאו מוצרים">נסי חיפוש אחר או קטגוריה אחרת.</StateCard> :
-          <ul className="product-grid">{list.map((x) => <li key={x.id}><button className="product-card" onClick={() => void navigate({ to: '.', search: (prev) => ({ ...prev, p: x.id }), resetScroll: false })}><span className="product-img"><img src={x.image ?? cactus.url} alt="" className={x.image ? '' : 'placeholder'} width="400" height="500" loading="lazy" /></span><strong>{x.name}</strong><bdi>{fmtPrice(x.price)}</bdi></button></li>)}</ul>}
+          <ul className="product-grid">{list.map((x) => <li key={x.id}><button className="product-card" onClick={() => void navigate({ to: '.', search: (prev) => ({ ...prev, p: x.id }), resetScroll: false })}><span className="product-img"><img src={x.image ?? cactus.url} alt="" className={x.image ? '' : 'placeholder'} width="400" height="500" loading="lazy" /><FrameLine /></span><strong>{x.name}</strong><bdi>{fmtPrice(x.price)}</bdi></button></li>)}</ul>}
       </>}
       <Modal open={!!open} onOpenChange={(o) => { if (!o) close(); }} title={open?.name ?? ''} footer={open ? <ContactButton className="primary wide" label={clinicConfig.email ? 'להזמנה במייל' : 'להזמנה בטלפון'} subject={`הזמנת מוצר: ${open.name}`} /> : null}>
         {open && <div className="product-detail"><span className="product-img"><img src={open.image ?? cactus.url} alt={open.image ? open.name : ''} className={open.image ? '' : 'placeholder'} width="400" height="500" /></span><p className="product-price"><bdi>{fmtPrice(open.price)}</bdi>{open.category ? <span> · {open.category}</span> : null}</p>{open.description && <p className="pre">{open.description}</p>}</div>}

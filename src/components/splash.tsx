@@ -5,9 +5,9 @@ import wordmark from '@/assets/wordmark-full.png.asset.json';
 
 export const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 
-/** Runs in <head> before first paint: a page load that lands on the home page shows the opening screen. */
+/** Runs in <head> before first paint: allows scroll reveals (data-motion, withdrawn if the app code never starts) and shows the opening screen on a home-page load. */
 export const splashBootScript =
-  "(function(){try{var d=document.documentElement;if(location.pathname==='/'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.dataset.splash='on';addEventListener('click',function(){d.dataset.splashSkip='1'},{once:true,capture:true})}}catch(e){}})()";
+  "(function(){try{var d=document.documentElement;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.dataset.motion='1';setTimeout(function(){if(!window.__rv){delete d.dataset.motion;d.dataset.splash='off'}},6000);if(location.pathname==='/'){d.dataset.splash='on';addEventListener('click',function(){d.dataset.splashSkip='1'},{once:true,capture:true})}}}catch(e){}})()";
 
 const EASE = [0.65, 0, 0.35, 1] as const;
 
