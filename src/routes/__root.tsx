@@ -9,10 +9,10 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { Header, Footer } from "../components/clinic";
-import { Splash, splashBootScript } from "../components/splash";
+import { Splash, splashBootScript, REDUCED_MOTION } from "../components/splash";
 import { AuthProvider } from "../hooks/use-auth";
 import { Toaster } from "../components/ui/sonner";
 import appCss from "../styles.css?url";
@@ -130,14 +130,29 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const admin = path.startsWith("/admin");
-  // The opening screen belongs only to a page load that lands on the home page.
-  const [landedHome] = useState(() => path === "/");
+  // The opening screen plays on every entry to the home page: the head script switches it on
+  // for a page load, and this effect does the same when the visitor navigates back to it.
+  const [splashRun, setSplashRun] = useState(() => (path === "/" ? 1 : 0));
+  const lastPath = useRef(path);
+  useLayoutEffect(() => {
+    if (lastPath.current === path) return;
+    lastPath.current = path;
+    const html = document.documentElement;
+    delete html.dataset["splashSkip"];
+    if (path === "/" && !window.matchMedia(REDUCED_MOTION).matches) {
+      html.dataset["splash"] = "on";
+      setSplashRun((n) => n + 1);
+    } else {
+      html.dataset["splash"] = "off";
+      setSplashRun(0);
+    }
+  }, [path]);
 
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         {/* Required: nested routes render in <Outlet />. The management area brings its own navigation. */}
-        {landedHome && <Splash />}
+        {splashRun > 0 && <Splash key={splashRun} />}
         {!admin && <Header />}
         <main id="main"><Outlet /></main>
         {!admin && <Footer />}

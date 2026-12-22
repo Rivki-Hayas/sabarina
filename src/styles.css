@@ -217,23 +217,27 @@ body {font-family:var(--font-main);font-size:17px;line-height:1.6}button,a,input
 @media(max-width:767px){.treatment-circles{display:grid}.treatment-circle{width:auto}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.booking{padding-bottom:210px}.booking-title{font-size:27px}.summary-bar{bottom:calc(74px + env(safe-area-inset-bottom));flex-direction:column;align-items:stretch;gap:8px;padding:10px 16px}.summary-actions>*{flex:1}.service-cards{grid-template-columns:1fr}.form-card{padding:18px}.grid-2{grid-template-columns:1fr 1fr;gap:8px}.modal-head{padding:22px 20px 6px}.modal-body{padding:14px 20px 20px}.modal-footer{padding-inline:20px}.modal-actions>.primary,.modal-actions>.secondary{flex:1 1 140px}.confirm-wrap{padding:26px 14px 40px}.confirm-card h1{font-size:29px}.confirm-details div{flex-direction:column;gap:0}
 .admin{display:block;padding-bottom:calc(76px + env(safe-area-inset-bottom))}.admin-nav{position:fixed;bottom:0;top:auto;inset-inline:0;height:auto;z-index:40;border:0;border-top:1px solid var(--border);background:var(--white);padding:6px 4px max(8px,env(safe-area-inset-bottom))}.admin-logo{display:none}.admin-nav nav{grid-template-columns:repeat(5,1fr)}.admin-nav nav a{flex-direction:column;gap:2px;font-size:11px;padding:4px;justify-content:center;text-align:center}.admin-page{padding:18px 14px 30px}.admin-page h1{font-size:26px}.filters{grid-template-columns:1fr 1fr}.filters .field:first-child{grid-column:1/-1}.manage-actions{width:100%;justify-content:flex-start}.range-row .field-input{max-width:none;min-width:0}}
 
-/* Opening screen: shown only when the head script marks this page load (first home visit, motion allowed). */
+/* Opening screen: shown only while the html element carries data-splash=on (every home-page entry, motion allowed). */
+:root{--logo-disc-from:rgb(167 123 44);--logo-disc-to:rgb(185 137 44)} /* measured from the logo artwork, so the patch behind the cactus is invisible */
 .splash{display:none}
 html[data-splash=on] .splash{display:grid;place-items:center;position:fixed;inset:0;z-index:200;cursor:pointer;animation:splash-failsafe 400ms 5s forwards}
 html[data-splash=on] .brand-mark{opacity:0;animation:splash-brand 1ms 5.4s forwards}
 .splash-bg{position:absolute;inset:0;background:var(--background)}
 .splash-logo{position:relative;width:min(64vw,300px)}
-.splash-cactus,.splash-word{position:relative;overflow:hidden}
-.splash-cactus{aspect-ratio:1920/1150}.splash-cactus img{position:absolute;top:0;inset-inline:0;width:100%;height:auto}
-.splash-word{aspect-ratio:1920/485;transform-origin:0 0;overflow:visible;clip-path:inset(0)}.splash-word img{width:100%;height:auto;display:block}
-.splash-cover{position:absolute;background:var(--background)}
-.splash-cover:after{content:'';position:absolute;background:var(--gold)}
-.cover-cactus{inset:0;animation:splash-up 850ms 100ms cubic-bezier(.65,0,.35,1) both}.cover-cactus:after{inset-inline:18%;bottom:0;height:1px}
-.cover-name{inset:0 0 38% 0;animation:splash-right 650ms 850ms cubic-bezier(.65,0,.35,1) both}.cover-name:after{inset-block:8%;left:0;width:1px}
-.cover-sub{inset:62% 0 0 0;animation:splash-left 480ms 1450ms cubic-bezier(.65,0,.35,1) both}.cover-sub:after{inset-block:20%;right:0;width:1px}
+.splash-cactus{position:relative;aspect-ratio:1920/1150;animation:splash-float 700ms cubic-bezier(.22,1,.36,1) both}
+.splash-cactus img{position:absolute;top:0;left:0;width:100%;height:auto;clip-path:inset(0 0 29.7% 0)}
+.splash-plug{position:absolute;inset:0;width:100%;height:100%}
+.disc-from{stop-color:var(--logo-disc-from)}.disc-to{stop-color:var(--logo-disc-to)}
+.splash-shadow{position:absolute;left:22%;right:22%;top:83%;height:13%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in oklab,var(--gold-deep) 34%,transparent),transparent)}
+.splash-stroke{stroke-dasharray:1;stroke-dashoffset:1;animation:splash-draw 500ms cubic-bezier(.45,0,.25,1) both}
+.stroke-arm-l{animation-delay:450ms}.stroke-trunk{animation-delay:600ms;animation-duration:650ms}.stroke-arm-r{animation-delay:950ms}.stroke-leaf{animation-delay:1000ms;animation-duration:380ms}.stroke-vein{animation-delay:1100ms;animation-duration:320ms}
+.splash-word{position:relative;aspect-ratio:1920/485;transform-origin:0 0}
+.word-part{position:absolute;inset:0;animation:splash-float 600ms cubic-bezier(.22,1,.36,1) both}
+.word-part img{position:absolute;inset:0;width:100%;height:auto}
+.word-shadow{filter:blur(5px);opacity:.3;transform:translateY(6px)}
+.part-name{clip-path:inset(0 0 36% 0);animation-delay:1150ms}.part-sub{clip-path:inset(64% 0 0 0);animation-delay:1450ms;animation-duration:500ms}
 .splash-skip{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:max-content;min-width:88px;min-height:44px;padding:8px 20px;color:var(--gold-deep);font-size:15px;font-weight:600;border:1px solid var(--border);border-radius:99px;background:var(--background)}
-@keyframes splash-up{to{transform:translateY(-101%)}}
-@keyframes splash-right{to{transform:translateX(101%)}}
-@keyframes splash-left{to{transform:translateX(-101%)}}
+@keyframes splash-float{from{opacity:0;transform:translateY(18px) scale(.96)}}
+@keyframes splash-draw{to{stroke-dashoffset:0}}
 @keyframes splash-failsafe{to{opacity:0;visibility:hidden}}
 @keyframes splash-brand{to{opacity:1}}
