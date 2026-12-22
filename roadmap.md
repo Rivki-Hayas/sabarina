@@ -1,6 +1,7 @@
 # Current work
 ## Design and system upgrade (owner approves each stage before the next)
 - [x] Stage 1: opening screen (circle, name and tagline float in with a soft shadow; cactus drawn line by line; plays on every home-page entry; skip; off for reduced motion). Waiting for owner approval.
+- [x] Stage 1 refinements asked 22 Dec: logo stays on the main screen and settles gently into the regular logo; glow; letters one by one; site floats in through its texts, buttons and top menu.
 - [ ] Stage 2: home page and menu motion (line-by-line heading, marble parallax, scroll reveals, card frame, button sheen, shrinking blurred menu with moving line, page transitions, smooth FAQ).
 - [ ] Stage 3: booking motion (progress bar, step slide, clear day/time selection, drawn check and opening summary card).
 - [ ] Stage 4: management polish (even spacing, today/week summary cards, loading and empty states).

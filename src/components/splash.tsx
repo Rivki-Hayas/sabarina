@@ -11,6 +11,15 @@ export const splashBootScript =
 
 const EASE = [0.65, 0, 0.35, 1] as const;
 
+/** Edges between the letters of the name and the words of the tagline, in % of the artwork width. */
+const LETTER_EDGES = [0, 14.48, 27.6, 39.9, 53.02, 66.41, 71.82, 83.46, 100] as const;
+const WORD_EDGES = [0, 40.5, 52, 100] as const;
+/** One slice of the wordmark artwork per letter (left to right) and per tagline word (right to left, as Hebrew reads). */
+const PIECES = [
+  ...Array.from({ length: 8 }, (_, i) => ({ key: `l${i}`, clip: `inset(0 ${100 - (LETTER_EDGES[i + 1] ?? 100)}% 36% ${LETTER_EDGES[i] ?? 0}%)`, delay: 850 + i * 60 })),
+  ...Array.from({ length: 3 }, (_, i) => ({ key: `w${i}`, clip: `inset(64% ${100 - (WORD_EDGES[i + 1] ?? 100)}% 0 ${WORD_EDGES[i] ?? 0}%)`, delay: 1350 + (2 - i) * 70 })),
+];
+
 /**
  * Pen strokes that follow the cactus lines of the original logo, in logo pixels (1920 wide).
  * The cactus is see-through in the artwork, so a gold patch sits behind it and these strokes
@@ -25,9 +34,11 @@ const STROKES = [
 ] as const;
 
 /**
- * Opening screen shown on every entry to the home page. The gold circle floats in, the cactus
- * inside it is drawn line by line, then the name and the tagline float in; CSS starts all of it
- * at first paint, so it never waits for the app code. Afterwards the name glides into the header.
+ * Opening screen shown on every entry to the home page. The gold circle floats in with a glow,
+ * the cactus inside it is drawn line by line, the letters of the name arrive one by one and the
+ * tagline word by word; CSS starts all of it at first paint, so it never waits for the app code.
+ * Afterwards the logo settles onto the logo of the home screen while the site floats in beneath
+ * (html data-splash goes on -> out -> off; the site's entrance in styles.css keys off it).
  */
 export function Splash() {
   const [gone, setGone] = useState(false);
@@ -43,18 +54,19 @@ export function Splash() {
     const el = root.current;
     if (leaving.current || !el) return;
     leaving.current = true;
-    const word = el.querySelector<HTMLElement>('.splash-word');
-    const target = document.querySelector<HTMLElement>('.brand-mark');
+    document.documentElement.dataset['splash'] = 'out';
+    const word = el.querySelector<HTMLElement>('.splash-logo');
+    const target = document.querySelector<HTMLElement>('.hero-logo');
     const from = word?.getBoundingClientRect();
     const to = target?.getBoundingClientRect();
     try {
       if (skip || !word || !from || !to || !to.width || !from.width) {
         await animate(el, { opacity: 0 }, { duration: 0.2, ease: 'easeOut' });
       } else {
-        const fade = el.querySelectorAll('.splash-bg, .splash-cactus, .splash-skip, .word-shadow');
+        const fade = el.querySelectorAll('.splash-bg, .splash-skip, .splash-glow, .splash-shadow, .word-shadow, .splash-sheen');
         await Promise.all([
-          animate(fade, { opacity: 0 }, { duration: 0.45, ease: 'easeOut' }),
-          animate(word, { x: to.left - from.left, y: to.top - from.top, scale: to.width / from.width }, { duration: 0.55, ease: EASE }),
+          animate(fade, { opacity: 0 }, { duration: 0.5, ease: 'easeOut' }),
+          animate(word, { x: to.left - from.left, y: to.top - from.top, scale: to.width / from.width }, { duration: 0.6, ease: EASE }),
         ]);
       }
     } finally {
@@ -83,6 +95,7 @@ export function Splash() {
       <div className="splash-bg" />
       <div className="splash-logo" role="img" aria-label="סברינה, קוסמטיקה פרא רפואית">
         <div className="splash-cactus splash-anim">
+          <span className="splash-glow" />
           <span className="splash-shadow" />
           <svg className="splash-plug" viewBox="0 0 1920 1150" aria-hidden="true">
             <defs>
@@ -97,14 +110,14 @@ export function Splash() {
             <rect x="770" y="225" width="370" height="630" fill="url(#splash-gold)" mask="url(#splash-draw)" />
           </svg>
           <img src={logo.url} alt="" width="1920" height="1635" fetchPriority="high" />
+          <span className="splash-sheen sheen-disc"><i /></span>
         </div>
         <div className="splash-word">
-          {(['name', 'sub'] as const).map((part) => (
-            <div key={part} className={`splash-anim word-part part-${part}`}>
-              <img className="word-shadow" src={wordmark.url} alt="" width="1920" height="485" />
-              <img src={wordmark.url} alt="" width="1920" height="485" />
-            </div>
+          <img className="word-shadow" src={wordmark.url} alt="" width="1920" height="485" />
+          {PIECES.map((p) => (
+            <img key={p.key} className="splash-anim word-piece" style={{ clipPath: p.clip, animationDelay: `${p.delay}ms` }} src={wordmark.url} alt="" width="1920" height="485" />
           ))}
+          <span className="splash-sheen sheen-word" style={{ maskImage: `url(${wordmark.url})` }}><i /></span>
         </div>
       </div>
       <button type="button" className="splash-skip">דלגי</button>

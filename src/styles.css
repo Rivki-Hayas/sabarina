@@ -217,27 +217,47 @@ body {font-family:var(--font-main);font-size:17px;line-height:1.6}button,a,input
 @media(max-width:767px){.treatment-circles{display:grid}.treatment-circle{width:auto}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.booking{padding-bottom:210px}.booking-title{font-size:27px}.summary-bar{bottom:calc(74px + env(safe-area-inset-bottom));flex-direction:column;align-items:stretch;gap:8px;padding:10px 16px}.summary-actions>*{flex:1}.service-cards{grid-template-columns:1fr}.form-card{padding:18px}.grid-2{grid-template-columns:1fr 1fr;gap:8px}.modal-head{padding:22px 20px 6px}.modal-body{padding:14px 20px 20px}.modal-footer{padding-inline:20px}.modal-actions>.primary,.modal-actions>.secondary{flex:1 1 140px}.confirm-wrap{padding:26px 14px 40px}.confirm-card h1{font-size:29px}.confirm-details div{flex-direction:column;gap:0}
 .admin{display:block;padding-bottom:calc(76px + env(safe-area-inset-bottom))}.admin-nav{position:fixed;bottom:0;top:auto;inset-inline:0;height:auto;z-index:40;border:0;border-top:1px solid var(--border);background:var(--white);padding:6px 4px max(8px,env(safe-area-inset-bottom))}.admin-logo{display:none}.admin-nav nav{grid-template-columns:repeat(5,1fr)}.admin-nav nav a{flex-direction:column;gap:2px;font-size:11px;padding:4px;justify-content:center;text-align:center}.admin-page{padding:18px 14px 30px}.admin-page h1{font-size:26px}.filters{grid-template-columns:1fr 1fr}.filters .field:first-child{grid-column:1/-1}.manage-actions{width:100%;justify-content:flex-start}.range-row .field-input{max-width:none;min-width:0}}
 
-/* Opening screen: shown only while the html element carries data-splash=on (every home-page entry, motion allowed). */
+/* Opening screen: html data-splash is "on" while the logo builds, "out" while it settles onto the home screen, then "off". */
 :root{--logo-disc-from:rgb(167 123 44);--logo-disc-to:rgb(185 137 44)} /* measured from the logo artwork, so the patch behind the cactus is invisible */
 .splash{display:none}
-html[data-splash=on] .splash{display:grid;place-items:center;position:fixed;inset:0;z-index:200;cursor:pointer;animation:splash-failsafe 400ms 5s forwards}
-html[data-splash=on] .brand-mark{opacity:0;animation:splash-brand 1ms 5.4s forwards}
+html:is([data-splash=on],[data-splash=out]) .splash{display:grid;place-items:center;position:fixed;inset:0;z-index:200;cursor:pointer;animation:splash-failsafe 400ms 5s forwards}
+html:is([data-splash=on],[data-splash=out]) .hero-logo{opacity:0;animation:splash-brand 1ms 5.4s forwards}
 .splash-bg{position:absolute;inset:0;background:var(--background)}
-.splash-logo{position:relative;width:min(64vw,300px)}
+.splash-logo{position:relative;width:min(64vw,300px);transform-origin:0 0}
 .splash-cactus{position:relative;aspect-ratio:1920/1150;animation:splash-float 700ms cubic-bezier(.22,1,.36,1) both}
-.splash-cactus img{position:absolute;top:0;left:0;width:100%;height:auto;clip-path:inset(0 0 29.7% 0)}
+.splash-cactus>img{position:absolute;top:0;left:0;width:100%;height:auto;clip-path:inset(0 0 29.7% 0)}
 .splash-plug{position:absolute;inset:0;width:100%;height:100%}
 .disc-from{stop-color:var(--logo-disc-from)}.disc-to{stop-color:var(--logo-disc-to)}
+.splash-glow{position:absolute;left:3%;right:3%;top:-32.8%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in oklab,var(--gold) 46%,transparent) 42%,color-mix(in oklab,var(--cream) 70%,transparent) 68%,transparent);animation:splash-glow-in 900ms 150ms ease-out both,splash-glow-pulse 1400ms 1050ms ease-in-out infinite alternate}
 .splash-shadow{position:absolute;left:22%;right:22%;top:83%;height:13%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in oklab,var(--gold-deep) 34%,transparent),transparent)}
-.splash-stroke{stroke-dasharray:1;stroke-dashoffset:1;animation:splash-draw 500ms cubic-bezier(.45,0,.25,1) both}
-.stroke-arm-l{animation-delay:450ms}.stroke-trunk{animation-delay:600ms;animation-duration:650ms}.stroke-arm-r{animation-delay:950ms}.stroke-leaf{animation-delay:1000ms;animation-duration:380ms}.stroke-vein{animation-delay:1100ms;animation-duration:320ms}
-.splash-word{position:relative;aspect-ratio:1920/485;transform-origin:0 0}
-.word-part{position:absolute;inset:0;animation:splash-float 600ms cubic-bezier(.22,1,.36,1) both}
-.word-part img{position:absolute;inset:0;width:100%;height:auto}
-.word-shadow{filter:blur(5px);opacity:.3;transform:translateY(6px)}
-.part-name{clip-path:inset(0 0 36% 0);animation-delay:1150ms}.part-sub{clip-path:inset(64% 0 0 0);animation-delay:1450ms;animation-duration:500ms}
+.splash-stroke{stroke-dasharray:1;stroke-dashoffset:1;animation:splash-draw 420ms cubic-bezier(.45,0,.25,1) both}
+.stroke-arm-l{animation-delay:350ms}.stroke-trunk{animation-delay:450ms;animation-duration:560ms}.stroke-arm-r{animation-delay:740ms}.stroke-leaf{animation-delay:800ms;animation-duration:320ms}.stroke-vein{animation-delay:880ms;animation-duration:280ms}
+.splash-sheen{position:absolute;overflow:hidden;pointer-events:none}
+.splash-sheen i{position:absolute;inset:-20% 0;background:linear-gradient(100deg,transparent 32%,color-mix(in oklab,var(--white) 62%,transparent) 50%,transparent 68%);animation:splash-sweep 750ms cubic-bezier(.4,0,.2,1) both}
+.sheen-disc{left:26.56%;top:6.83%;width:46.5%;height:77.65%;border-radius:50%}.sheen-disc i{animation-delay:1150ms}
+.sheen-word{inset:0;mask-size:100% 100%;mask-repeat:no-repeat}.sheen-word i{animation-delay:1650ms;animation-duration:650ms}
+.splash-word{position:relative;aspect-ratio:1920/485}
+.splash-word img{position:absolute;inset:0;width:100%;height:auto}
+.word-piece{animation:splash-letter 450ms cubic-bezier(.22,1,.36,1) both}
+.word-shadow{filter:blur(5px);transform:translateY(6px);animation:splash-shade 600ms 1300ms ease-out both}
 .splash-skip{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:max-content;min-width:88px;min-height:44px;padding:8px 20px;color:var(--gold-deep);font-size:15px;font-weight:600;border:1px solid var(--border);border-radius:99px;background:var(--background)}
 @keyframes splash-float{from{opacity:0;transform:translateY(18px) scale(.96)}}
+@keyframes splash-letter{from{opacity:0;transform:translateY(16px)}}
+@keyframes splash-shade{from{opacity:0}to{opacity:.3}}
+@keyframes splash-glow-in{from{opacity:0;transform:scale(.7)}}
+@keyframes splash-glow-pulse{to{opacity:.6;transform:scale(1.06)}}
+@keyframes splash-sweep{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
 @keyframes splash-draw{to{stroke-dashoffset:0}}
 @keyframes splash-failsafe{to{opacity:0;visibility:hidden}}
 @keyframes splash-brand{to{opacity:1}}
+/* The home screen floats in beneath the opening screen as it lifts: its texts, buttons and top menu, one after another. */
+.hero{overflow:clip}
+html:is([data-splash=out],[data-splash=off]) :is(.bsd,.header-inner>a,.desktop-nav a,.hero-kicker,.hero h1,.hero-content>p,.hero-actions>a,.hero-note,.hero-bottom,.hero~.treatments-section .section-heading>*,.hero~.treatments-section>.text-link){animation:site-rise 800ms cubic-bezier(.22,1,.36,1) backwards}
+html:is([data-splash=out],[data-splash=off]) .hero~.treatments-section .treatment-circle{animation:site-fade 700ms 900ms ease-out backwards}
+html:is([data-splash=out],[data-splash=off]) .hero>.marble-bg{animation:site-settle 1600ms cubic-bezier(.22,1,.36,1) backwards}
+html[data-splash] .desktop-nav a:nth-child(1){animation-delay:80ms}html[data-splash] .desktop-nav a:nth-child(2){animation-delay:150ms}html[data-splash] .desktop-nav a:nth-child(3){animation-delay:220ms}html[data-splash] .desktop-nav a:nth-child(4){animation-delay:290ms}html[data-splash] .header-inner>.header-book{animation-delay:360ms}
+html[data-splash] .hero-kicker{animation-delay:150ms}html[data-splash] .hero h1{animation-delay:280ms}html[data-splash] .hero-content>p{animation-delay:380ms}html[data-splash] .hero-actions>a:nth-child(1){animation-delay:480ms}html[data-splash] .hero-actions>a:nth-child(2){animation-delay:560ms}html[data-splash] .hero-note{animation-delay:640ms}html[data-splash] .hero-bottom{animation-delay:720ms}
+html[data-splash] .hero~.treatments-section .section-heading>*{animation-delay:780ms}html[data-splash] .hero~.treatments-section>.text-link{animation-delay:1000ms}
+@keyframes site-rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes site-fade{from{opacity:0}}
+@keyframes site-settle{from{opacity:0;transform:scale(1.07)}}
