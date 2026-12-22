@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as RPointerEvent } from 'react';
 import { ChevronLeft, ChevronRight, MessageSquare, Phone, Plus, Ban } from 'lucide-react';
 import { toast } from 'sonner';
+import { syncAppointmentReminder } from '@/lib/reminders.functions';
 import { Field, Loading, StateCard } from '@/components/clinic';
 import { BlockDialog, blockDraft, type BlockDraft } from '@/components/admin-shared';
 import { Modal } from '@/components/modal';
@@ -74,6 +75,7 @@ function Schedule() {
     const { error } = await supabase.from('appointments').update({ start_time: p.start, end_time: p.end, service_id: p.serviceId }).eq('id', p.appt.id);
     setSaving(false);
     if (error) { toast.error(error.code === '23P01' ? 'השעה תפוסה על ידי תור אחר. התור נשאר במקומו.' : dbMessage(error)); setPlan(null); return; }
+    void syncAppointmentReminder({ data: { appointmentId: p.appt.id } }).catch(() => undefined);
     void qc.invalidateQueries({ queryKey: ['admin', 'appts'] });
     setPlan(null); setSel(null);
     if (undo) { toast.success('ההזזה בוטלה, התור חזר למקומו'); setMoved(null); return; }
@@ -189,6 +191,7 @@ function ApptDialog({ appt, services, onClose, onPlan }: { appt: AdminAppt; serv
     const { error: err } = await supabase.from('appointments').update({ status: 'cancelled' }).eq('id', appt.id);
     setPending(false);
     if (err) { toast.error(dbMessage(err)); return; }
+    void syncAppointmentReminder({ data: { appointmentId: appt.id } }).catch(() => undefined);
     toast.success('התור בוטל'); void qc.invalidateQueries({ queryKey: ['admin'] }); onClose();
   }
   function next(e: FormEvent) {
@@ -204,7 +207,7 @@ function ApptDialog({ appt, services, onClose, onPlan }: { appt: AdminAppt; serv
   return (
     <Modal open onOpenChange={(o) => { if (!o) onClose(); }} title={mode === 'cancel' ? 'לבטל את התור?' : appt.customer_name} description={`${appt.services?.name ?? 'טיפול'} · ${fmtDate(appt.start_time)}, ${fmtTime(appt.start_time)}–${fmtTime(appt.end_time)}`} footer={footer}>
       {mode === 'view' && <dl className="confirm-details"><div><dt>טלפון</dt><dd><bdi>{appt.customer_phone}</bdi></dd></div><div><dt>סטטוס</dt><dd>{active ? 'מאושר' : 'בוטל'}</dd></div><div><dt>לקוחה רשומה</dt><dd>{appt.user_id ? 'כן' : 'לא'}</dd></div>{appt.customer_notes && <div><dt>הערות</dt><dd className="pre">{appt.customer_notes}</dd></div>}</dl>}
-      {mode === 'cancel' && <p>השעה תתפנה לקביעת תורים. הלקוחה אינה מקבלת הודעה אוטומטית.</p>}
+      {mode === 'cancel' && <p>השעה תתפנה לקביעת תורים. הלקוחה אינה מקבלת הודעה אוטומטית, ותזכורת המייל של התור מתבטלת.</p>}
       {mode === 'move' && <form id="move-form" onSubmit={next} noValidate>
         <div className="grid-2"><Field id="mv-d" label="תאריך" type="date" value={f.date} onChange={(v) => setF((p) => ({ ...p, date: v }))} required /><Field id="mv-t" label="שעה" type="time" step={900} value={f.time} onChange={(v) => setF((p) => ({ ...p, time: v }))} required /></div>
         <div className="field"><label htmlFor="mv-s">טיפול</label><select id="mv-s" className="field-input" value={f.serviceId} onChange={(e) => { const s = services.find((x) => x.id === e.target.value); setF((p) => ({ ...p, serviceId: e.target.value, duration: s ? String(s.duration_minutes) : p.duration })); }}>{services.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>
@@ -217,8 +220,8 @@ function ApptDialog({ appt, services, onClose, onPlan }: { appt: AdminAppt; serv
 function AddDialog({ initial, services, warnings, onClose }: { initial: { date: string; time: string }; services: AdminService[]; warnings: (s: string, e: string) => string[]; onClose: () => void }) {
   const qc = useQueryClient();
   const first = services.find((s) => s.is_active) ?? services[0];
-  const [f, setF] = useState({ ...initial, serviceId: first?.id ?? '', duration: String(first?.duration_minutes ?? 30), name: '', phone: '', notes: '' });
-  const [errors, setErrors] = useState<{ name?: string; phone?: string; form?: string }>({});
+  const [f, setF] = useState({ ...initial, serviceId: first?.id ?? '', duration: String(first?.duration_minutes ?? 30), name: '', phone: '', email: '', notes: '' });
+  const [errors, setErrors] = useState<{ name?: string; phone?: string; email?: string; form?: string }>({});
   const [pending, setPending] = useState(false);
   const dur = Number(f.duration);
   const start = f.date && f.time ? isoAt(f.date, f.time) : null;
@@ -229,14 +232,17 @@ function AddDialog({ initial, services, warnings, onClose }: { initial: { date: 
     if (pending) return;
     const next: typeof errors = {};
     if (f.name.trim().length < 2) next.name = 'כתבי את שם הלקוחה';
+    const email = f.email.trim().toLowerCase();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = 'כתבי כתובת אימייל תקינה, או השאירי ריק';
     if (!validPhone(f.phone)) next.phone = 'כתבי מספר טלפון ישראלי תקין';
     if (!f.serviceId || !start || !end || !Number.isInteger(dur) || dur < 5) next.form = 'בחרי טיפול, תאריך, שעה ומשך';
     setErrors(next);
     if (Object.keys(next).length || !start || !end) return;
     setPending(true);
-    const { error } = await supabase.from('appointments').insert({ service_id: f.serviceId, customer_name: f.name.trim(), customer_phone: normPhone(f.phone), customer_notes: f.notes.trim() || null, start_time: start, end_time: end });
+    const { data: made, error } = await supabase.from('appointments').insert({ service_id: f.serviceId, customer_name: f.name.trim(), customer_phone: normPhone(f.phone), customer_notes: f.notes.trim() || null, customer_email: email || null, start_time: start, end_time: end }).select('id').single();
     setPending(false);
     if (error) { setErrors({ form: dbMessage(error) }); return; }
+    if (email) void syncAppointmentReminder({ data: { appointmentId: made.id } }).catch(() => undefined);
     toast.success('התור נשמר'); void qc.invalidateQueries({ queryKey: ['admin', 'appts'] }); onClose();
   }
   return (
@@ -247,6 +253,7 @@ function AddDialog({ initial, services, warnings, onClose }: { initial: { date: 
         <Field id="ad-m" label="משך בדקות" type="number" inputMode="numeric" min={5} step={5} value={f.duration} onChange={(v) => setF((p) => ({ ...p, duration: v }))} required />
         <Field id="ad-n" label="שם הלקוחה" value={f.name} onChange={(v) => setF((p) => ({ ...p, name: v }))} error={errors.name} required maxLength={100} />
         <Field id="ad-p" label="טלפון" type="tel" inputMode="tel" dir="ltr" value={f.phone} onChange={(v) => setF((p) => ({ ...p, phone: v }))} error={errors.phone} required maxLength={12} />
+        <Field id="ad-e" label="אימייל (לא חובה)" type="email" inputMode="email" dir="ltr" value={f.email} onChange={(v) => setF((p) => ({ ...p, email: v }))} error={errors.email} maxLength={254} hint="לתזכורת במייל 24 שעות לפני התור" />
         <Field id="ad-o" label="הערות" textarea value={f.notes} onChange={(v) => setF((p) => ({ ...p, notes: v }))} maxLength={1000} />
         {warn.map((w) => <p key={w} role="alert" className="notice-warn">{w}</p>)}
         {errors.form && <p role="alert" className="notice-error">{errors.form}</p>}

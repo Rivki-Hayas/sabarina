@@ -36,6 +36,7 @@ export type Database = {
           customer_phone: string
           end_time: string
           id: string
+          reminder_key: string | null
           service_id: string
           start_time: string
           status: string
@@ -50,6 +51,7 @@ export type Database = {
           customer_phone: string
           end_time: string
           id?: string
+          reminder_key?: string | null
           service_id: string
           start_time: string
           status?: string
@@ -63,6 +65,7 @@ export type Database = {
           customer_phone?: string
           end_time?: string
           id?: string
+          reminder_key?: string | null
           service_id?: string
           start_time?: string
           status?: string

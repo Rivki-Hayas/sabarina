@@ -35,3 +35,4 @@ use the editor.
 - Signed-in pages live under src/routes/_authenticated (client-only gate); /admin additionally checks is_admin, and management screens read and write through the browser client so RLS is the enforcement point.
 - Public service and hours reads go through src/lib/clinic.functions.ts; all clinic time maths goes through src/lib/time.ts (Asia/Jerusalem), never the device time zone.
 - Windows opened from public pages are URL search state (`t`, `p`) so the phone back button closes them; use the shared Modal (dialog on desktop, drawer on phones).
+- Appointment emails are held with sendAt and reconciled only through syncReminder in src/lib/reminders.server.ts (rule in reminder-plan.ts); call it after every appointment change, so a reminder never outlives its appointment.

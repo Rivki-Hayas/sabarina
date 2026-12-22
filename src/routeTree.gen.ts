@@ -27,6 +27,8 @@ import { Route as AuthenticatedAdminProductsRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminRemindersRouteImport } from './routes/_authenticated/admin/reminders'
 import { Route as AuthenticatedAdminScheduleRouteImport } from './routes/_authenticated/admin/schedule'
 import { Route as AuthenticatedAdminServicesRouteImport } from './routes/_authenticated/admin/services'
+import { Route as ApiPublicJobsAppointmentRemindersRouteImport } from './routes/api/public/jobs/appointment-reminders'
+import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -121,6 +123,18 @@ const AuthenticatedAdminServicesRoute =
     path: '/services',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const ApiPublicJobsAppointmentRemindersRoute =
+  ApiPublicJobsAppointmentRemindersRouteImport.update({
+    id: '/api/public/jobs/appointment-reminders',
+    path: '/api/public/jobs/appointment-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const LovableEmailTransactionalPreviewRoute =
+  LovableEmailTransactionalPreviewRouteImport.update({
+    id: '/lovable/email/transactional/preview',
+    path: '/lovable/email/transactional/preview',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -140,6 +154,8 @@ export interface FileRoutesByFullPath {
   '/admin/schedule': typeof AuthenticatedAdminScheduleRoute
   '/admin/services': typeof AuthenticatedAdminServicesRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/api/public/jobs/appointment-reminders': typeof ApiPublicJobsAppointmentRemindersRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -158,6 +174,8 @@ export interface FileRoutesByTo {
   '/admin/schedule': typeof AuthenticatedAdminScheduleRoute
   '/admin/services': typeof AuthenticatedAdminServicesRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
+  '/api/public/jobs/appointment-reminders': typeof ApiPublicJobsAppointmentRemindersRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -179,6 +197,8 @@ export interface FileRoutesById {
   '/_authenticated/admin/schedule': typeof AuthenticatedAdminScheduleRoute
   '/_authenticated/admin/services': typeof AuthenticatedAdminServicesRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/api/public/jobs/appointment-reminders': typeof ApiPublicJobsAppointmentRemindersRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -200,6 +220,8 @@ export interface FileRouteTypes {
     | '/admin/schedule'
     | '/admin/services'
     | '/admin/'
+    | '/api/public/jobs/appointment-reminders'
+    | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -218,6 +240,8 @@ export interface FileRouteTypes {
     | '/admin/schedule'
     | '/admin/services'
     | '/admin'
+    | '/api/public/jobs/appointment-reminders'
+    | '/lovable/email/transactional/preview'
   id:
     | '__root__'
     | '/'
@@ -238,6 +262,8 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/schedule'
     | '/_authenticated/admin/services'
     | '/_authenticated/admin/'
+    | '/api/public/jobs/appointment-reminders'
+    | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -251,6 +277,8 @@ export interface RootRouteChildren {
   ProductsRoute: typeof ProductsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   TreatmentsRoute: typeof TreatmentsRoute
+  ApiPublicJobsAppointmentRemindersRoute: typeof ApiPublicJobsAppointmentRemindersRoute
+  LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -381,6 +409,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminServicesRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/api/public/jobs/appointment-reminders': {
+      id: '/api/public/jobs/appointment-reminders'
+      path: '/api/public/jobs/appointment-reminders'
+      fullPath: '/api/public/jobs/appointment-reminders'
+      preLoaderRoute: typeof ApiPublicJobsAppointmentRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/transactional/preview': {
+      id: '/lovable/email/transactional/preview'
+      path: '/lovable/email/transactional/preview'
+      fullPath: '/lovable/email/transactional/preview'
+      preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -432,6 +474,9 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsRoute: ProductsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   TreatmentsRoute: TreatmentsRoute,
+  ApiPublicJobsAppointmentRemindersRoute:
+    ApiPublicJobsAppointmentRemindersRoute,
+  LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,0 +1,2 @@
+ALTER TABLE public.appointments ADD COLUMN reminder_key text;
+CREATE INDEX appointments_reminder_pending_idx ON public.appointments (start_time) WHERE status = 'confirmed' AND customer_email IS NOT NULL AND reminder_key IS NULL;

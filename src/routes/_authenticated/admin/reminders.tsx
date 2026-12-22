@@ -1,29 +1,48 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { useQuery } from '@tanstack/react-query';
+import { Loading, StateCard } from '@/components/clinic';
+import { supabase } from '@/integrations/supabase/client';
 import { pageHead } from '@/lib/clinic-config';
+import { fmtDate, fmtTime } from '@/lib/time';
 
 export const Route = createFileRoute('/_authenticated/admin/reminders')({
   head: () => pageHead('תזכורות ללקוחות | סברינה', 'ניהול תזכורות במייל לפני התור.'),
   component: Reminders,
 });
 
+const DAY = 86_400_000;
+type Row = { id: string; customer_name: string; customer_email: string | null; start_time: string; reminder_key: string | null; services: { name: string } | null };
+
+function stateOf(r: Row, now: number) {
+  if (!r.customer_email) return 'אין כתובת אימייל';
+  const sendAt = Date.parse(r.start_time) - DAY;
+  if (sendAt <= now) return r.reminder_key ? 'התזכורת יצאה לשליחה' : 'התור נקבע פחות מ-24 שעות מראש, בלי תזכורת';
+  return r.reminder_key ? `תישלח ב-${fmtDate(sendAt)}, ${fmtTime(sendAt)}` : 'תתוזמן אוטומטית בימים הקרובים';
+}
+
 function Reminders() {
+  const q = useQuery({ queryKey: ['admin', 'reminders'], queryFn: async () => {
+    const { data, error } = await supabase.from('appointments').select('id,customer_name,customer_email,start_time,reminder_key,services(name)').eq('status', 'confirmed').gt('start_time', new Date().toISOString()).order('start_time').limit(200);
+    if (error) throw error;
+    return { rows: data as unknown as Row[], now: Date.now() };
+  } });
+  const rows = q.data?.rows ?? [];
+  const withEmail = rows.filter((r) => r.customer_email).length;
   return <div className="admin-page">
     <div className="section-heading"><span className="eyebrow">ניהול הקליניקה</span><h1>תזכורות ללקוחות</h1><p>תזכורת במייל לפני התור, כדי לצמצם שיחות ולתת ללקוחות להתנהל בעצמן.</p></div>
     <section className="form-card" aria-labelledby="reminder-status">
-      <h2 id="reminder-status">שליחת התזכורות עדיין לא פעילה</h2>
-      <p><strong>מועד התזכורת שנבחר: 24 שעות לפני התור.</strong></p>
-      <p role="status">לא נשלחו ולא תוזמנו תזכורות. לפני ההפעלה נדרשות ההשלמות הבאות:</p>
-      <ol>
-        <li>הגדרת הדומיין sabarina.app כשולח המיילים של הקליניקה (נשאר לביצוע).</li>
-        <li>כתובת אימייל בפרטי הלקוחה בקביעת התור: בוצע. השדה אינו חובה.</li>
-      </ol>
-      <p>לאחר ההשלמה ניתן יהיה לחבר שליחה אמיתית וניהול תזכורות. ביטול או הזזת תור צריכים לעדכן גם את התזכורת שלו.</p>
-      <Link to="/admin/schedule" className="secondary">חזרה ללוח התורים</Link>
+      <h2 id="reminder-status">תזכורת במייל 24 שעות לפני התור</h2>
+      <p>כל לקוחה שמסרה כתובת אימייל בקביעת התור מקבלת תזכורת אחת, 24 שעות לפני התור. ביטול תור מבטל את התזכורת שלו, והזזת תור מעדכנת אותה.</p>
+      <p>המיילים נשלחים מהכתובת <bdi>noreply@sabarina.app</bdi>. מצב אימות הכתובת ומיילים שנשלחו מופיעים ב-Lovable תחת ״עוד ← מיילים״.</p>
+      <p className="admin-note">לקוחה שלא מסרה אימייל, או שקבעה תור פחות מ-24 שעות מראש, לא מקבלת תזכורת.</p>
+      <Link to="/admin/schedule" className="secondary">ללוח התורים</Link>
     </section>
-    <section className="admin-section" aria-labelledby="reminder-preview">
-      <h2 id="reminder-preview">נוסח מוצע לתזכורת</h2>
-      <div className="form-card"><p>שלום, מזכירות לך את התור שלך בסברינה.</p><p>במייל יופיעו שם הטיפול, התאריך והשעה של התור שלך.</p><p>לצפייה בתורים ולביטול בהתאם למדיניות הקליניקה, היכנסי לחשבון שלך באתר.</p></div>
-      <p className="admin-note">זוהי תצוגה מקדימה בלבד, לא מייל שנשלח.</p>
+    <section className="admin-section" aria-labelledby="reminder-list">
+      <h2 id="reminder-list">תורים קרובים ותזכורות</h2>
+      {q.isPending ? <Loading rows={3} /> : q.isError ? <StateCard title="לא הצלחנו לטעון את התורים" action={<button className="primary" onClick={() => void q.refetch()}>לנסות שוב</button>}>בדקי את החיבור לאינטרנט.</StateCard> : !rows.length ? <p>אין תורים עתידיים.</p> : <>
+        <p className="admin-note" role="status">{rows.length} תורים עתידיים, מתוכם {withEmail} עם כתובת אימייל.</p>
+        <ul className="appt-list" style={{ listStyle: 'none', padding: 0 }}>{rows.map((r) => <li key={r.id} className="appt-row"><div><strong>{r.customer_name}</strong><span>{r.services?.name ?? 'טיפול'} · {fmtDate(r.start_time)}, <bdi>{fmtTime(r.start_time)}</bdi></span></div><span>{stateOf(r, q.data?.now ?? 0)}</span></li>)}</ul>
+      </>}
     </section>
   </div>;
 }

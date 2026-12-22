@@ -1,6 +1,7 @@
 # Current work
 - [x] Reminder management entry and setup status screen; no sending enabled before prerequisites.
-- [ ] Activate appointment reminders 24 hours before each appointment: sabarina.app is connected as the site domain but not yet set up as email sender (waiting for the user to finish the email setup dialog). Customer email field (optional) is in booking + appointments.customer_email. Next: scaffold app emails, reminder template, server fn that (re)schedules/cancels by appointment id with sendAt, call it after book/move/cancel, update reminders screen.
+- [x] Appointment reminders 24 hours before: template, hold/cancel on book, move and cancel, daily catch-up job, management screen.
+- [ ] Reminders: confirm one real held email once sabarina.app sender verification is Active (was still verifying), then publish.
 - [x] Manager account r0534164722@gmail.com granted admin.
 - [ ] Repository URL: not readable from here; user finds it in project settings → Git.
 - [x] Database: treatment detail fields, ordering, multi-range hours, special hours, cancel RPC, realtime.
@@ -10,5 +11,5 @@
 - [x] Product catalogue, privacy, accessibility pages.
 - [x] Checks: concurrent booking, guest/customer isolation, admin gate, 360px.
 - [ ] Contact by email: waiting for the clinic address (clinic-config `email`); phone is used until then.
-- [ ] Automatic emails to customers (confirmation, moved appointment): needs the clinic's own email domain and a customer email field.
+- [ ] Other automatic emails (booking confirmation, moved appointment): not requested yet; sender and customer email field exist.
 Waiting: clinic email address; real service prices/durations and activation; product content; address, owner name, accessibility details.

@@ -8,6 +8,7 @@ import { ContactButton, Field, Loading, StateCard, wordmark } from '@/components
 import { Modal } from '@/components/modal';
 import { supabase } from '@/integrations/supabase/client';
 import { deleteMyAccount } from '@/lib/clinic.functions';
+import { syncAppointmentReminder } from '@/lib/reminders.functions';
 import { clinicConfig, isLaser, pageHead } from '@/lib/clinic-config';
 import { downloadIcs, fmtDate, fmtTime, normPhone, validPhone } from '@/lib/time';
 
@@ -21,6 +22,7 @@ function Account() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const removeAccount = useServerFn(deleteMyAccount);
+  const syncReminder = useServerFn(syncAppointmentReminder);
   const [tab, setTab] = useState<'upcoming' | 'history'>('upcoming');
   const [cancel, setCancel] = useState<Appt | null>(null);
   const [edit, setEdit] = useState(false);
@@ -53,6 +55,7 @@ function Account() {
     const { error } = await supabase.rpc('cancel_my_appointment', { appointment_id: cancel.id });
     setBusy(false);
     if (error) { toast.error(error.code === '22023' ? error.message : 'לא הצלחנו לבטל את התור. נסי שוב.'); return; }
+    void syncReminder({ data: { appointmentId: cancel.id } }).catch(() => undefined);
     setCancel(null); toast.success('התור בוטל'); void qc.invalidateQueries({ queryKey: ['my-appointments', user.id] });
   }
   async function doDelete() {

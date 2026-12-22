@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { useServerFn } from '@tanstack/react-start';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, CalendarDays, CalendarPlus, Check, Clock3, MapPin, Zap } from 'lucide-react';
 import { he } from 'date-fns/locale';
@@ -9,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
 import { clinicConfig, isLaser, laserInstructions, pageHead } from '@/lib/clinic-config';
 import { hoursQuery, servicesQuery } from '@/lib/queries';
+import { syncAppointmentReminder } from '@/lib/reminders.functions';
 import { addDays, downloadIcs, fmtDate, fmtDay, fmtDayShort, fmtPrice, fmtTime, fmtWeekday, groupOf, normPhone, slotsFor, todayIl, validPhone, windowsFor, type Busy, type Slot } from '@/lib/time';
 
 export const Route = createFileRoute('/booking')({
@@ -32,6 +34,7 @@ function Booking() {
   const navigate = Route.useNavigate();
   const qc = useQueryClient();
   const { user } = useAuth();
+  const syncReminder = useServerFn(syncAppointmentReminder);
   const initial = services.find((s) => s.id === search.service);
   const [serviceId, setServiceId] = useState<string | null>(initial?.id ?? null);
   const [step, setStep] = useState<1 | 2 | 3>(initial ? 2 : 1);
@@ -97,6 +100,7 @@ function Booking() {
     const row = data[0];
     if (!row) { setErrors({ form: 'לא הצלחנו לשמור את התור. נסי שוב.' }); return; }
     void qc.invalidateQueries({ queryKey: ['busy'] }); void qc.invalidateQueries({ queryKey: ['my-appointments'] });
+    if (email) void syncReminder({ data: { appointmentId: row.id } }).catch(() => undefined); // the daily job retries
     setDone({ id: row.id, name: row.service_name, start: row.appointment_start, end: row.appointment_end, price: row.price });
   }
 
@@ -119,6 +123,7 @@ function Booking() {
           {clinicConfig.address && <a className="secondary" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clinicConfig.address)}`}><MapPin size={18} />ניווט</a>}
           <Link to={user ? '/account' : '/'} className="secondary">{user ? 'לתורים שלי' : 'לדף הבית'}</Link>
         </div>
+        {form.email.trim() && <p className="field-hint">נשלח לך תזכורת במייל 24 שעות לפני התור.</p>}
         {!user && <p className="field-hint">רוצה לבטל או לשנות תורים בעצמך בפעם הבאה? <Link to="/auth" className="inline-link">פתחי חשבון</Link></p>}
         {isLaser(done.name) && <div className="confirm-laser"><h2>לפני ואחרי טיפול לייזר</h2><ol>{laserInstructions.map((t) => <li key={t}>{t}</li>)}</ol></div>}
         <img className="frame-logo" src={wordmark.url} width="175" height="45" alt="סברינה" />
