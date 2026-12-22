@@ -36,3 +36,4 @@ use the editor.
 - Public service and hours reads go through src/lib/clinic.functions.ts; all clinic time maths goes through src/lib/time.ts (Asia/Jerusalem), never the device time zone.
 - Windows opened from public pages are URL search state (`t`, `p`) so the phone back button closes them; use the shared Modal (dialog on desktop, drawer on phones).
 - Appointment emails are held with sendAt and reconciled only through syncReminder in src/lib/reminders.server.ts (rule in reminder-plan.ts); call it after every appointment change, so a reminder never outlives its appointment.
+- Animation uses the `motion` package and CSS keyframes, on transform, opacity and SVG properties only, gated by prefers-reduced-motion; anything that must start before the app code loads (the opening screen) is CSS switched on by the head script in src/components/splash.tsx.

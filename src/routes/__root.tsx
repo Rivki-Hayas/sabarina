@@ -9,9 +9,10 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { Header, Footer } from "../components/clinic";
+import { Splash, splashBootScript } from "../components/splash";
 import { AuthProvider } from "../hooks/use-auth";
 import { Toaster } from "../components/ui/sonner";
 import appCss from "../styles.css?url";
@@ -112,8 +113,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="he" dir="rtl">
+    <html lang="he" dir="rtl" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: splashBootScript }} />
         <HeadContent />
       </head>
       <body>
@@ -126,12 +128,16 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const admin = useRouterState({ select: (s) => s.location.pathname.startsWith("/admin") });
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const admin = path.startsWith("/admin");
+  // The opening screen belongs only to a page load that lands on the home page.
+  const [landedHome] = useState(() => path === "/");
 
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         {/* Required: nested routes render in <Outlet />. The management area brings its own navigation. */}
+        {landedHome && <Splash />}
         {!admin && <Header />}
         <main id="main"><Outlet /></main>
         {!admin && <Footer />}
