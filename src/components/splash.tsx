@@ -63,10 +63,10 @@ export function Splash() {
       if (skip || !word || !from || !to || !to.width || !from.width) {
         await animate(el, { opacity: 0 }, { duration: 0.2, ease: 'easeOut' });
       } else {
-        const fade = el.querySelectorAll('.splash-bg, .splash-skip, .splash-glow, .splash-shadow, .word-shadow, .splash-sheen');
+        const fade = el.querySelectorAll('.splash-bg, .splash-skip, .splash-glow');
         await Promise.all([
-          animate(fade, { opacity: 0 }, { duration: 0.5, ease: 'easeOut' }),
-          animate(word, { x: to.left - from.left, y: to.top - from.top, scale: to.width / from.width }, { duration: 0.6, ease: EASE }),
+          animate(fade, { opacity: 0 }, { duration: 0.9, ease: 'easeInOut' }),
+          animate(word, { x: to.left - from.left, y: to.top - from.top, scale: to.width / from.width }, { duration: 0.9, ease: EASE }),
         ]);
       }
     } finally {
@@ -96,7 +96,6 @@ export function Splash() {
       <div className="splash-logo" role="img" aria-label="סברינה, קוסמטיקה פרא רפואית">
         <div className="splash-cactus splash-anim">
           <span className="splash-glow" />
-          <span className="splash-shadow" />
           <svg className="splash-plug" viewBox="0 0 1920 1150" aria-hidden="true">
             <defs>
               <linearGradient id="splash-gold" gradientUnits="userSpaceOnUse" x1="661" y1="878" x2="1252" y2="172">
@@ -110,14 +109,11 @@ export function Splash() {
             <rect x="770" y="225" width="370" height="630" fill="url(#splash-gold)" mask="url(#splash-draw)" />
           </svg>
           <img src={logo.url} alt="" width="1920" height="1635" fetchPriority="high" />
-          <span className="splash-sheen sheen-disc"><i /></span>
         </div>
         <div className="splash-word">
-          <img className="word-shadow" src={wordmark.url} alt="" width="1920" height="485" />
           {PIECES.map((p) => (
             <img key={p.key} className="splash-anim word-piece" style={{ clipPath: p.clip, animationDelay: `${p.delay}ms` }} src={wordmark.url} alt="" width="1920" height="485" />
           ))}
-          <span className="splash-sheen sheen-word" style={{ maskImage: `url(${wordmark.url})` }}><i /></span>
         </div>
       </div>
       <button type="button" className="splash-skip">דלגי</button>
