@@ -1,4 +1,8 @@
 # Current work
+- [x] Reminder management entry and setup status screen; no sending enabled before prerequisites.
+- [ ] Activate appointment reminders: waiting for owned sender domain and reminder timing; then add customer email and wire scheduling/cancellation.
+- [ ] First manager account named מנהלת: email supplied: r0534164722@gmail.com; waiting for secure account registration (minimum 8 characters), then grant admin to the verified account.
+- [ ] Save all code to external Git and provide repository URL: waiting for project Git connection; no external repository URL available.
 - [x] Database: treatment detail fields, ordering, multi-range hours, special hours, cancel RPC, realtime.
 - [x] Booking flow /booking (+ /book), confirmation, treatment detail popup.
 - [x] Sign-in pages, /account (my appointments, cancel, edit, delete).
