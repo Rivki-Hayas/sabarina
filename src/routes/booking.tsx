@@ -38,8 +38,8 @@ function Booking() {
   const [date, setDate] = useState<string | null>(null);
   const [slot, setSlot] = useState<Slot | null>(null);
   const [showCal, setShowCal] = useState(false);
-  const [form, setForm] = useState({ name: '', phone: '', notes: '' });
-  const [errors, setErrors] = useState<{ name?: string; phone?: string; form?: string }>({});
+  const [form, setForm] = useState({ name: '', phone: '', email: '', notes: '' });
+  const [errors, setErrors] = useState<{ name?: string; phone?: string; email?: string; form?: string }>({});
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [done, setDone] = useState<Done | null>(null);
@@ -58,6 +58,7 @@ function Booking() {
   const dayQ = useQuery({ queryKey: ['busy-day', date], enabled: !!date && step >= 2, staleTime: 5_000, queryFn: async () => { const { data, error } = await supabase.rpc('get_busy_slots', { target_date: date! }); if (error) throw error; return toBusy(data); } });
   const profileQ = useQuery({ queryKey: ['profile', user?.id], enabled: !!user, queryFn: async () => { const { data, error } = await supabase.from('profiles').select('display_name,phone').eq('id', user!.id).maybeSingle(); if (error) throw error; return data; } });
   useEffect(() => { const p = profileQ.data; if (p) setForm((f) => ({ ...f, name: f.name || p.display_name, phone: f.phone || p.phone })); }, [profileQ.data]);
+  useEffect(() => { const mail = user?.email; if (mail) setForm((f) => ({ ...f, email: f.email || mail })); }, [user?.email]);
 
   const days = useMemo(() => {
     if (!today || !now || !busyQ.data || !duration) return [];
@@ -78,11 +79,13 @@ function Booking() {
     const next: typeof errors = {};
     if (form.name.trim().length < 2) next.name = 'כתבי שם מלא, לפחות שתי אותיות';
     if (!validPhone(form.phone)) next.phone = 'כתבי מספר טלפון ישראלי תקין, למשל 0501234567';
+    const email = form.email.trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = 'כתבי כתובת אימייל תקינה, או השאירי את השדה ריק';
     setErrors(next);
-    if (next.name || next.phone) { document.getElementById(next.name ? 'b-name' : 'b-phone')?.focus(); return; }
+    if (next.name || next.phone || next.email) { document.getElementById(next.name ? 'b-name' : next.phone ? 'b-phone' : 'b-email')?.focus(); return; }
     setPending(true);
     const notes = form.notes.trim();
-    const { data, error } = await supabase.rpc('book_appointment', { service_id: service.id, start_time: slot.iso, name: form.name.trim(), phone: normPhone(form.phone), ...(notes ? { notes } : {}) });
+    const { data, error } = await supabase.rpc('book_appointment', { service_id: service.id, start_time: slot.iso, name: form.name.trim(), phone: normPhone(form.phone), ...(notes ? { notes } : {}), ...(email ? { email } : {}) });
     setPending(false);
     if (error) {
       if (error.code === '23P01') {
@@ -157,6 +160,7 @@ function Booking() {
       {step === 3 && <form id="booking-form" className="form-card" onSubmit={submit} noValidate>
         <Field id="b-name" label="שם מלא" value={form.name} onChange={(v) => setForm((f) => ({ ...f, name: v }))} error={errors.name} autoComplete="name" required maxLength={100} />
         <Field id="b-phone" label="טלפון נייד" value={form.phone} onChange={(v) => setForm((f) => ({ ...f, phone: v }))} error={errors.phone} type="tel" inputMode="tel" autoComplete="tel" dir="ltr" required maxLength={12} />
+        <Field id="b-email" label="אימייל (לא חובה)" value={form.email} onChange={(v) => setForm((f) => ({ ...f, email: v }))} error={errors.email} type="email" inputMode="email" autoComplete="email" dir="ltr" maxLength={254} hint="לקבלת תזכורת במייל לפני התור" />
         <Field id="b-notes" label="הערות (לא חובה)" value={form.notes} onChange={(v) => setForm((f) => ({ ...f, notes: v }))} textarea maxLength={1000} hint="אין צורך לכתוב כאן מידע רפואי" />
         {errors.form && <p role="alert" className="notice-error">{errors.form}</p>}
         <p className="field-hint">הפרטים משמשים לניהול התור בלבד. <Link to="/privacy" className="inline-link">מדיניות פרטיות</Link> · <Link to="/accessibility" className="inline-link">הצהרת נגישות</Link></p>

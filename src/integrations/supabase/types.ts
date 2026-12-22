@@ -30,6 +30,7 @@ export type Database = {
       appointments: {
         Row: {
           created_at: string
+          customer_email: string | null
           customer_name: string
           customer_notes: string | null
           customer_phone: string
@@ -43,6 +44,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          customer_email?: string | null
           customer_name: string
           customer_notes?: string | null
           customer_phone: string
@@ -55,6 +57,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          customer_email?: string | null
           customer_name?: string
           customer_notes?: string | null
           customer_phone?: string
@@ -262,6 +265,7 @@ export type Database = {
     Functions: {
       book_appointment: {
         Args: {
+          email?: string
           name: string
           notes?: string
           phone: string

@@ -43,6 +43,13 @@
       "when": 1797496304097,
       "tag": "0005_public_service_list_and_my_appointments",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797947083751,
+      "tag": "0006_appointment_customer_email",
+      "breakpoints": true
     }
   ]
 }
