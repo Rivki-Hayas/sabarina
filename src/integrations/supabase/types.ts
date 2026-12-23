@@ -106,6 +106,59 @@ export type Database = {
         }
         Relationships: []
       }
+      clinic_details: {
+        Row: {
+          accessibility_contact: string
+          address: string
+          email: string
+          id: boolean
+          owner_name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          accessibility_contact?: string
+          address?: string
+          email?: string
+          id?: boolean
+          owner_name?: string
+          updated_at?: string
+        }
+        Update: {
+          accessibility_contact?: string
+          address?: string
+          email?: string
+          id?: boolean
+          owner_name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      closed_days: {
+        Row: {
+          date: string
+          is_closed: boolean
+          kind: string
+          reason: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          date: string
+          is_closed?: boolean
+          kind: string
+          reason: string
+          updated_at?: string
+        }
+        Update: {
+          date?: string
+          is_closed?: boolean
+          kind?: string
+          reason?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           category: string | null
@@ -159,6 +212,64 @@ export type Database = {
           display_name?: string
           id?: string
           phone?: string
+        }
+        Relationships: []
+      }
+      reminder_failures: {
+        Row: {
+          appointment_id: string
+          created_at: string
+          id: string
+          reason: string
+        }
+        ComputedFields: never
+        Insert: {
+          appointment_id: string
+          created_at?: string
+          id?: string
+          reason: string
+        }
+        Update: {
+          appointment_id?: string
+          created_at?: string
+          id?: string
+          reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reminder_failures_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reminder_runs: {
+        Row: {
+          checked: number
+          error: string | null
+          failed: number
+          id: string
+          ran_at: string
+          scheduled: number
+        }
+        ComputedFields: never
+        Insert: {
+          checked?: number
+          error?: string | null
+          failed?: number
+          id?: string
+          ran_at?: string
+          scheduled?: number
+        }
+        Update: {
+          checked?: number
+          error?: string | null
+          failed?: number
+          id?: string
+          ran_at?: string
+          scheduled?: number
         }
         Relationships: []
       }
@@ -266,14 +377,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      book_appointment: {
+      book_appointment_verified: {
         Args: {
-          email?: string
-          name: string
-          notes?: string
-          phone: string
-          service_id: string
-          start_time: string
+          p_email: string
+          p_name: string
+          p_notes: string
+          p_phone: string
+          p_service_id: string
+          p_start: string
+          p_user_id: string
         }
         Returns: {
           appointment_end: string
@@ -309,6 +421,7 @@ export type Database = {
         }[]
       }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_closed_date: { Args: { d: string }; Returns: boolean }
       list_public_services: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -336,6 +449,10 @@ export type Database = {
           start_time: string
           status: string
         }[]
+      }
+      set_date_closed: {
+        Args: { p_closed: boolean; p_date: string }
+        Returns: undefined
       }
       set_day_hours: {
         Args: { p_closed: boolean; p_day: number; p_ranges: Json }

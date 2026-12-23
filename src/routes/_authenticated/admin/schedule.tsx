@@ -6,11 +6,12 @@ import { toast } from 'sonner';
 import { syncAppointmentReminder } from '@/lib/reminders.functions';
 import { Field, Loading, StateCard } from '@/components/clinic';
 import { BlockDialog, blockDraft, type BlockDraft } from '@/components/admin-shared';
+import { ClosedDayAlerts } from '@/components/admin-closed-days';
 import { AdminSummary } from '@/components/admin-summary';
 import { Modal } from '@/components/modal';
 import { supabase } from '@/integrations/supabase/client';
 import { dbMessage, fetchAppts, fetchBlocks, fetchHours, fetchServices, isoAt, minOn, searchAppts, type AdminAppt, type AdminService, type Block } from '@/lib/admin';
-import { addDays, dayOfWeek, fmtDate, fmtDay, fmtDayShort, fmtMin, fmtTime, fmtWeekday, ilParts, insideWindows, normPhone, todayIl, validPhone, windowsFor, zonedToUtc, type Range } from '@/lib/time';
+import { addDays, dayOfWeek, fmtDate, fmtDay, fmtDayShort, fmtMin, fmtTime, fmtWeekday, ilParts, insideWindows, isClosedDate, normPhone, todayIl, validPhone, windowsFor, zonedToUtc, type Range } from '@/lib/time';
 
 export const Route = createFileRoute('/_authenticated/admin/schedule')({ component: Schedule });
 
@@ -53,12 +54,13 @@ function Schedule() {
 
   const appts = (apptQ.data ?? []).filter((a) => a.status === 'confirmed');
   const blocks = blockQ.data ?? [];
-  const hours = hoursQ.data ?? { hours: [], special: [] };
-  const windowsOf = (d: string) => windowsFor(d, hours.hours, hours.special);
+  const hours = hoursQ.data ?? { hours: [], special: [], closed: [] };
+  const windowsOf = (d: string) => windowsFor(d, hours.hours, hours.special, hours.closed);
+  const closedReason = hoursQ.data && isClosedDate(date, hours.closed) ? hours.closed.find((c) => c.date === date)?.reason ?? 'שבת' : null;
   const bounds = useMemo(() => {
     let s = 8 * 60, e = 20 * 60;
     for (const d of dates) {
-      for (const w of windowsFor(d, hours.hours, hours.special)) { s = Math.min(s, w.start); e = Math.max(e, w.end); }
+      for (const w of windowsFor(d, hours.hours, hours.special, hours.closed)) { s = Math.min(s, w.start); e = Math.max(e, w.end); }
       for (const a of appts) { const st = Date.parse(a.start_time), en = Date.parse(a.end_time); if (ilParts(st).date === d) { s = Math.min(s, minOn(st, d)); e = Math.max(e, minOn(en, d)); } }
     }
     return { start: Math.floor(s / 60) * 60, end: Math.ceil(e / 60) * 60 };
@@ -98,9 +100,10 @@ function Schedule() {
         <div className="row-actions"><button className="primary" onClick={() => setAdd({ date, time: '09:00' })}><Plus size={18} />הוספת תור</button><button className="secondary" onClick={() => setBlock({ startDate: date, startTime: '09:00', endDate: date, endTime: '10:00', allDay: false, reason: '' })}><Ban size={17} />חסימת זמן</button></div>
       </div>
       <AdminSummary selected={view === 'day' ? date : ''} onDay={(d) => { setDate(d); setView('day'); }} />
+      <ClosedDayAlerts />
 
       {view === 'list' ? <ListView services={servicesQ.data ?? []} onOpen={setSel} /> : <>
-        <div className="date-nav"><button className="icon-btn" aria-label={view === 'week' ? 'השבוע הקודם' : 'היום הקודם'} onClick={() => shift(-1)}><ChevronRight size={22} /></button><strong>{view === 'week' ? `${fmtDayShort(from)} – ${fmtDayShort(addDays(from, 6))}` : fmtDay(date)}</strong><button className="icon-btn" aria-label={view === 'week' ? 'השבוע הבא' : 'היום הבא'} onClick={() => shift(1)}><ChevronLeft size={22} /></button><button className="text-link" onClick={() => setDate(todayIl())}>היום</button><label className="sr-only" htmlFor="jump">מעבר לתאריך</label><input id="jump" className="field-input date-jump" type="date" value={date} onChange={(e) => { if (e.target.value) setDate(e.target.value); }} /></div>
+        <div className="date-nav"><button className="icon-btn" aria-label={view === 'week' ? 'השבוע הקודם' : 'היום הקודם'} onClick={() => shift(-1)}><ChevronRight size={22} /></button><strong>{view === 'week' ? `${fmtDayShort(from)} – ${fmtDayShort(addDays(from, 6))}` : fmtDay(date)}</strong><button className="icon-btn" aria-label={view === 'week' ? 'השבוע הבא' : 'היום הבא'} onClick={() => shift(1)}><ChevronLeft size={22} /></button><button className="text-link" onClick={() => setDate(todayIl())}>היום</button><label className="sr-only" htmlFor="jump">מעבר לתאריך</label><input id="jump" className="field-input date-jump" type="date" value={date} onChange={(e) => { if (e.target.value) setDate(e.target.value); }} />{view === 'day' && closedReason && <span className="closed-badge">סגור לתורים באתר: {closedReason}</span>}</div>
         {apptQ.isPending || blockQ.isPending || hoursQ.isPending ? <div className="skeleton-list" aria-busy="true" aria-label="טוען"><span className="skeleton-row sk-timeline" /></div> : apptQ.isError || blockQ.isError || hoursQ.isError ? <StateCard icon={<WifiOff size={26} />} title="לא הצלחנו לטעון את הלוח" action={<button className="primary" onClick={() => { void apptQ.refetch(); void blockQ.refetch(); void hoursQ.refetch(); }}>לנסות שוב</button>}>בדקי את החיבור לאינטרנט.</StateCard> : (
           <div className="sched-split">
             <div className={`timeline ${view}`}>

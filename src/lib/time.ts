@@ -7,6 +7,8 @@ export type Busy = { start: number; end: number }; // epoch ms
 export type HoursRow = { day_of_week: number; start_time: string; end_time: string; is_working: boolean };
 export type SpecialRow = { date: string; start_time: string; end_time: string; is_working: boolean };
 export type Slot = { minutes: number; iso: string };
+/** A stored decision for one date: closed (festival, eve, chol hamoed) or opened by the manager. */
+export type ClosedRow = { date: string; is_closed: boolean };
 
 export function ilParts(d: Date | number | string) {
   const p: Record<string, string> = {};
@@ -27,8 +29,11 @@ export function zonedToUtc(date: string, minutes: number): Date {
   const first = guess - offset(guess);
   return new Date(guess - offset(first));
 }
-/** Special hours for a date replace the weekly hours of that weekday. */
-export function windowsFor(date: string, hours: HoursRow[], special: SpecialRow[]): Range[] {
+/** A stored decision wins; without one, Shabbat is closed. Mirrors public.is_closed_date in the database. */
+export function isClosedDate(date: string, closed: ClosedRow[]) { const row = closed.find((c) => c.date === date); return row ? row.is_closed : dayOfWeek(date) === 6; }
+/** Special hours for a date replace the weekly hours of that weekday. A closed date has no hours at all. */
+export function windowsFor(date: string, hours: HoursRow[], special: SpecialRow[], closed?: ClosedRow[]): Range[] {
+  if (closed && isClosedDate(date, closed)) return [];
   const sp = special.filter((s) => s.date === date);
   const rows = sp.length ? sp.filter((s) => s.is_working) : hours.filter((h) => h.day_of_week === dayOfWeek(date) && h.is_working);
   return rows.map((r) => ({ start: toMin(r.start_time), end: toMin(r.end_time) })).sort((a, b) => a.start - b.start);

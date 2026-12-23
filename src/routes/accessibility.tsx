@@ -1,8 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { clinicConfig, pageHead, TODO } from '@/lib/clinic-config';
+import { pageHead, TODO } from '@/lib/clinic-config';
+import { useClinic } from '@/hooks/use-clinic';
 
 export const Route = createFileRoute('/accessibility')({ head: () => pageHead('הצהרת נגישות | סברינה', 'התאמות הנגישות באתר סברינה, מגבלות ידועות ודרכי פנייה בנושא נגישות.'), component: Accessibility });
 function Accessibility() {
+  const clinic = useClinic();
   return (
     <article className="page-wrap prose">
       <h1>הצהרת נגישות</h1>
@@ -28,7 +30,7 @@ function Accessibility() {
       <h2>נגישות הקליניקה</h2>
       <ul><li>חניה: {TODO}</li><li>כניסה: {TODO}</li><li>שירותים: {TODO}</li></ul>
       <h2>פניות בנושא נגישות</h2>
-      <p>נתקלת בקושי? נשמח לדעת ולתקן. אשת הקשר לנגישות: {clinicConfig.accessibilityContact || TODO}. {clinicConfig.email ? <>אימייל: <bdi>{clinicConfig.email}</bdi>. </> : null}טלפון: <bdi>{clinicConfig.phone}</bdi>.</p>
+      <p>נתקלת בקושי? נשמח לדעת ולתקן. {clinic.accessibilityContact ? `אשת הקשר לנגישות: ${clinic.accessibilityContact}. ` : ''}{clinic.email ? <>אימייל: <bdi>{clinic.email}</bdi>. </> : null}טלפון: <bdi>{clinic.phone}</bdi>.</p>
     </article>
   );
 }

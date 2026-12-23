@@ -7,8 +7,8 @@ export const Route = createFileRoute('/api/public/jobs/appointment-reminders')({
       POST: async ({ request }) => {
         const authFailure = await authenticateCronRequest(request);
         if (authFailure) return authFailure;
-        const { syncPendingReminders } = await import('@/lib/reminders.server');
-        return Response.json(await syncPendingReminders());
+        const { runReminderJob } = await import('@/lib/reminders.server');
+        return Response.json(await runReminderJob());
       },
     },
   },

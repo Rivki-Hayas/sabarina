@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { CalendarOff, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Loading, StateCard } from '@/components/clinic';
+import { ClosedDaysSection } from '@/components/admin-closed-days';
 import { AffectedList, BlockDialog, blockDraft, type BlockDraft } from '@/components/admin-shared';
 import { Switch } from '@/components/ui/switch';
 import { supabase } from '@/integrations/supabase/client';
@@ -121,6 +122,8 @@ function Hours() {
           {warn?.key === 'special' && <AffectedList items={warn.items} title="תורים קיימים שיישארו מחוץ לשעות בתאריך הזה:" />}
         </div>
       </section>
+
+      <ClosedDaysSection />
 
       <section className="admin-section"><div className="admin-head"><h2>חסימות וחופשות</h2><button className="secondary" onClick={() => setBlock({ startDate: today, startTime: '09:00', endDate: addDays(today, 0), endTime: '10:00', allDay: true, reason: '' })}><Plus size={17} />חסימה חדשה</button></div>
         {blocksQ.isPending ? <Loading rows={2} /> : blocksQ.isError ? <StateCard title="לא הצלחנו לטעון את החסימות" action={<button className="primary" onClick={() => void blocksQ.refetch()}>לנסות שוב</button>} /> : !blocksQ.data.length ? <div className="empty-note"><CalendarOff size={26} aria-hidden="true" /><p>אין חסימות קרובות.</p></div> :

@@ -57,6 +57,13 @@
       "when": 1797947597407,
       "tag": "0007_appointment_reminder_key",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798044350326,
+      "tag": "0008_stage5_closed_days_verified_booking_reminder_log_clinic_details",
+      "breakpoints": true
     }
   ]
 }

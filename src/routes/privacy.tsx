@@ -1,15 +1,17 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { clinicConfig, pageHead, TODO } from '@/lib/clinic-config';
+import { pageHead, TODO } from '@/lib/clinic-config';
+import { useClinic } from '@/hooks/use-clinic';
 
 export const Route = createFileRoute('/privacy')({ head: () => pageHead('מדיניות פרטיות | סברינה', 'איזה מידע אתר סברינה אוסף, לאיזו מטרה, ואיך מבקשים לעיין בו, לתקן או למחוק אותו.'), component: Privacy });
-const contact = clinicConfig.email || clinicConfig.phone;
 function Privacy() {
+  const clinic = useClinic();
+  const contact = clinic.email || clinic.phone;
   return (
     <article className="page-wrap prose">
       <h1>מדיניות פרטיות</h1>
       <p>עדכון אחרון: {TODO}</p>
       <h2>מי בעלת המאגר ואיך פונים אליה</h2>
-      <p>בעלת מאגר המידע: {clinicConfig.ownerName || TODO}, קליניקת סברינה. כתובת: {clinicConfig.address || TODO}. לפניות בנושא פרטיות: <bdi>{contact}</bdi>.</p>
+      <p>בעלת מאגר המידע: {clinic.ownerName ? `${clinic.ownerName}, ` : ''}קליניקת סברינה. {clinic.address ? `כתובת: ${clinic.address}. ` : ''}לפניות בנושא פרטיות: <bdi>{contact}</bdi>.</p>
       <h2>איזה מידע נאסף</h2>
       <ul>
         <li>בקביעת תור: שם, מספר טלפון, כתובת אימייל לתזכורת (לא חובה), הערות שכתבת (לא חובה), הטיפול והמועד שבחרת.</li>

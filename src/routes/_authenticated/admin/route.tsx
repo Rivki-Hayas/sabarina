@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet } from '@tanstack/react-router';
-import { CalendarDays, Clock3, Leaf, ShoppingBag, Home, Mail } from 'lucide-react';
+import { Building2, CalendarDays, Clock3, Leaf, ShoppingBag, Home, Mail } from 'lucide-react';
 import { StateCard, wordmark } from '@/components/clinic';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -9,7 +9,7 @@ export const Route = createFileRoute('/_authenticated/admin')({
   head: () => ({ meta: [{ title: 'ניהול | סברינה' }, { name: 'robots', content: 'noindex' }] }),
   component: AdminLayout,
 });
-const links = [{ to: '/admin/schedule', label: 'לוח תורים', icon: CalendarDays }, { to: '/admin/services', label: 'טיפולים', icon: Leaf }, { to: '/admin/products', label: 'מוצרים', icon: ShoppingBag }, { to: '/admin/hours', label: 'זמינות', icon: Clock3 }, { to: '/admin/reminders', label: 'תזכורות', icon: Mail }] as const;
+const links = [{ to: '/admin/schedule', label: 'לוח תורים', icon: CalendarDays }, { to: '/admin/services', label: 'טיפולים', icon: Leaf }, { to: '/admin/products', label: 'מוצרים', icon: ShoppingBag }, { to: '/admin/hours', label: 'זמינות', icon: Clock3 }, { to: '/admin/reminders', label: 'תזכורות', icon: Mail }, { to: '/admin/details', label: 'פרטים', icon: Building2 }] as const;
 function AdminLayout() {
   const { isAdmin } = Route.useRouteContext();
   if (!isAdmin) return <div className="page-wrap"><StateCard title="אין לך הרשאה לאזור הניהול" action={<Link to="/" className="primary">לדף הבית</Link>}>האזור פתוח למנהלת הקליניקה בלבד.</StateCard></div>;

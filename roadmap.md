@@ -5,11 +5,18 @@
 - [x] Stage 2: approved; home page and menu motion, solid darker gold buttons with white lettering, no white sweep.
 - [x] Stage 3: booking motion (progress bar, step slide, clear day/time selection, drawn check and opening summary card). Tests and simulated browser booking passed at desktop/360px/reduced motion; real services remain inactive. Approved.
 - [x] Stage 4: management polish (even spacing, today/week summary cards on the schedule, calm loading and designed empty states). Checked with simulated data at desktop/360px/reduced motion. Waiting for owner approval before stage 5.
-- [ ] Stage 5: system (Shabbat/holiday closing enforced in database + admin list; Turnstile + server-side booking + revoke direct book_appointment + IP rate limit; reminder run status and failures in admin; clinic details screen; lint fixes separately; tests for holidays, overlaps, bypass attempt).
+- [x] Stage 5a: Shabbat/festival closing in the database + manager list with open/close + flagged appointments.
+- [x] Stage 5b: booking only through the server (public booking function removed), Turnstile verification built; IP rate limit declined by owner.
+- [ ] Stage 5b: Turnstile keys (TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY) - owner has no Cloudflare account yet; explained how to get them, request the two secrets when she is ready. Until then the human check is off. When on, add Cloudflare to the privacy page.
+- [x] Stage 5c: sender domain Active and daily job scheduled (checked 23 Dec); reminders screen shows last run and failures.
+- [x] Stage 5d: clinic details screen.
+- [x] Stage 5e: tests for holidays, overlaps and bypass attempts; lint fixes in a separate commit.
+- [ ] Publish needed: the published site still calls the removed booking function, so online booking there fails until the owner publishes.
+- [x] All emails in Hebrew, sender name "Sabarina" in English: reminder and sign-in emails (confirmation, password reset, others).
 ## Earlier
 - [x] Reminder management entry and setup status screen; no sending enabled before prerequisites.
 - [x] Appointment reminders 24 hours before: template, hold/cancel on book, move and cancel, daily catch-up job, management screen.
-- [ ] Reminders: confirm one real held email once sabarina.app sender verification is Active (was still verifying), then publish.
+- [ ] Reminders: sender is Active; confirm one real held email after publish.
 - [x] Manager account r0534164722@gmail.com granted admin.
 - [ ] Repository URL: not readable from here; user finds it in project settings → Git.
 - [x] Database: treatment detail fields, ordering, multi-range hours, special hours, cancel RPC, realtime.
@@ -18,6 +25,6 @@
 - [x] Admin: schedule, services, products, hours.
 - [x] Product catalogue, privacy, accessibility pages.
 - [x] Checks: concurrent booking, guest/customer isolation, admin gate, 360px.
-- [ ] Contact by email: waiting for the clinic address (clinic-config `email`); phone is used until then.
+- [x] Contact by email: the manager enters the address on the clinic details screen; phone is used until then.
 - [ ] Other automatic emails (booking confirmation, moved appointment): not requested yet; sender and customer email field exist.
 Waiting: clinic email address; real service prices/durations and activation; product content; address, owner name, accessibility details.

@@ -3,7 +3,8 @@ import { FrameLine } from '@/components/site-motion';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { ContactButton, Field, RouteError, RouteNotFound, StateCard, cactus } from '@/components/clinic';
 import { Modal } from '@/components/modal';
-import { clinicConfig, pageHead } from '@/lib/clinic-config';
+import { pageHead } from '@/lib/clinic-config';
+import { useClinic } from '@/hooks/use-clinic';
 import { productsQuery } from '@/lib/queries';
 import { fmtPrice } from '@/lib/time';
 
@@ -15,6 +16,7 @@ export const Route = createFileRoute('/products')({
 });
 
 function Products() {
+  const clinicConfig = useClinic();
   const { data: products } = useSuspenseQuery(productsQuery);
   const { q = '', cat, p } = Route.useSearch();
   const navigate = Route.useNavigate();

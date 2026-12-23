@@ -9,9 +9,11 @@ import { Field, Loading, RouteError, RouteNotFound, StateCard, TreatmentModal, m
 import { Calendar } from '@/components/ui/calendar';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
-import { clinicConfig, isLaser, laserInstructions, pageHead } from '@/lib/clinic-config';
+import { Turnstile } from '@/components/turnstile';
+import { useClinic } from '@/hooks/use-clinic';
+import { bookAppointment, getBookingConfig } from '@/lib/booking.functions';
+import { isLaser, laserInstructions, pageHead } from '@/lib/clinic-config';
 import { hoursQuery, servicesQuery } from '@/lib/queries';
-import { syncAppointmentReminder } from '@/lib/reminders.functions';
 import { addDays, downloadIcs, fmtDate, fmtDay, fmtDayShort, fmtPrice, fmtTime, fmtWeekday, groupOf, normPhone, slotsFor, todayIl, validPhone, windowsFor, type Busy, type Slot } from '@/lib/time';
 
 export const Route = createFileRoute('/booking')({
@@ -36,7 +38,13 @@ function Booking() {
   const navigate = Route.useNavigate();
   const qc = useQueryClient();
   const { user } = useAuth();
-  const syncReminder = useServerFn(syncAppointmentReminder);
+  const clinicConfig = useClinic();
+  const book = useServerFn(bookAppointment);
+  const loadConfig = useServerFn(getBookingConfig);
+  const configQ = useQuery({ queryKey: ['booking-config'], queryFn: () => loadConfig(), staleTime: 10 * 60_000 });
+  const siteKey = configQ.data?.turnstileSiteKey ?? null;
+  const [token, setToken] = useState<string | null>(null);
+  const [round, setRound] = useState(0);
   const initial = services.find((s) => s.id === search.service);
   const [serviceId, setServiceId] = useState<string | null>(initial?.id ?? null);
   const [step, setStep] = useState<1 | 2 | 3>(initial ? 2 : 1);
@@ -67,10 +75,10 @@ function Booking() {
 
   const days = useMemo(() => {
     if (!today || !now || !busyQ.data || !duration) return [];
-    return Array.from({ length: 61 }, (_, i) => { const d = addDays(today, i); return { date: d, slots: slotsFor(d, duration, windowsFor(d, hrs.hours, hrs.special), busyQ.data, now) }; });
+    return Array.from({ length: 61 }, (_, i) => { const d = addDays(today, i); return { date: d, slots: slotsFor(d, duration, windowsFor(d, hrs.hours, hrs.special, hrs.closed), busyQ.data, now) }; });
   }, [today, now, busyQ.data, duration, hrs]);
   const open = useMemo(() => new Set(days.filter((d) => d.slots.length).map((d) => d.date)), [days]);
-  const daySlots = useMemo(() => (date && now && duration ? slotsFor(date, duration, windowsFor(date, hrs.hours, hrs.special), dayQ.data ?? busyQ.data ?? [], now) : []), [date, now, duration, hrs, dayQ.data, busyQ.data]);
+  const daySlots = useMemo(() => (date && now && duration ? slotsFor(date, duration, windowsFor(date, hrs.hours, hrs.special, hrs.closed), dayQ.data ?? busyQ.data ?? [], now) : []), [date, now, duration, hrs, dayQ.data, busyQ.data]);
   const nearest = days.find((d) => d.slots.length);
   useEffect(() => { if (slot && date && dayQ.data && !daySlots.some((s) => s.iso === slot.iso)) setSlot(null); }, [daySlots, dayQ.data, slot, date]);
 
@@ -88,22 +96,23 @@ function Booking() {
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = 'כתבי כתובת אימייל תקינה, או השאירי את השדה ריק';
     setErrors(next);
     if (next.name || next.phone || next.email) { document.getElementById(next.name ? 'b-name' : next.phone ? 'b-phone' : 'b-email')?.focus(); return; }
+    if (siteKey && !token) { setErrors({ form: 'בדיקת האבטחה עוד לא הסתיימה. המתיני רגע ונסי שוב.' }); return; }
     setPending(true);
     const notes = form.notes.trim();
-    const { data, error } = await supabase.rpc('book_appointment', { service_id: service.id, start_time: slot.iso, name: form.name.trim(), phone: normPhone(form.phone), ...(notes ? { notes } : {}), ...(email ? { email } : {}) });
+    const failed = 'לא הצלחנו לשמור את התור. בדקי את החיבור לאינטרנט ונסי שוב.';
+    // The server checks the visitor and then books; the database accepts bookings from the server only.
+    const res = await book({ data: { serviceId: service.id, start: slot.iso, name: form.name.trim(), phone: normPhone(form.phone), ...(notes ? { notes } : {}), ...(email ? { email } : {}), ...(token ? { token } : {}) } }).catch(() => ({ ok: false as const, code: 'failed' as const }));
     setPending(false);
-    if (error) {
-      if (error.code === '23P01') {
+    if (!res.ok) {
+      setToken(null); setRound((n) => n + 1); // a Turnstile token works once
+      if (res.code === 'taken') {
         setNotice('השעה נתפסה הרגע. בחרי שעה אחרת'); setSlot(null); setStep(2);
         void qc.invalidateQueries({ queryKey: ['busy'] }); void qc.invalidateQueries({ queryKey: ['busy-day'] });
-      } else setErrors({ form: error.code === '22023' ? error.message : 'לא הצלחנו לשמור את התור. בדקי את החיבור לאינטרנט ונסי שוב.' });
+      } else setErrors({ form: res.code === 'invalid' && 'message' in res && res.message ? res.message : res.code === 'captcha' ? 'בדיקת האבטחה לא עברה. נסי שוב.' : res.code === 'session' ? 'ההתחברות שלך פגה. התחברי מחדש ונסי שוב.' : res.code === 'busy' ? 'בדיקת האבטחה אינה זמינה כרגע. נסי שוב בעוד רגע.' : failed });
       return;
     }
-    const row = data[0];
-    if (!row) { setErrors({ form: 'לא הצלחנו לשמור את התור. נסי שוב.' }); return; }
     void qc.invalidateQueries({ queryKey: ['busy'] }); void qc.invalidateQueries({ queryKey: ['my-appointments'] });
-    if (email) void syncReminder({ data: { appointmentId: row.id } }).catch(() => undefined); // the daily job retries
-    setDone({ id: row.id, name: row.service_name, start: row.appointment_start, end: row.appointment_end, price: row.price });
+    setDone(res.appointment);
   }
 
   if (done) return (
@@ -173,6 +182,7 @@ function Booking() {
         <Field id="b-phone" label="טלפון נייד" value={form.phone} onChange={(v) => setForm((f) => ({ ...f, phone: v }))} error={errors.phone} type="tel" inputMode="tel" autoComplete="tel" dir="ltr" required maxLength={12} />
         <Field id="b-email" label="אימייל (לא חובה)" value={form.email} onChange={(v) => setForm((f) => ({ ...f, email: v }))} error={errors.email} type="email" inputMode="email" autoComplete="email" dir="ltr" maxLength={254} hint="לקבלת תזכורת במייל לפני התור" />
         <Field id="b-notes" label="הערות (לא חובה)" value={form.notes} onChange={(v) => setForm((f) => ({ ...f, notes: v }))} textarea maxLength={1000} hint="אין צורך לכתוב כאן מידע רפואי" />
+        {siteKey && <Turnstile siteKey={siteKey} round={round} onToken={setToken} />}
         {errors.form && <p role="alert" className="notice-error">{errors.form}</p>}
         <p className="field-hint">הפרטים משמשים לניהול התור בלבד. <Link to="/privacy" className="inline-link">מדיניות פרטיות</Link> · <Link to="/accessibility" className="inline-link">הצהרת נגישות</Link></p>
       </form>}

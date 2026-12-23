@@ -1,5 +1,6 @@
 // Management data access. Every call runs as the signed-in user; the database only answers verified administrators.
 import { supabase } from '@/integrations/supabase/client';
+import type { ClosedDay } from './closed-days';
 import { addDays, dayOfWeek, ilParts, todayIl, toMin, zonedToUtc, type HoursRow, type Range, type SpecialRow } from './time';
 
 export type AdminAppt = { id: string; service_id: string; customer_name: string; customer_phone: string; customer_notes: string | null; start_time: string; end_time: string; status: string; user_id: string | null; services: { name: string } | null };
@@ -34,13 +35,20 @@ export async function fetchBlocks(fromIso: string, toIso: string) {
   return data as Block[];
 }
 export async function fetchHours() {
-  const [h, s] = await Promise.all([
+  const [h, s, closed] = await Promise.all([
     supabase.from('working_hours').select('id,day_of_week,start_time,end_time,is_working').order('day_of_week').order('start_time'),
     supabase.from('special_hours').select('id,date,start_time,end_time,is_working').gte('date', addDays(todayIl(), -1)).order('date').order('start_time').limit(500),
+    fetchClosedDays(),
   ]);
   if (h.error) throw h.error;
   if (s.error) throw s.error;
-  return { hours: h.data as WorkRow[], special: s.data as SpecRow[] };
+  return { hours: h.data as WorkRow[], special: s.data as SpecRow[], closed };
+}
+/** Stored closed-day decisions from yesterday to a little over a year ahead. */
+export async function fetchClosedDays() {
+  const { data, error } = await supabase.from('closed_days').select('date,reason,kind,is_closed').gte('date', addDays(todayIl(), -1)).lte('date', addDays(todayIl(), 400)).order('date').limit(500);
+  if (error) throw error;
+  return data as ClosedDay[];
 }
 export async function fetchServices() {
   const { data, error } = await supabase.from('services').select('id,name,description,duration_minutes,price,is_active,suitable_for,preparation,aftercare,important_info,sort_order').order('sort_order').order('created_at');

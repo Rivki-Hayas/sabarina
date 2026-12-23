@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { publicClient } from './clinic.server';
-import type { HoursRow, SpecialRow } from './time';
+import type { ClosedRow, HoursRow, SpecialRow } from './time';
 
 export type Service = { id: string; name: string; description: string | null; duration_minutes: number | null; price: number | null; is_active: boolean; suitable_for: string | null; preparation: string | null; aftercare: string | null; important_info: string | null; sort_order: number };
 export type Product = { id: string; name: string; description: string | null; price: number; category: string | null; image: string | null };
@@ -12,15 +12,28 @@ export const getServices = createServerFn({ method: 'GET' }).handler(async (): P
   return (data ?? []) as Service[];
 });
 
-export const getHours = createServerFn({ method: 'GET' }).handler(async (): Promise<{ hours: HoursRow[]; special: SpecialRow[] }> => {
+export const getHours = createServerFn({ method: 'GET' }).handler(async (): Promise<{ hours: HoursRow[]; special: SpecialRow[]; closed: ClosedRow[] }> => {
   const sb = publicClient();
   const today = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-  const [h, s] = await Promise.all([
+  const until = new Date(Date.now() + 70 * 86400000).toISOString().slice(0, 10);
+  const [h, s, c] = await Promise.all([
     sb.from('working_hours').select('day_of_week,start_time,end_time,is_working').order('day_of_week').order('start_time'),
     sb.from('special_hours').select('date,start_time,end_time,is_working').gte('date', today).order('date').limit(500),
+    sb.from('closed_days').select('date,is_closed').gte('date', today).lte('date', until).order('date').limit(200),
   ]);
-  if (h.error || s.error) { console.error(h.error ?? s.error); throw new Error('hours_unavailable'); }
-  return { hours: h.data, special: s.data };
+  if (h.error || s.error || c.error) { console.error(h.error ?? s.error ?? c.error); throw new Error('hours_unavailable'); }
+  return { hours: h.data, special: s.data, closed: c.data };
+});
+
+export type ClinicDetails = { address: string; email: string; ownerName: string; accessibilityContact: string };
+const NO_DETAILS: ClinicDetails = { address: '', email: '', ownerName: '', accessibilityContact: '' };
+/** Never fails the page: details that cannot be read are treated as not filled in. */
+export const getClinicDetails = createServerFn({ method: 'GET' }).handler(async (): Promise<ClinicDetails> => {
+  try {
+    const { data, error } = await publicClient().from('clinic_details').select('address,email,owner_name,accessibility_contact').maybeSingle();
+    if (error || !data) { if (error) console.error(error); return NO_DETAILS; }
+    return { address: data.address, email: data.email, ownerName: data.owner_name, accessibilityContact: data.accessibility_contact };
+  } catch (e) { console.error(e); return NO_DETAILS; }
 });
 
 export const getProducts = createServerFn({ method: 'GET' }).handler(async (): Promise<Product[]> => {

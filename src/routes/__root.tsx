@@ -19,6 +19,7 @@ import { AuthProvider } from "../hooks/use-auth";
 import { Toaster } from "../components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { getClinicDetails } from "../lib/clinic.functions";
 
 function NotFoundComponent() {
   return (
@@ -107,6 +108,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
   }),
+  // Clinic details the manager edits; every page reads them through useClinic().
+  loader: () => getClinicDetails(),
+  staleTime: 5 * 60_000,
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,

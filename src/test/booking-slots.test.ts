@@ -30,6 +30,17 @@ describe("Bookable times", () => {
     expect(slots).toContain("11:00");
   });
 
+  it("never offers two overlapping appointments: a taken time blocks every start that would touch it", () => {
+    const taken = { start: zonedToUtc(sunday, 9 * 60 + 30).getTime(), end: zonedToUtc(sunday, 10 * 60 + 15).getTime() }; // 09:30-10:15
+    const slots = slotsFor(sunday, 45, windowsFor(sunday, hours, []), [taken], before);
+    for (const s of slots) {
+      const start = Date.parse(s.iso), end = start + 45 * 60000;
+      expect(start < taken.end && end > taken.start).toBe(false);
+    }
+    expect(times(slots)).not.toContain("09:00"); // would end at 09:45, inside the taken time
+    expect(times(slots)).toContain("10:15"); // starts exactly when the taken time ends
+  });
+
   it("hides times that already passed and days beyond 60 days", () => {
     const now = zonedToUtc(sunday, 10 * 60 + 5).getTime();
     expect(times(slotsFor(sunday, 30, windowsFor(sunday, hours, []), [], now))[0]).toBe("10:15");

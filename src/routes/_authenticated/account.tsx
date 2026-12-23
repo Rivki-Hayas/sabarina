@@ -9,7 +9,8 @@ import { Modal } from '@/components/modal';
 import { supabase } from '@/integrations/supabase/client';
 import { deleteMyAccount } from '@/lib/clinic.functions';
 import { syncAppointmentReminder } from '@/lib/reminders.functions';
-import { clinicConfig, isLaser, pageHead } from '@/lib/clinic-config';
+import { isLaser, pageHead } from '@/lib/clinic-config';
+import { useClinic } from '@/hooks/use-clinic';
 import { downloadIcs, fmtDate, fmtTime, normPhone, validPhone } from '@/lib/time';
 
 export const Route = createFileRoute('/_authenticated/account')({ head: () => pageHead('החשבון שלי | סברינה', 'התורים שלך בסברינה: תורים קרובים, היסטוריה, ביטול וקביעה חוזרת.'), component: Account });
@@ -18,6 +19,7 @@ type Appt = { id: string; service_id: string; service_name: string; service_acti
 const DAY = 86400000;
 
 function Account() {
+  const clinicConfig = useClinic();
   const { user } = Route.useRouteContext();
   const qc = useQueryClient();
   const navigate = useNavigate();
