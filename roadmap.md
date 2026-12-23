@@ -13,6 +13,7 @@
 - [x] Stage 5e: tests for holidays, overlaps and bypass attempts; lint fixes in a separate commit.
 - [ ] Publish needed: the published site still calls the removed booking function, so online booking there fails until the owner publishes.
 - [x] All emails in Hebrew, sender name "Sabarina" in English: reminder and sign-in emails (confirmation, password reset, others).
+- [ ] Animation fixes (asked 23 Dec): opening screen only on the first home-page entry per visit (sessionStorage), not when returning from another page; booking content visible immediately on first load, step animation only between steps; opening including its exit about 2 seconds.
 ## Earlier
 - [x] Reminder management entry and setup status screen; no sending enabled before prerequisites.
 - [x] Appointment reminders 24 hours before: template, hold/cancel on book, move and cancel, daily catch-up job, management screen.
