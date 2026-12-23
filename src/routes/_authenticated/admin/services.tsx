@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
-import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Leaf, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Field, Loading, StateCard, TreatmentModal } from '@/components/clinic';
 import { AffectedList } from '@/components/admin-shared';
@@ -66,7 +66,7 @@ function Services() {
     <div className="admin-page">
       <div className="admin-head"><h1>טיפולים</h1><button className="primary" onClick={() => setDraft(empty)}><Plus size={18} />הוספת טיפול</button></div>
       <p className="admin-note">טיפול פעיל מופיע בדף הבית ובקביעת התור. שינוי משך או מחיר אינו משנה תורים שכבר נקבעו.</p>
-      {q.isPending ? <Loading rows={5} /> : q.isError ? <StateCard title="לא הצלחנו לטעון את הטיפולים" action={<button className="primary" onClick={() => void q.refetch()}>לנסות שוב</button>} /> : !list.length ? <StateCard title="עוד אין טיפולים" action={<button className="primary" onClick={() => setDraft(empty)}>הוספת טיפול</button>} /> :
+      {q.isPending ? <Loading rows={5} /> : q.isError ? <StateCard title="לא הצלחנו לטעון את הטיפולים" action={<button className="primary" onClick={() => void q.refetch()}>לנסות שוב</button>} /> : !list.length ? <StateCard icon={<Leaf size={26} />} title="עוד אין טיפולים" action={<button className="primary" onClick={() => setDraft(empty)}>הוספת טיפול</button>} /> :
         <ul className="manage-list">{list.map((s, i) => (
           <li key={s.id} className={s.is_active ? '' : 'inactive'}>
             <div className="manage-main"><strong>{s.name}</strong><span>{s.duration_minutes} דקות · <bdi>{fmtPrice(s.price)}</bdi>{s.is_active ? '' : ' · מוסתר'}</span></div>

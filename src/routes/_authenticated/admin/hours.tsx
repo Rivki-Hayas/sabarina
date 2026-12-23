@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { CalendarOff, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Loading, StateCard } from '@/components/clinic';
 import { AffectedList, BlockDialog, blockDraft, type BlockDraft } from '@/components/admin-shared';
@@ -123,7 +123,7 @@ function Hours() {
       </section>
 
       <section className="admin-section"><div className="admin-head"><h2>חסימות וחופשות</h2><button className="secondary" onClick={() => setBlock({ startDate: today, startTime: '09:00', endDate: addDays(today, 0), endTime: '10:00', allDay: true, reason: '' })}><Plus size={17} />חסימה חדשה</button></div>
-        {blocksQ.isPending ? <Loading rows={2} /> : blocksQ.isError ? <StateCard title="לא הצלחנו לטעון את החסימות" action={<button className="primary" onClick={() => void blocksQ.refetch()}>לנסות שוב</button>} /> : !blocksQ.data.length ? <p className="muted-center">אין חסימות קרובות.</p> :
+        {blocksQ.isPending ? <Loading rows={2} /> : blocksQ.isError ? <StateCard title="לא הצלחנו לטעון את החסימות" action={<button className="primary" onClick={() => void blocksQ.refetch()}>לנסות שוב</button>} /> : !blocksQ.data.length ? <div className="empty-note"><CalendarOff size={26} aria-hidden="true" /><p>אין חסימות קרובות.</p></div> :
           <ul className="manage-list">{blocksQ.data.map((b) => <li key={b.id}><div className="manage-main"><strong>{fmtDate(b.start_datetime)} <bdi>{fmtTime(b.start_datetime)}</bdi> – {fmtDate(b.end_datetime)} <bdi>{fmtTime(b.end_datetime)}</bdi></strong><span>{b.reason ?? 'ללא סיבה'}</span></div><div className="manage-actions"><button className="icon-btn" aria-label="עריכה או מחיקה של החסימה" onClick={() => setBlock(blockDraft(b))}><Pencil size={19} /></button></div></li>)}</ul>}
       </section>
       {block && <BlockDialog initial={block} onClose={() => setBlock(null)} />}

@@ -1,11 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as RPointerEvent } from 'react';
-import { ChevronLeft, ChevronRight, MessageSquare, Phone, Plus, Ban } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, MessageSquare, Phone, Plus, Ban, Search, WifiOff } from 'lucide-react';
 import { toast } from 'sonner';
 import { syncAppointmentReminder } from '@/lib/reminders.functions';
 import { Field, Loading, StateCard } from '@/components/clinic';
 import { BlockDialog, blockDraft, type BlockDraft } from '@/components/admin-shared';
+import { AdminSummary } from '@/components/admin-summary';
 import { Modal } from '@/components/modal';
 import { supabase } from '@/integrations/supabase/client';
 import { dbMessage, fetchAppts, fetchBlocks, fetchHours, fetchServices, isoAt, minOn, searchAppts, type AdminAppt, type AdminService, type Block } from '@/lib/admin';
@@ -96,17 +97,18 @@ function Schedule() {
         <div className="seg" role="group" aria-label="תצוגה"><button aria-pressed={view === 'day'} onClick={() => setView('day')}>יום</button><button className="desktop-only" aria-pressed={view === 'week'} onClick={() => setView('week')}>שבוע</button><button aria-pressed={view === 'list'} onClick={() => setView('list')}>רשימה</button></div>
         <div className="row-actions"><button className="primary" onClick={() => setAdd({ date, time: '09:00' })}><Plus size={18} />הוספת תור</button><button className="secondary" onClick={() => setBlock({ startDate: date, startTime: '09:00', endDate: date, endTime: '10:00', allDay: false, reason: '' })}><Ban size={17} />חסימת זמן</button></div>
       </div>
+      <AdminSummary selected={view === 'day' ? date : ''} onDay={(d) => { setDate(d); setView('day'); }} />
 
       {view === 'list' ? <ListView services={servicesQ.data ?? []} onOpen={setSel} /> : <>
         <div className="date-nav"><button className="icon-btn" aria-label={view === 'week' ? 'השבוע הקודם' : 'היום הקודם'} onClick={() => shift(-1)}><ChevronRight size={22} /></button><strong>{view === 'week' ? `${fmtDayShort(from)} – ${fmtDayShort(addDays(from, 6))}` : fmtDay(date)}</strong><button className="icon-btn" aria-label={view === 'week' ? 'השבוע הבא' : 'היום הבא'} onClick={() => shift(1)}><ChevronLeft size={22} /></button><button className="text-link" onClick={() => setDate(todayIl())}>היום</button><label className="sr-only" htmlFor="jump">מעבר לתאריך</label><input id="jump" className="field-input date-jump" type="date" value={date} onChange={(e) => { if (e.target.value) setDate(e.target.value); }} /></div>
-        {apptQ.isPending || blockQ.isPending || hoursQ.isPending ? <Loading rows={5} /> : apptQ.isError || blockQ.isError || hoursQ.isError ? <StateCard title="לא הצלחנו לטעון את הלוח" action={<button className="primary" onClick={() => { void apptQ.refetch(); void blockQ.refetch(); void hoursQ.refetch(); }}>לנסות שוב</button>}>בדקי את החיבור לאינטרנט.</StateCard> : (
+        {apptQ.isPending || blockQ.isPending || hoursQ.isPending ? <div className="skeleton-list" aria-busy="true" aria-label="טוען"><span className="skeleton-row sk-timeline" /></div> : apptQ.isError || blockQ.isError || hoursQ.isError ? <StateCard icon={<WifiOff size={26} />} title="לא הצלחנו לטעון את הלוח" action={<button className="primary" onClick={() => { void apptQ.refetch(); void blockQ.refetch(); void hoursQ.refetch(); }}>לנסות שוב</button>}>בדקי את החיבור לאינטרנט.</StateCard> : (
           <div className="sched-split">
             <div className={`timeline ${view}`}>
               <div className="gutter" style={{ height: (bounds.end - bounds.start) * PX }} aria-hidden="true">{Array.from({ length: (bounds.end - bounds.start) / 60 + 1 }, (_, i) => <span key={i} style={{ top: i * 60 * PX }}>{fmtMin(bounds.start + i * 60)}</span>)}</div>
               {dates.map((d) => <div key={d} className="day-wrap">{view === 'week' && <button className={`day-title ${d === todayIl() ? 'today' : ''}`} onClick={() => { setDate(d); setView('day'); }}>{fmtWeekday(d)} {fmtDayShort(d)}</button>}
                 <DayColumn date={d} start={bounds.start} end={bounds.end} appts={appts} blocks={blocks} windows={windowsOf(d)} onFree={(m) => setFree({ date: d, time: fmtMin(m) })} onAppt={setSel} onBlock={(b) => setBlock(blockDraft(b))} onDrop={(a, m) => dropMove(a, d, m)} /></div>)}
             </div>
-            {view === 'day' && <aside className="day-side" aria-label="התורים של היום"><h2>{appts.filter((a) => ilParts(a.start_time).date === date).length} תורים</h2>{(() => { const list = appts.filter((a) => ilParts(a.start_time).date === date); const nextId = list.find((a) => Date.parse(a.end_time) > Date.now())?.id; return list.length ? <ul className="appt-list">{list.map((a) => <li key={a.id} className={`appt-row ${a.id === nextId && date === todayIl() ? 'next' : ''}`}><button className="row-main" onClick={() => setSel(a)}><strong><bdi>{fmtTime(a.start_time)}</bdi> · {a.customer_name}</strong><span>{a.services?.name}</span></button><a className="icon-btn" href={`tel:${a.customer_phone}`} aria-label={`חיוג אל ${a.customer_name}`}><Phone size={19} /></a></li>)}</ul> : <p className="muted-center">אין תורים ביום הזה.</p>; })()}</aside>}
+            {view === 'day' && <aside className="day-side" aria-label="התורים של היום"><h2>{appts.filter((a) => ilParts(a.start_time).date === date).length} תורים</h2>{(() => { const list = appts.filter((a) => ilParts(a.start_time).date === date); const nextId = list.find((a) => Date.parse(a.end_time) > Date.now())?.id; return list.length ? <ul className="appt-list">{list.map((a) => <li key={a.id} className={`appt-row ${a.id === nextId && date === todayIl() ? 'next' : ''}`}><button className="row-main" onClick={() => setSel(a)}><strong><bdi>{fmtTime(a.start_time)}</bdi> · {a.customer_name}</strong><span>{a.services?.name}</span></button><a className="icon-btn" href={`tel:${a.customer_phone}`} aria-label={`חיוג אל ${a.customer_name}`}><Phone size={19} /></a></li>)}</ul> : <div className="empty-note"><CalendarDays size={26} aria-hidden="true" /><p>אין תורים ביום הזה.</p><button className="text-link" onClick={() => setAdd({ date, time: '09:00' })}>הוספת תור</button></div>; })()}</aside>}
           </div>)}
       </>}
 
@@ -275,7 +277,7 @@ function ListView({ services, onOpen }: { services: AdminService[]; onOpen: (a: 
         <div className="field"><label htmlFor="ls-s">סטטוס</label><select id="ls-s" className="field-input" value={opts.status} onChange={(e) => setOpts((o) => ({ ...o, status: e.target.value as typeof o.status }))}><option value="confirmed">מאושרים</option><option value="cancelled">מבוטלים</option><option value="all">הכול</option></select></div>
         <div className="field"><label htmlFor="ls-t">טיפול</label><select id="ls-t" className="field-input" value={opts.serviceId} onChange={(e) => setOpts((o) => ({ ...o, serviceId: e.target.value }))}><option value="">כל הטיפולים</option>{services.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>
       </div>
-      {q.isPending ? <Loading rows={5} /> : q.isError ? <StateCard title="לא הצלחנו לטעון את התורים" action={<button className="primary" onClick={() => void q.refetch()}>לנסות שוב</button>} /> : !q.data.length ? <StateCard title="לא נמצאו תורים">נסי לשנות את החיפוש או את הסינון.</StateCard> :
+      {q.isPending ? <Loading rows={5} /> : q.isError ? <StateCard icon={<WifiOff size={26} />} title="לא הצלחנו לטעון את התורים" action={<button className="primary" onClick={() => void q.refetch()}>לנסות שוב</button>} /> : !q.data.length ? <StateCard icon={<Search size={26} />} title="לא נמצאו תורים">נסי לשנות את החיפוש או את הסינון.</StateCard> :
         <ul className="appt-list">{q.data.map((a) => <li key={a.id} className="appt-row"><button className="row-main" onClick={() => onOpen(a)}><strong>{a.customer_name} · <bdi>{a.customer_phone}</bdi></strong><span>{a.services?.name} · {fmtDate(a.start_time)}, <bdi>{fmtTime(a.start_time)}</bdi>{a.status === 'cancelled' ? ' · בוטל' : ''}</span></button><a className="icon-btn" href={`tel:${a.customer_phone}`} aria-label={`חיוג אל ${a.customer_name}`}><Phone size={19} /></a></li>)}</ul>}
     </div>
   );

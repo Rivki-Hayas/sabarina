@@ -28,7 +28,7 @@ export function Field({id,label,value,onChange,error,hint,type='text',inputMode,
     {error&&<p id={`${id}-err`} role="alert" className="field-error">{error}</p>}</div>;
 }
 
-export function StateCard({title,children,action}:{title:string;children?:ReactNode;action?:ReactNode}){return <div className="empty-card" role="status"><h2>{title}</h2>{children&&<p>{children}</p>}{action}</div>}
+export function StateCard({title,children,action,icon}:{title:string;children?:ReactNode;action?:ReactNode;icon?:ReactNode}){return <div className="empty-card" role="status">{icon&&<span className="empty-icon" aria-hidden="true">{icon}</span>}<h2>{title}</h2>{children&&<p>{children}</p>}{action}</div>}
 export function Loading({rows=3}:{rows?:number}){return <div className="skeleton-list" aria-busy="true" aria-label="טוען">{Array.from({length:rows},(_,i)=><span key={i} className="skeleton-row"/>)}</div>}
 export function RouteError({reset}:ErrorComponentProps){const router=useRouter();return <div className="page-wrap"><StateCard title="משהו השתבש בטעינה" action={<button className="primary" onClick={()=>{void router.invalidate();reset()}}>לנסות שוב</button>}>בדקי את החיבור לאינטרנט ונסי שוב.</StateCard></div>}
 export function RouteNotFound(){return <div className="page-wrap"><StateCard title="העמוד לא נמצא" action={<Link to="/" className="primary">לדף הבית</Link>}>ייתכן שהקישור השתנה.</StateCard></div>}

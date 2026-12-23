@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ImagePlus, Pencil, Plus } from 'lucide-react';
+import { ImagePlus, Pencil, Plus, ShoppingBag } from 'lucide-react';
 import { toast } from 'sonner';
 import { Field, Loading, StateCard, cactus } from '@/components/clinic';
 import { Modal } from '@/components/modal';
@@ -48,7 +48,7 @@ function Products() {
   return (
     <div className="admin-page">
       <div className="admin-head"><h1>מוצרים</h1><button className="primary" onClick={() => setDraft(blank)}><Plus size={18} />הוספת מוצר</button></div>
-      {q.isPending ? <Loading rows={5} /> : q.isError ? <StateCard title="לא הצלחנו לטעון את המוצרים" action={<button className="primary" onClick={() => void q.refetch()}>לנסות שוב</button>} /> : !list.length ? <StateCard title="עוד אין מוצרים בקטלוג" action={<button className="primary" onClick={() => setDraft(blank)}>הוספת מוצר</button>}>הוסיפי מוצר ראשון עם תמונה ומחיר.</StateCard> :
+      {q.isPending ? <Loading rows={5} /> : q.isError ? <StateCard title="לא הצלחנו לטעון את המוצרים" action={<button className="primary" onClick={() => void q.refetch()}>לנסות שוב</button>} /> : !list.length ? <StateCard icon={<ShoppingBag size={26} />} title="עוד אין מוצרים בקטלוג" action={<button className="primary" onClick={() => setDraft(blank)}>הוספת מוצר</button>}>הוסיפי מוצר ראשון עם תמונה ומחיר.</StateCard> :
         <ul className="manage-list">{list.map((p) => (
           <li key={p.id} className={p.is_active ? '' : 'inactive'}>
             <img className="thumb" src={p.thumb ?? cactus.url} alt="" width="48" height="60" loading="lazy" />

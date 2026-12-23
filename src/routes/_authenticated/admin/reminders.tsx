@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
+import { Mail } from 'lucide-react';
 import { Loading, StateCard } from '@/components/clinic';
 import { supabase } from '@/integrations/supabase/client';
 import { pageHead } from '@/lib/clinic-config';
@@ -29,7 +30,8 @@ function Reminders() {
   const rows = q.data?.rows ?? [];
   const withEmail = rows.filter((r) => r.customer_email).length;
   return <div className="admin-page">
-    <div className="section-heading"><span className="eyebrow">ניהול הקליניקה</span><h1>תזכורות ללקוחות</h1><p>תזכורת במייל לפני התור, כדי לצמצם שיחות ולתת ללקוחות להתנהל בעצמן.</p></div>
+    <div className="admin-head"><h1>תזכורות ללקוחות</h1></div>
+    <p className="admin-note">תזכורת במייל לפני התור, כדי לצמצם שיחות ולתת ללקוחות להתנהל בעצמן.</p>
     <section className="form-card" aria-labelledby="reminder-status">
       <h2 id="reminder-status">תזכורת במייל 24 שעות לפני התור</h2>
       <p>כל לקוחה שמסרה כתובת אימייל בקביעת התור מקבלת תזכורת אחת, 24 שעות לפני התור. ביטול תור מבטל את התזכורת שלו, והזזת תור מעדכנת אותה.</p>
@@ -39,7 +41,7 @@ function Reminders() {
     </section>
     <section className="admin-section" aria-labelledby="reminder-list">
       <h2 id="reminder-list">תורים קרובים ותזכורות</h2>
-      {q.isPending ? <Loading rows={3} /> : q.isError ? <StateCard title="לא הצלחנו לטעון את התורים" action={<button className="primary" onClick={() => void q.refetch()}>לנסות שוב</button>}>בדקי את החיבור לאינטרנט.</StateCard> : !rows.length ? <p>אין תורים עתידיים.</p> : <>
+      {q.isPending ? <Loading rows={3} /> : q.isError ? <StateCard title="לא הצלחנו לטעון את התורים" action={<button className="primary" onClick={() => void q.refetch()}>לנסות שוב</button>}>בדקי את החיבור לאינטרנט.</StateCard> : !rows.length ? <div className="empty-note"><Mail size={26} aria-hidden="true" /><p>אין תורים עתידיים.</p></div> : <>
         <p className="admin-note" role="status">{rows.length} תורים עתידיים, מתוכם {withEmail} עם כתובת אימייל.</p>
         <ul className="appt-list" style={{ listStyle: 'none', padding: 0 }}>{rows.map((r) => <li key={r.id} className="appt-row"><div><strong>{r.customer_name}</strong><span>{r.services?.name ?? 'טיפול'} · {fmtDate(r.start_time)}, <bdi>{fmtTime(r.start_time)}</bdi></span></div><span>{stateOf(r, q.data?.now ?? 0)}</span></li>)}</ul>
       </>}
