@@ -67,7 +67,8 @@ export const fmtDay = (date: string) => dLong.format(zonedToUtc(date, 720));
 export const fmtDayShort = (date: string) => dShort.format(zonedToUtc(date, 720));
 export const fmtWeekday = (date: string) => dWeekday.format(zonedToUtc(date, 720));
 export const fmtPrice = (n: number) => `₪${Number(n).toLocaleString('he-IL')}`;
-export const normPhone = (p: string) => p.replace(/[\s-]/g, '');
+/** Local Israeli form. Phones often autofill +972, which would otherwise be refused. */
+export const normPhone = (p: string) => p.replace(/[\s\-().\u200e\u200f]/g, '').replace(/^(\+972|00972|972)0?/, '0');
 export const validPhone = (p: string) => /^0[2-9][0-9]{7,8}$/.test(normPhone(p));
 export const dayNames = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 

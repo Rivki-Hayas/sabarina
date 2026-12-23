@@ -40,3 +40,4 @@ use the editor.
 - Closed days live in public.closed_days (a row decides the date; no row means Saturday is closed) and are enforced by is_closed_date inside day_windows; client code mirrors it only through isClosedDate/windowsFor in src/lib/time.ts, to keep one rule.
 - Clinic details shown on the site come from public.clinic_details through the root loader and useClinic(); clinic-config.ts keeps only the phone and static copy, so the manager edits details without a code change.
 - Animation uses the `motion` package and CSS keyframes, on transform, opacity and SVG properties only, gated by prefers-reduced-motion; anything that must start before the app code loads (the opening screen) is CSS switched on by the head script in src/components/splash.tsx.
+- The booking treatment and step are URL search state (`service`, `step`) so the phone back button goes back one step; keep new booking steps in the address too.

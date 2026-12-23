@@ -257,7 +257,7 @@ function AddDialog({ initial, services, warnings, onClose }: { initial: { date: 
         <div className="grid-2"><Field id="ad-d" label="תאריך" type="date" value={f.date} onChange={(v) => setF((p) => ({ ...p, date: v }))} required /><Field id="ad-t" label="שעה" type="time" step={900} value={f.time} onChange={(v) => setF((p) => ({ ...p, time: v }))} required /></div>
         <Field id="ad-m" label="משך בדקות" type="number" inputMode="numeric" min={5} step={5} value={f.duration} onChange={(v) => setF((p) => ({ ...p, duration: v }))} required />
         <Field id="ad-n" label="שם הלקוחה" value={f.name} onChange={(v) => setF((p) => ({ ...p, name: v }))} error={errors.name} required maxLength={100} />
-        <Field id="ad-p" label="טלפון" type="tel" inputMode="tel" dir="ltr" value={f.phone} onChange={(v) => setF((p) => ({ ...p, phone: v }))} error={errors.phone} required maxLength={12} />
+        <Field id="ad-p" label="טלפון" type="tel" inputMode="tel" dir="ltr" value={f.phone} onChange={(v) => setF((p) => ({ ...p, phone: v }))} error={errors.phone} required maxLength={20} />
         <Field id="ad-e" label="אימייל (לא חובה)" type="email" inputMode="email" dir="ltr" value={f.email} onChange={(v) => setF((p) => ({ ...p, email: v }))} error={errors.email} maxLength={254} hint="לתזכורת במייל 24 שעות לפני התור" />
         <Field id="ad-o" label="הערות" textarea value={f.notes} onChange={(v) => setF((p) => ({ ...p, notes: v }))} maxLength={1000} />
         {warn.map((w) => <p key={w} role="alert" className="notice-warn">{w}</p>)}

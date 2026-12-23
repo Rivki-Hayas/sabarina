@@ -365,3 +365,21 @@ html[data-motion] .reveal:not([data-in]),html[data-splash=on] .reveal{opacity:0;
 .closed-list{max-height:560px;overflow-y:auto;padding-inline-end:4px}.closed-list li.inactive .manage-main strong{font-weight:600}
 @media(max-width:767px){.admin-nav nav{grid-template-columns:repeat(7,minmax(0,1fr))}.admin-nav nav a{font-size:10px}}
 .admin .status-list{margin:0 0 var(--admin-gap);max-width:640px}.status-sub{font-size:18px;margin-bottom:10px}
+
+/* Booking treatments: one compact row per treatment, the whole card picks it. */
+.booking .service-card{position:relative;padding:16px 18px;padding-inline-end:48px;gap:2px;transition:border-color 200ms}
+.booking .service-card h2{font-size:20px}.booking .service-card .meta-row{margin:4px 0 0;font-size:15px}
+.booking .pick{font:inherit;color:inherit;text-align:start}.booking .pick::after{content:'';position:absolute;inset:0;border-radius:inherit}
+.booking .pick:focus-visible{outline:none}.booking .service-card:has(.pick:focus-visible){outline:2px solid var(--gold-deep);outline-offset:3px}
+.booking .card-actions{padding-top:0;margin-top:auto}.booking .card-actions .text-link{position:relative;z-index:1;font-size:15px}
+.pick-arrow{position:absolute;inset-inline-end:14px;top:50%;translate:0 -50%;color:var(--button);pointer-events:none}
+@media(hover:hover){.booking .service-card:hover{border-color:var(--button)}}
+/* The frame line of a card shows only while it draws: without this a dot stays above every treatment circle. */
+.frame-line{opacity:0;transition:stroke-dashoffset 750ms cubic-bezier(.45,0,.25,1),opacity 200ms}
+:is(.treatment-circle,.product-card):is(:hover,:focus-visible,:active) .frame-line{opacity:1}
+/* Home: opening hours and contact. */
+.visit-section{max-width:640px;padding-top:0}.visit-card{border:1px solid var(--border);border-radius:7px;padding:22px 24px;margin-top:22px;text-align:center}
+.visit-hours{display:grid;gap:8px;margin-bottom:12px}.visit-hours div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border);padding-bottom:8px}.visit-hours dd{font-weight:600}
+.visit-address{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:12px;color:var(--ink)}
+/* Phones: the bottom menu already holds the booking button, so the top bar keeps only the logo. */
+@media(max-width:767px){.header-inner>.header-book{display:none}.header-inner{justify-content:center}}

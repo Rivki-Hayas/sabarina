@@ -41,7 +41,7 @@ export function TreatmentModal({service,open,onClose,mode='book',onSelect,previe
   return <Modal returnFocusId={returnFocusId} open={open&&!!s} onOpenChange={o=>{if(!o)onClose()}} title={s?.name??''} hero={<><img className="marble-bg" src={marble.url} alt="" width="1440" height="1152"/><span className="circle-art"><img src={cactus.url} alt="" width="120" height="125"/></span></>} footer={footer}>
     {s&&<div className="treatment-detail">{!s.is_active?<p className="soon">פרטים בקרוב</p>:<>
       {s.description?.trim()&&<p className="pre">{s.description}</p>}
-      <div className="meta-row">{s.duration_minutes!=null&&<span><Clock3 size={17}/>{s.duration_minutes} דקות</span>}{s.price!=null&&<span><bdi>{fmtPrice(s.price)}</bdi></span>}</div>
+      <div className="meta-row">{s.duration_minutes!=null&&<span><Clock3 size={17}/>{s.duration_minutes} דקות</span>}{!!s.price&&<span><bdi>{fmtPrice(s.price)}</bdi></span>}</div>
       {sections.map(([key,title])=>s[key]?.trim()?<section key={key}><h3>{title}</h3><p className="pre">{s[key]}</p></section>:null)}
       {isLaser(s.name)&&<section><h3>לפני ואחרי טיפול לייזר</h3><ol className="plain-list">{laserInstructions.map(t=><li key={t}>{t}</li>)}</ol></section>}
     </>}</div>}

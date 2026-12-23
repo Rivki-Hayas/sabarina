@@ -119,6 +119,6 @@ function EditProfile({ userId, initial, onClose }: { userId: string; initial: { 
     toast.success('הפרטים נשמרו'); void qc.invalidateQueries({ queryKey: ['profile', userId] }); onClose();
   }
   return <Modal open onOpenChange={(o) => { if (!o) onClose(); }} title="עריכת פרטים" footer={<div className="modal-actions"><button className="primary" type="submit" form="profile-form" disabled={pending}>{pending ? 'שומרת…' : 'שמירה'}</button><button className="secondary" onClick={onClose}>ביטול</button></div>}>
-    <form id="profile-form" onSubmit={submit} noValidate><Field id="p-name" label="שם מלא" value={f.name} onChange={(v) => setF((p) => ({ ...p, name: v }))} error={errors.name} autoComplete="name" required maxLength={100} /><Field id="p-phone" label="טלפון נייד" value={f.phone} onChange={(v) => setF((p) => ({ ...p, phone: v }))} error={errors.phone} type="tel" inputMode="tel" autoComplete="tel" dir="ltr" required maxLength={12} /></form>
+    <form id="profile-form" onSubmit={submit} noValidate><Field id="p-name" label="שם מלא" value={f.name} onChange={(v) => setF((p) => ({ ...p, name: v }))} error={errors.name} autoComplete="name" required maxLength={100} /><Field id="p-phone" label="טלפון נייד" value={f.phone} onChange={(v) => setF((p) => ({ ...p, phone: v }))} error={errors.phone} type="tel" inputMode="tel" autoComplete="tel" dir="ltr" required maxLength={20} /></form>
   </Modal>;
 }

@@ -1,8 +1,8 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
 import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { ArrowLeft, ArrowRight, CalendarDays, CalendarPlus, Check, Clock3, MapPin, Zap } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, CalendarPlus, Check, ChevronLeft, Clock3, MapPin, Zap } from 'lucide-react';
 import { he } from 'date-fns/locale';
 import { motion, useReducedMotion } from 'motion/react';
 import { Field, Loading, RouteError, RouteNotFound, StateCard, TreatmentModal, marble, wordmark } from '@/components/clinic';
@@ -17,7 +17,7 @@ import { hoursQuery, servicesQuery } from '@/lib/queries';
 import { addDays, downloadIcs, fmtDate, fmtDay, fmtDayShort, fmtPrice, fmtTime, fmtWeekday, groupOf, normPhone, slotsFor, todayIl, validPhone, windowsFor, type Busy, type Slot } from '@/lib/time';
 
 export const Route = createFileRoute('/booking')({
-  validateSearch: (s: Record<string, unknown>): { service?: string; t?: string } => ({ ...(typeof s['service'] === 'string' ? { service: s['service'] } : {}), ...(typeof s['t'] === 'string' ? { t: s['t'] } : {}) }),
+  validateSearch: (s: Record<string, unknown>): { service?: string; step?: 2 | 3; t?: string } => ({ ...(typeof s['service'] === 'string' ? { service: s['service'] } : {}), ...(Number(s['step']) === 2 || Number(s['step']) === 3 ? { step: Number(s['step']) as 2 | 3 } : {}), ...(typeof s['t'] === 'string' ? { t: s['t'] } : {}) }),
   head: () => pageHead('קביעת תור | סברינה', 'בחרי טיפול, יום ושעה וקבעי תור בקליניקת סברינה בפחות מדקה.'),
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(servicesQuery), context.queryClient.ensureQueryData(hoursQuery)]); },
   component: Booking, errorComponent: RouteError, notFoundComponent: RouteNotFound,
@@ -45,11 +45,18 @@ function Booking() {
   const siteKey = configQ.data?.turnstileSiteKey ?? null;
   const [token, setToken] = useState<string | null>(null);
   const [round, setRound] = useState(0);
-  const initial = services.find((s) => s.id === search.service);
-  const [serviceId, setServiceId] = useState<string | null>(initial?.id ?? null);
-  const [step, setStep] = useState<1 | 2 | 3>(initial ? 2 : 1);
   const [date, setDate] = useState<string | null>(null);
   const [slot, setSlot] = useState<Slot | null>(null);
+  // Treatment and step live in the address, so the phone back button goes one step back and keeps the choices.
+  const router = useRouter();
+  const serviceId = services.find((s) => s.id === search.service)?.id ?? null;
+  const step: 1 | 2 | 3 = !serviceId ? 1 : search.step === 3 && slot ? 3 : search.step || search.service ? 2 : 1;
+  const entry = useRef(router.history.location.state.__TSR_index);
+  const goStep = (next: 2 | 3, replace = false) => void navigate({ to: '.', search: (p) => ({ ...p, step: next }), replace, resetScroll: false });
+  const goBack = () => {
+    if (router.history.location.state.__TSR_index > entry.current) router.history.back();
+    else void navigate({ to: '.', search: () => (step === 3 && serviceId ? { service: serviceId, step: 2 as const } : {}), replace: true, resetScroll: false });
+  };
   const [showCal, setShowCal] = useState(false);
   const [form, setForm] = useState({ name: '', phone: '', email: '', notes: '' });
   const [errors, setErrors] = useState<{ name?: string; phone?: string; email?: string; form?: string }>({});
@@ -82,7 +89,9 @@ function Booking() {
   const nearest = days.find((d) => d.slots.length);
   useEffect(() => { if (slot && date && dayQ.data && !daySlots.some((s) => s.iso === slot.iso)) setSlot(null); }, [daySlots, dayQ.data, slot, date]);
 
-  const pickService = (id: string) => { if (id !== serviceId) { setSlot(null); } setServiceId(id); setNotice(null); setStep(2); };
+  const pickService = (id: string, replace = false) => { if (id !== serviceId) { setSlot(null); } setNotice(null); void navigate({ to: '.', search: () => ({ service: id, step: 2 as const }), replace, resetScroll: false }); };
+  // Going back from the confirmation must not reopen the form of an appointment that is already saved.
+  useEffect(() => { if (done && search.step !== 3) void navigate({ to: '/', replace: true }); }, [done, search.step, navigate]);
   const pickDate = (d: string) => { setDate(d); setSlot(null); setNotice(null); };
   const closeModal = () => void navigate({ to: '.', search: (p) => { const { t: _t, ...rest } = p; return rest; }, replace: true, resetScroll: false });
 
@@ -106,7 +115,7 @@ function Booking() {
     if (!res.ok) {
       setToken(null); setRound((n) => n + 1); // a Turnstile token works once
       if (res.code === 'taken') {
-        setNotice('השעה נתפסה הרגע. בחרי שעה אחרת'); setSlot(null); setStep(2);
+        setNotice('השעה נתפסה הרגע. בחרי שעה אחרת'); setSlot(null); goStep(2, true);
         void qc.invalidateQueries({ queryKey: ['busy'] }); void qc.invalidateQueries({ queryKey: ['busy-day'] });
       } else setErrors({ form: res.code === 'invalid' && 'message' in res && res.message ? res.message : res.code === 'captcha' ? 'בדיקת האבטחה לא עברה. נסי שוב.' : res.code === 'session' ? 'ההתחברות שלך פגה. התחברי מחדש ונסי שוב.' : res.code === 'busy' ? 'בדיקת האבטחה אינה זמינה כרגע. נסי שוב בעוד רגע.' : failed });
       return;
@@ -126,7 +135,7 @@ function Booking() {
           <div><dt>טיפול</dt><dd>{done.name}</dd></div>
           <div><dt>תאריך</dt><dd>{fmtDate(done.start)}</dd></div>
           <div><dt>שעה</dt><dd><bdi>{fmtTime(done.start)}–{fmtTime(done.end)}</bdi></dd></div>
-          <div><dt>מחיר</dt><dd><bdi>{fmtPrice(done.price)}</bdi></dd></div>
+          {done.price > 0 && <div><dt>מחיר</dt><dd><bdi>{fmtPrice(done.price)}</bdi></dd></div>}
           {clinicConfig.address && <div><dt>כתובת</dt><dd>{clinicConfig.address}</dd></div>}
         </dl>
         <div className="confirm-actions">
@@ -134,7 +143,7 @@ function Booking() {
           {clinicConfig.address && <a className="secondary" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clinicConfig.address)}`}><MapPin size={18} />ניווט</a>}
           <Link to={user ? '/account' : '/'} className="secondary">{user ? 'לתורים שלי' : 'לדף הבית'}</Link>
         </div>
-        {form.email.trim() && <p className="field-hint">נשלח לך תזכורת במייל 24 שעות לפני התור.</p>}
+        {form.email.trim() && Date.parse(done.start) - Date.now() > 86400000 && <p className="field-hint">נשלח לך תזכורת במייל 24 שעות לפני התור.</p>}
         {!user && <p className="field-hint">רוצה לבטל או לשנות תורים בעצמך בפעם הבאה? <Link to="/auth" className="inline-link">פתחי חשבון</Link></p>}
         {isLaser(done.name) && <div className="confirm-laser"><h2>לפני ואחרי טיפול לייזר</h2><ol>{laserInstructions.map((t) => <li key={t}>{t}</li>)}</ol></div>}
         <img className="frame-logo" src={wordmark.url} width="175" height="45" alt="סברינה" />
@@ -157,10 +166,11 @@ function Booking() {
 
       {step === 1 && <div className="service-cards">{services.map((s) => (
         <article key={s.id} className={`service-card ${s.id === serviceId ? 'selected' : ''}`}>
-          <h2>{s.name}</h2>
+          <h2><button type="button" className="pick" aria-pressed={s.id === serviceId} onClick={() => pickService(s.id)}>{s.name}</button></h2>
           {s.description?.trim() && <p className="clamp">{s.description}</p>}
-          <div className="meta-row"><span><Clock3 size={16} />{s.duration_minutes} דקות</span><span><bdi>{fmtPrice(s.price ?? 0)}</bdi></span></div>
-          <div className="card-actions"><button className="primary" onClick={() => pickService(s.id)}>בחירה<span className="sr-only"> בטיפול {s.name}</span></button><button id={`details-${s.id}`} className="text-link" onClick={() => void navigate({ to: '.', search: (p) => ({ ...p, t: s.id }), resetScroll: false })}>לפרטים<span className="sr-only"> על {s.name}</span></button></div>
+          <div className="meta-row"><span><Clock3 size={16} />{s.duration_minutes} דקות</span>{!!s.price && <span><bdi>{fmtPrice(s.price)}</bdi></span>}</div>
+          <ChevronLeft className="pick-arrow" size={22} aria-hidden="true" />
+          <div className="card-actions"><button id={`details-${s.id}`} className="text-link" onClick={() => void navigate({ to: '.', search: (p) => ({ ...p, t: s.id }), resetScroll: false })}>לפרטים<span className="sr-only"> על {s.name}</span></button></div>
         </article>))}</div>}
 
       {step === 2 && <div>
@@ -179,7 +189,7 @@ function Booking() {
 
       {step === 3 && <form id="booking-form" className="form-card" onSubmit={submit} noValidate>
         <Field id="b-name" label="שם מלא" value={form.name} onChange={(v) => setForm((f) => ({ ...f, name: v }))} error={errors.name} autoComplete="name" required maxLength={100} />
-        <Field id="b-phone" label="טלפון נייד" value={form.phone} onChange={(v) => setForm((f) => ({ ...f, phone: v }))} error={errors.phone} type="tel" inputMode="tel" autoComplete="tel" dir="ltr" required maxLength={12} />
+        <Field id="b-phone" label="טלפון נייד" value={form.phone} onChange={(v) => setForm((f) => ({ ...f, phone: v }))} error={errors.phone} type="tel" inputMode="tel" autoComplete="tel" dir="ltr" required maxLength={20} />
         <Field id="b-email" label="אימייל (לא חובה)" value={form.email} onChange={(v) => setForm((f) => ({ ...f, email: v }))} error={errors.email} type="email" inputMode="email" autoComplete="email" dir="ltr" maxLength={254} hint="לקבלת תזכורת במייל לפני התור" />
         <Field id="b-notes" label="הערות (לא חובה)" value={form.notes} onChange={(v) => setForm((f) => ({ ...f, notes: v }))} textarea maxLength={1000} hint="אין צורך לכתוב כאן מידע רפואי" />
         {siteKey && <Turnstile siteKey={siteKey} round={round} onToken={setToken} />}
@@ -188,15 +198,15 @@ function Booking() {
       </form>}
       </motion.div>
 
-      <div className="summary-bar" role="region" aria-label="סיכום התור">
-        <div className="summary-text">{service ? <><strong>{service.name}</strong><span>{service.duration_minutes} דקות · <bdi>{fmtPrice(service.price ?? 0)}</bdi>{slot ? <> · {fmtDay(date ?? '')}, <bdi>{fmtTime(slot.iso)}</bdi></> : null}</span></> : <span>בחרי טיפול כדי להתחיל</span>}</div>
+      {service && <div className="summary-bar" role="region" aria-label="סיכום התור">
+        <div className="summary-text"><strong>{service.name}</strong><span>{service.duration_minutes} דקות{!!service.price && <> · <bdi>{fmtPrice(service.price)}</bdi></>}{slot ? <> · {fmtDay(date ?? '')}, <bdi>{fmtTime(slot.iso)}</bdi></> : null}</span></div>
         <div className="summary-actions">
-          {step > 1 && <button className="secondary" onClick={() => setStep(step === 3 ? 2 : 1)}><ArrowRight size={17} />חזרה</button>}
-          {step === 2 && <button className="primary" disabled={!slot} onClick={() => setStep(3)}>המשך<ArrowLeft size={17} /></button>}
+          {step > 1 && <button className="secondary" onClick={goBack}><ArrowRight size={17} />חזרה</button>}
+          {step === 2 && <button className="primary" disabled={!slot} onClick={() => goStep(3)}>המשך<ArrowLeft size={17} /></button>}
           {step === 3 && <button className="primary" type="submit" form="booking-form" disabled={pending} aria-busy={pending}>{pending ? 'שומרת…' : 'קביעת התור'}</button>}
         </div>
-      </div>
-      <TreatmentModal returnFocusId={lastT.current ? `details-${lastT.current}` : undefined} service={services.find((s) => s.id === search.t) ?? null} open={!!search.t} onClose={closeModal} mode="select" onSelect={(s) => { closeModal(); pickService(s.id); }} />
+      </div>}
+      <TreatmentModal returnFocusId={lastT.current ? `details-${lastT.current}` : undefined} service={services.find((s) => s.id === search.t) ?? null} open={!!search.t} onClose={closeModal} mode="select" onSelect={(s) => pickService(s.id, true)} />
     </div>
   );
 }
