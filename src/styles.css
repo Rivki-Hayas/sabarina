@@ -264,6 +264,36 @@ html[data-splash] .hero h1 .line-mask+.line-mask>span{animation-delay:420ms}
 .line-mask{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.14em;margin-bottom:-.14em}.line-mask>span{display:inline-block}
 
 /* ---- Stage 2: buttons, menu, scroll reveals, cards ---- */
+/* Stage 3: booking presentation only; steps switch immediately so focus never waits for an exit animation. */
+.booking-progress{position:relative;max-width:520px;margin:0 auto 28px;padding:0 8px}
+.booking-progress .steps{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0;font-size:14px}
+.booking-progress .steps li{flex-direction:column;gap:8px;text-align:center;line-height:1.4}
+.booking-progress .steps li span{width:36px;height:36px;background:var(--background);border:1px solid var(--border);box-shadow:0 0 0 6px var(--background)}
+.booking-progress .steps .current span,.booking-progress .steps .past span{background:var(--button);color:var(--white);border-color:var(--button)}
+.booking-progress-track{position:absolute;top:17px;inset-inline:calc(100% / 6 + 5px);height:2px;background:var(--border)}
+.booking-progress-track>span{display:block;width:100%;height:100%;background:var(--button);transform-origin:right center}
+.booking-step{min-width:0}
+.booking .service-card{animation:booking-card-in 480ms var(--ease-soft) backwards}
+.booking .service-card:nth-child(2){animation-delay:45ms}.booking .service-card:nth-child(3){animation-delay:90ms}.booking .service-card:nth-child(n+4){animation-delay:135ms}
+@keyframes booking-card-in{from{opacity:0;transform:translateY(12px)}}
+.booking .day-strip button,.booking .time-grid button{position:relative;transition:transform 220ms var(--ease-soft);isolation:isolate}
+.booking .day-strip button{min-height:82px;padding-top:12px}
+.booking .selection-mark{position:absolute;top:5px;inset-inline-end:5px;opacity:0;transform:scale(.65);transition:opacity 180ms,transform 220ms var(--ease-soft);pointer-events:none}
+.booking button[aria-pressed=true] .selection-mark{opacity:1;transform:scale(1)}
+.booking .day-strip .selected,.booking .time-grid .selected{box-shadow:var(--glow-gold);font-weight:700}
+.booking .time-grid button{padding-inline:18px}
+@media(hover:hover){.booking .day-strip button:not(:disabled):hover,.booking .time-grid button:hover{transform:translateY(-2px)}}
+.booking .day-strip button:not(:disabled):active,.booking .time-grid button:active{transform:scale(.96)}
+.booking .times{animation:booking-card-in 320ms var(--ease-soft) backwards}
+.booking .summary-bar{animation:booking-card-in 420ms var(--ease-soft) backwards}
+.confirm-check{position:relative;isolation:isolate}
+.confirm-check::before{content:'';position:absolute;inset:-7px;border:1px solid var(--success);border-radius:50%;opacity:.18;pointer-events:none}
+.confirm-check svg{stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.confirmation-ring{opacity:.45;stroke-width:1;stroke-dasharray:1;stroke-dashoffset:0;animation:confirm-draw 500ms ease-out backwards}
+.confirmation-tick{stroke-dasharray:1;stroke-dashoffset:0;animation:confirm-draw 480ms 240ms var(--ease-soft) backwards}
+@keyframes confirm-draw{from{stroke-dashoffset:1}}
+.confirm-card .confirm-details{animation:booking-card-in 550ms 180ms var(--ease-soft) backwards}
+@media(prefers-reduced-motion:reduce){.booking-step,.confirm-card{opacity:1!important;transform:none!important}}
 :root{--gold-light:oklch(0.78 0.105 84);--gold-ink:oklch(0.2 0.03 70);--button:rgb(148 110 35);--glow-gold:0 6px 20px color-mix(in oklab,var(--button) 34%,transparent);--shadow-lift:0 16px 28px color-mix(in oklab,var(--gold-deep) 26%,transparent);--ease-soft:cubic-bezier(.22,1,.36,1)}
 /* Buttons: one solid gold everywhere (the logo gold, darkened until white lettering reads clearly), a soft glow that strengthens on hover, a lift and a small squeeze on press. No gradient and no sweep. */
 .primary,.secondary{position:relative;transition:transform 260ms var(--ease-soft)}

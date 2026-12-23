@@ -4,6 +4,7 @@ import { useServerFn } from '@tanstack/react-start';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, CalendarDays, CalendarPlus, Check, Clock3, MapPin, Zap } from 'lucide-react';
 import { he } from 'date-fns/locale';
+import { motion, useReducedMotion } from 'motion/react';
 import { Field, Loading, RouteError, RouteNotFound, StateCard, TreatmentModal, marble, wordmark } from '@/components/clinic';
 import { Calendar } from '@/components/ui/calendar';
 import { supabase } from '@/integrations/supabase/client';
@@ -27,6 +28,7 @@ const fromLocal = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).pa
 const toBusy = (rows: { slot_start: string; slot_end: string }[]): Busy[] => rows.map((b) => ({ start: Date.parse(b.slot_start), end: Date.parse(b.slot_end) }));
 
 function Booking() {
+  const reducedMotion = useReducedMotion();
   const { data: all } = useSuspenseQuery(servicesQuery);
   const { data: hrs } = useSuspenseQuery(hoursQuery);
   const services = all.filter((s) => s.is_active);
@@ -107,8 +109,8 @@ function Booking() {
   if (done) return (
     <section className="confirm-wrap">
       <img className="marble-bg" src={marble.url} alt="" width="1440" height="1152" />
-      <div className="gold-frame confirm-card">
-        <span className="confirm-check"><Check size={26} /></span>
+      <motion.div className="gold-frame confirm-card" initial={reducedMotion ? false : { opacity: 0, y: 18, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: reducedMotion ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}>
+        <span className="confirm-check"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><circle className="confirmation-ring" cx="14" cy="14" r="12" pathLength="1" /><path className="confirmation-tick" d="m7 14 5 5 9-10" pathLength="1" /></svg></span>
         <h1 ref={heading} tabIndex={-1}>התור נקבע</h1>
         <p>מחכות לך בקליניקה.</p>
         <dl className="confirm-details">
@@ -127,7 +129,7 @@ function Booking() {
         {!user && <p className="field-hint">רוצה לבטל או לשנות תורים בעצמך בפעם הבאה? <Link to="/auth" className="inline-link">פתחי חשבון</Link></p>}
         {isLaser(done.name) && <div className="confirm-laser"><h2>לפני ואחרי טיפול לייזר</h2><ol>{laserInstructions.map((t) => <li key={t}>{t}</li>)}</ol></div>}
         <img className="frame-logo" src={wordmark.url} width="175" height="45" alt="סברינה" />
-      </div>
+      </motion.div>
     </section>
   );
 
@@ -137,7 +139,11 @@ function Booking() {
   const loadingSlots = step === 2 && (busyQ.isPending || !now);
   return (
     <div className="page-wrap booking">
-      <ol className="steps" aria-label="שלבי קביעת התור">{stepNames.map((n, i) => <li key={n} className={step === i + 1 ? 'current' : step > i + 1 ? 'past' : ''} aria-current={step === i + 1 ? 'step' : undefined}><span>{step > i + 1 ? <Check size={15} /> : i + 1}</span>{n}</li>)}</ol>
+      <div className="booking-progress">
+        <div className="booking-progress-track" aria-hidden="true"><motion.span initial={false} animate={{ scaleX: (step - 1) / 2 }} transition={{ duration: reducedMotion ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }} /></div>
+        <ol className="steps" aria-label="שלבי קביעת התור">{stepNames.map((n, i) => <li key={n} className={step === i + 1 ? 'current' : step > i + 1 ? 'past' : ''} aria-current={step === i + 1 ? 'step' : undefined}><span>{step > i + 1 ? <Check size={15} /> : i + 1}</span>{n}</li>)}</ol>
+      </div>
+      <motion.div key={step} className="booking-step" initial={reducedMotion ? false : { opacity: 0, x: -18 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: reducedMotion ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }}>
       <h1 ref={heading} tabIndex={-1} className="booking-title">{step === 1 ? 'איזה טיפול תרצי?' : step === 2 ? 'מתי נוח לך?' : 'כמה פרטים וסיימנו'}</h1>
 
       {step === 1 && <div className="service-cards">{services.map((s) => (
@@ -154,10 +160,10 @@ function Booking() {
           <button className="nearest" onClick={() => { setDate(nearest.date); setSlot(nearest.slots[0] ?? null); setNotice(null); }}><Zap size={18} /><span>התור הפנוי הקרוב: <strong>{fmtDay(nearest.date)}, <bdi>{nearest.slots[0] ? fmtTime(nearest.slots[0].iso) : ''}</bdi></strong></span></button>
           <div className="strip-head"><h2>בחרי יום</h2><button className="text-link" aria-expanded={showCal} onClick={() => setShowCal((v) => !v)}><CalendarDays size={18} />{showCal ? 'רצועת ימים' : 'לוח חודשי'}</button></div>
           {showCal ? <div className="cal-wrap"><Calendar mode="single" dir="rtl" locale={he} selected={date ? toLocal(date) : undefined} onSelect={(d) => { if (d) pickDate(fromLocal(d)); }} disabled={(d) => !open.has(fromLocal(d))} startMonth={toLocal(days[0]?.date ?? '1970-01-01')} endMonth={toLocal(days[days.length - 1]?.date ?? '1970-01-01')} /></div>
-            : <div className="day-strip" role="group" aria-label="ימים זמינים">{days.map((d) => <button key={d.date} disabled={!d.slots.length} aria-pressed={d.date === date} aria-label={`${fmtDay(d.date)}${d.slots.length ? '' : ', אין תורים פנויים'}`} className={d.date === date ? 'selected' : ''} onClick={() => pickDate(d.date)}><span>{fmtWeekday(d.date)}</span><strong>{fmtDayShort(d.date)}</strong></button>)}</div>}
+            : <div className="day-strip" role="group" aria-label="ימים זמינים">{days.map((d) => <button key={d.date} disabled={!d.slots.length} aria-pressed={d.date === date} aria-label={`${fmtDay(d.date)}${d.slots.length ? '' : ', אין תורים פנויים'}`} className={d.date === date ? 'selected' : ''} onClick={() => pickDate(d.date)}><Check className="selection-mark" size={12} aria-hidden="true" /><span>{fmtWeekday(d.date)}</span><strong>{fmtDayShort(d.date)}</strong></button>)}</div>}
           {date && <div className="times" aria-live="polite">
             <h2>{fmtDay(date)}</h2>
-            {dayQ.isPending ? <Loading rows={2} /> : !groups.length ? <p>אין שעות פנויות ביום הזה. בחרי יום אחר.</p> : groups.map(({ g, items }) => <div key={g} className="time-group" role="group" aria-label={g}><h3>{g}</h3><div className="time-grid">{items.map((s) => <button key={s.iso} aria-pressed={slot?.iso === s.iso} className={slot?.iso === s.iso ? 'selected' : ''} onClick={() => { setSlot(s); setNotice(null); }}><bdi>{fmtTime(s.iso)}</bdi></button>)}</div></div>)}
+            {dayQ.isPending ? <Loading rows={2} /> : !groups.length ? <p>אין שעות פנויות ביום הזה. בחרי יום אחר.</p> : groups.map(({ g, items }) => <div key={g} className="time-group" role="group" aria-label={g}><h3>{g}</h3><div className="time-grid">{items.map((s) => <button key={s.iso} aria-pressed={slot?.iso === s.iso} className={slot?.iso === s.iso ? 'selected' : ''} onClick={() => { setSlot(s); setNotice(null); }}><Check className="selection-mark" size={12} aria-hidden="true" /><bdi>{fmtTime(s.iso)}</bdi></button>)}</div></div>)}
           </div>}
         </>}
       </div>}
@@ -170,6 +176,7 @@ function Booking() {
         {errors.form && <p role="alert" className="notice-error">{errors.form}</p>}
         <p className="field-hint">הפרטים משמשים לניהול התור בלבד. <Link to="/privacy" className="inline-link">מדיניות פרטיות</Link> · <Link to="/accessibility" className="inline-link">הצהרת נגישות</Link></p>
       </form>}
+      </motion.div>
 
       <div className="summary-bar" role="region" aria-label="סיכום התור">
         <div className="summary-text">{service ? <><strong>{service.name}</strong><span>{service.duration_minutes} דקות · <bdi>{fmtPrice(service.price ?? 0)}</bdi>{slot ? <> · {fmtDay(date ?? '')}, <bdi>{fmtTime(slot.iso)}</bdi></> : null}</span></> : <span>בחרי טיפול כדי להתחיל</span>}</div>
