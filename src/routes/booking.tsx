@@ -9,6 +9,7 @@ import {
   CalendarPlus,
   Check,
   ChevronLeft,
+  ChevronRight,
   Clock3,
   ExternalLink,
   MapPin,
@@ -141,6 +142,8 @@ function Booking() {
       });
   };
   const [showCal, setShowCal] = useState(false);
+  // Which week of the day picker is shown; null follows the chosen day.
+  const [page, setPage] = useState<number | null>(null);
   const [form, setForm] = useState({ name: "", phone: "", email: "", notes: "" });
   const [errors, setErrors] = useState<{
     name?: string;
@@ -252,13 +255,6 @@ function Booking() {
     [date, now, duration, hrs, dayQ.data, busyQ.data],
   );
   const nearest = days.find((d) => d.slots.length);
-  // The chosen day stays in view in the strip, also when it was picked by the "nearest" button.
-  useEffect(() => {
-    if (date && step === 2 && !showCal)
-      document
-        .querySelector(".day-strip .selected")
-        ?.scrollIntoView({ inline: "center", block: "nearest" });
-  }, [date, step, showCal]);
   useEffect(() => {
     if (slot && date && dayQ.data && !daySlots.some((s) => s.iso === slot.iso)) setSlot(null);
   }, [daySlots, dayQ.data, slot, date]);
@@ -281,6 +277,7 @@ function Booking() {
   }, [done, search.step, navigate]);
   const pickDate = (d: string) => {
     setDate(d);
+    setPage(null);
     setSlot(null);
     setNotice(null);
   };
@@ -509,6 +506,10 @@ function Booking() {
     .map((g) => ({ g, items: daySlots.filter((s) => groupOf(s.minutes) === g) }))
     .filter((x) => x.items.length);
   const loadingSlots = step === 2 && (busyQ.isPending || !now);
+  const lastPage = Math.max(0, Math.ceil(days.length / 7) - 1);
+  const shownDay = days.findIndex((d) => d.date === (date ?? nearest?.date));
+  const week = page ?? Math.max(0, Math.floor(shownDay / 7));
+  const weekDays = days.slice(week * 7, week * 7 + 7);
   return (
     <div className="page-wrap booking">
       <div className="booking-progress">
@@ -622,7 +623,7 @@ function Booking() {
                 <button
                   className="nearest"
                   onClick={() => {
-                    setDate(nearest.date);
+                    pickDate(nearest.date);
                     setSlot(nearest.slots[0] ?? null);
                     setNotice(null);
                   }}
@@ -644,7 +645,7 @@ function Booking() {
                     onClick={() => setShowCal((v) => !v)}
                   >
                     <CalendarDays size={18} />
-                    {showCal ? "רצועת ימים" : "לוח חודשי"}
+                    {showCal ? "תצוגת שבוע" : "לוח חודשי"}
                   </button>
                 </div>
                 {showCal ? (
@@ -663,21 +664,51 @@ function Booking() {
                     />
                   </div>
                 ) : (
-                  <div className="day-strip" role="group" aria-label="ימים זמינים">
-                    {days.map((d) => (
+                  <div className="week-picker">
+                    <div className="week-nav">
                       <button
-                        key={d.date}
-                        disabled={!d.slots.length}
-                        aria-pressed={d.date === date}
-                        aria-label={`${fmtDay(d.date)}${d.slots.length ? "" : ", אין תורים פנויים"}`}
-                        className={d.date === date ? "selected" : ""}
-                        onClick={() => pickDate(d.date)}
+                        type="button"
+                        className="icon-btn"
+                        aria-label="השבוע הקודם"
+                        disabled={week === 0}
+                        onClick={() => setPage(week - 1)}
                       >
-                        <Check className="selection-mark" size={12} aria-hidden="true" />
-                        <span>{fmtWeekday(d.date)}</span>
-                        <strong>{fmtDayShort(d.date)}</strong>
+                        <ChevronRight size={22} />
                       </button>
-                    ))}
+                      <strong aria-live="polite">
+                        {weekDays.length > 0 && (
+                          <bdi>
+                            {fmtDayShort(weekDays[0]!.date)} –{" "}
+                            {fmtDayShort(weekDays[weekDays.length - 1]!.date)}
+                          </bdi>
+                        )}
+                      </strong>
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        aria-label="השבוע הבא"
+                        disabled={week === lastPage}
+                        onClick={() => setPage(week + 1)}
+                      >
+                        <ChevronLeft size={22} />
+                      </button>
+                    </div>
+                    <div className="day-strip" role="group" aria-label="ימים זמינים">
+                      {weekDays.map((d) => (
+                        <button
+                          key={d.date}
+                          disabled={!d.slots.length}
+                          aria-pressed={d.date === date}
+                          aria-label={`${fmtDay(d.date)}${d.slots.length ? "" : ", אין תורים פנויים"}`}
+                          className={d.date === date ? "selected" : ""}
+                          onClick={() => pickDate(d.date)}
+                        >
+                          <Check className="selection-mark" size={12} aria-hidden="true" />
+                          <span>{fmtWeekday(d.date).replace("יום ", "")}</span>
+                          <strong>{fmtDayShort(d.date)}</strong>
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 )}
                 {date && (

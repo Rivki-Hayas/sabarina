@@ -1,13 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type FormEvent,
-  type PointerEvent as RPointerEvent,
-} from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   CalendarDays,
   ChevronLeft,
@@ -26,6 +19,7 @@ import { BlockDialog, blockDraft, type BlockDraft } from "@/components/admin-sha
 import { ClosedDayAlerts } from "@/components/admin-closed-days";
 import { AdminSummary } from "@/components/admin-summary";
 import { AdminSetup } from "@/components/admin-setup";
+import { AgendaAppt, CalendarGrid, WeekAgenda } from "@/components/admin-calendar";
 import { Modal } from "@/components/modal";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -46,10 +40,8 @@ import {
   dayOfWeek,
   fmtDate,
   fmtDay,
-  fmtDayShort,
   fmtMin,
   fmtTime,
-  fmtWeekday,
   ilParts,
   insideWindows,
   isClosedDate,
@@ -58,20 +50,28 @@ import {
   validPhone,
   windowsFor,
   zonedToUtc,
-  type Range,
 } from "@/lib/time";
 
 export const Route = createFileRoute("/_authenticated/admin/schedule")({ component: Schedule });
 
-const PX = 1.5; // pixels per minute
 type View = "day" | "week" | "list";
 type MovePlan = { appt: AdminAppt; start: string; end: string; serviceId: string };
 const smsHref = (a: { customer_phone: string }, text: string) =>
   `sms:${a.customer_phone}?&body=${encodeURIComponent(text)}`;
 
+/** "20–26 בדצמבר 2026" for the week that starts on the given date. */
+const weekRange = new Intl.DateTimeFormat("he-IL", {
+  timeZone: "UTC",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+const weekTitle = (from: string) =>
+  weekRange.formatRange(new Date(`${from}T12:00:00Z`), new Date(`${addDays(from, 6)}T12:00:00Z`));
+
 function Schedule() {
   const qc = useQueryClient();
-  const [view, setView] = useState<View>("day");
+  const [view, setView] = useState<View>("week");
   const [date, setDate] = useState(() => todayIl());
   const [sel, setSel] = useState<AdminAppt | null>(null);
   const [free, setFree] = useState<{ date: string; time: string } | null>(null);
@@ -129,10 +129,13 @@ function Schedule() {
   const blocks = blockQ.data ?? [];
   const hours = hoursQ.data ?? { hours: [], special: [], closed: [] };
   const windowsOf = (d: string) => windowsFor(d, hours.hours, hours.special, hours.closed);
-  const closedReason =
-    hoursQ.data && isClosedDate(date, hours.closed)
-      ? (hours.closed.find((c) => c.date === date)?.reason ?? "שבת")
+  const closedReason = (d: string) =>
+    hoursQ.data && isClosedDate(d, hours.closed)
+      ? (hours.closed.find((c) => c.date === d)?.reason ?? "שבת")
       : null;
+  const dayList = appts.filter((a) => ilParts(a.start_time).date === date);
+  const nextId =
+    date === todayIl() ? dayList.find((a) => Date.parse(a.end_time) > Date.now())?.id : undefined;
   const bounds = useMemo(() => {
     let s = 8 * 60,
       e = 20 * 60;
@@ -224,35 +227,19 @@ function Schedule() {
     });
   };
   const shift = (n: number) => setDate(addDays(date, n * (view === "week" ? 7 : 1)));
+  const addAt = (d: string) => setAdd({ date: d, time: "09:00" });
+  const pickDay = (d: string) => {
+    setDate(d);
+    setView("day");
+  };
   const planWarnings = plan ? warnings(plan.start, plan.end) : [];
 
   return (
     <div className="admin-page">
       <div className="admin-head">
-        <h1>
-          {view === "list"
-            ? "כל התורים"
-            : date === todayIl() && view === "day"
-              ? "היום"
-              : "לוח תורים"}
-        </h1>
-        <div className="seg" role="group" aria-label="תצוגה">
-          <button aria-pressed={view === "day"} onClick={() => setView("day")}>
-            יום
-          </button>
-          <button
-            className="desktop-only"
-            aria-pressed={view === "week"}
-            onClick={() => setView("week")}
-          >
-            שבוע
-          </button>
-          <button aria-pressed={view === "list"} onClick={() => setView("list")}>
-            רשימה
-          </button>
-        </div>
+        <h1>{view === "list" ? "כל התורים" : "היומן"}</h1>
         <div className="row-actions">
-          <button className="primary" onClick={() => setAdd({ date, time: "09:00" })}>
+          <button className="primary" onClick={() => addAt(date)}>
             <Plus size={18} />
             הוספת תור
           </button>
@@ -275,20 +262,12 @@ function Schedule() {
         </div>
       </div>
       <AdminSetup />
-      <AdminSummary
-        selected={view === "day" ? date : ""}
-        onDay={(d) => {
-          setDate(d);
-          setView("day");
-        }}
-      />
+      <AdminSummary onDay={pickDay} />
       <ClosedDayAlerts />
 
-      {view === "list" ? (
-        <ListView services={servicesQ.data ?? []} onOpen={setSel} />
-      ) : (
-        <>
-          <div className="date-nav">
+      <div className="cal-toolbar">
+        {view !== "list" && (
+          <div className="cal-period">
             <button
               className="icon-btn"
               aria-label={view === "week" ? "השבוע הקודם" : "היום הקודם"}
@@ -296,11 +275,7 @@ function Schedule() {
             >
               <ChevronRight size={22} />
             </button>
-            <strong>
-              {view === "week"
-                ? `${fmtDayShort(from)} – ${fmtDayShort(addDays(from, 6))}`
-                : fmtDay(date)}
-            </strong>
+            <h2 aria-live="polite">{view === "week" ? weekTitle(from) : fmtDay(date)}</h2>
             <button
               className="icon-btn"
               aria-label={view === "week" ? "השבוע הבא" : "היום הבא"}
@@ -308,137 +283,118 @@ function Schedule() {
             >
               <ChevronLeft size={22} />
             </button>
-            <button className="text-link" onClick={() => setDate(todayIl())}>
-              היום
-            </button>
-            <label className="sr-only" htmlFor="jump">
-              מעבר לתאריך
-            </label>
-            <input
-              id="jump"
-              className="field-input date-jump"
-              type="date"
-              value={date}
-              onChange={(e) => {
-                if (e.target.value) setDate(e.target.value);
-              }}
-            />
-            {view === "day" && closedReason && (
-              <span className="closed-badge">סגור לתורים באתר: {closedReason}</span>
-            )}
           </div>
-          {apptQ.isPending || blockQ.isPending || hoursQ.isPending ? (
-            <div className="skeleton-list" aria-busy="true" aria-label="טוען">
-              <span className="skeleton-row sk-timeline" />
-            </div>
-          ) : apptQ.isError || blockQ.isError || hoursQ.isError ? (
-            <StateCard
-              icon={<WifiOff size={26} />}
-              title="לא הצלחנו לטעון את הלוח"
-              action={
-                <button
-                  className="primary"
-                  onClick={() => {
-                    void apptQ.refetch();
-                    void blockQ.refetch();
-                    void hoursQ.refetch();
-                  }}
-                >
-                  לנסות שוב
-                </button>
-              }
-            >
-              בדקי את החיבור לאינטרנט.
-            </StateCard>
-          ) : (
-            <div className="sched-split">
-              <div className={`timeline ${view}`}>
-                <div
-                  className="gutter"
-                  style={{ height: (bounds.end - bounds.start) * PX }}
-                  aria-hidden="true"
-                >
-                  {Array.from({ length: (bounds.end - bounds.start) / 60 + 1 }, (_, i) => (
-                    <span key={i} style={{ top: i * 60 * PX }}>
-                      {fmtMin(bounds.start + i * 60)}
-                    </span>
-                  ))}
-                </div>
-                {dates.map((d) => (
-                  <div key={d} className="day-wrap">
-                    {view === "week" && (
-                      <button
-                        className={`day-title ${d === todayIl() ? "today" : ""}`}
-                        onClick={() => {
-                          setDate(d);
-                          setView("day");
-                        }}
-                      >
-                        {fmtWeekday(d)} {fmtDayShort(d)}
-                      </button>
-                    )}
-                    <DayColumn
-                      date={d}
-                      start={bounds.start}
-                      end={bounds.end}
-                      appts={appts}
-                      blocks={blocks}
-                      windows={windowsOf(d)}
-                      onFree={(m) => setFree({ date: d, time: fmtMin(m) })}
-                      onAppt={setSel}
-                      onBlock={(b) => setBlock(blockDraft(b))}
-                      onDrop={(a, m) => dropMove(a, d, m)}
-                    />
-                  </div>
-                ))}
-              </div>
-              {view === "day" && (
-                <aside className="day-side" aria-label="התורים של היום">
-                  <h2>{appts.filter((a) => ilParts(a.start_time).date === date).length} תורים</h2>
-                  {(() => {
-                    const list = appts.filter((a) => ilParts(a.start_time).date === date);
-                    const nextId = list.find((a) => Date.parse(a.end_time) > Date.now())?.id;
-                    return list.length ? (
-                      <ul className="appt-list">
-                        {list.map((a) => (
-                          <li
-                            key={a.id}
-                            className={`appt-row ${a.id === nextId && date === todayIl() ? "next" : ""}`}
-                          >
-                            <button className="row-main" onClick={() => setSel(a)}>
-                              <strong>
-                                <bdi>{fmtTime(a.start_time)}</bdi> · {a.customer_name}
-                              </strong>
-                              <span>{a.services?.name}</span>
-                            </button>
-                            <a
-                              className="icon-btn"
-                              href={`tel:${a.customer_phone}`}
-                              aria-label={`חיוג אל ${a.customer_name}`}
-                            >
-                              <Phone size={19} />
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <div className="empty-note">
-                        <CalendarDays size={26} aria-hidden="true" />
-                        <p>אין תורים ביום הזה.</p>
-                        <button
-                          className="text-link"
-                          onClick={() => setAdd({ date, time: "09:00" })}
-                        >
-                          הוספת תור
-                        </button>
-                      </div>
-                    );
-                  })()}
-                </aside>
-              )}
-            </div>
+        )}
+        <div className="cal-controls">
+          <div className="seg" role="group" aria-label="תצוגה">
+            <button aria-pressed={view === "week"} onClick={() => setView("week")}>
+              שבוע
+            </button>
+            <button aria-pressed={view === "day"} onClick={() => setView("day")}>
+              יום
+            </button>
+            <button aria-pressed={view === "list"} onClick={() => setView("list")}>
+              רשימה
+            </button>
+          </div>
+          {view !== "list" && (
+            <>
+              <button className="secondary" onClick={() => setDate(todayIl())}>
+                היום
+              </button>
+              <label className="sr-only" htmlFor="jump">
+                מעבר לתאריך
+              </label>
+              <input
+                id="jump"
+                className="field-input date-jump"
+                type="date"
+                value={date}
+                onChange={(e) => {
+                  if (e.target.value) setDate(e.target.value);
+                }}
+              />
+            </>
           )}
-        </>
+        </div>
+        {view === "day" && closedReason(date) && (
+          <span className="closed-badge">סגור לתורים באתר: {closedReason(date)}</span>
+        )}
+      </div>
+
+      {view === "list" ? (
+        <ListView services={servicesQ.data ?? []} onOpen={setSel} />
+      ) : apptQ.isPending || blockQ.isPending || hoursQ.isPending ? (
+        <div className="skeleton-list" aria-busy="true" aria-label="טוען">
+          <span className="skeleton-row sk-timeline" />
+        </div>
+      ) : apptQ.isError || blockQ.isError || hoursQ.isError ? (
+        <StateCard
+          icon={<WifiOff size={26} />}
+          title="לא הצלחנו לטעון את הלוח"
+          action={
+            <button
+              className="primary"
+              onClick={() => {
+                void apptQ.refetch();
+                void blockQ.refetch();
+                void hoursQ.refetch();
+              }}
+            >
+              לנסות שוב
+            </button>
+          }
+        >
+          בדקי את החיבור לאינטרנט.
+        </StateCard>
+      ) : (
+        <div className={`sched-split ${view}`}>
+          <CalendarGrid
+            dates={dates}
+            appts={appts}
+            blocks={blocks}
+            windowsOf={windowsOf}
+            closedReason={closedReason}
+            bounds={bounds}
+            onPickDay={pickDay}
+            onFree={(d, m) => setFree({ date: d, time: fmtMin(m) })}
+            onAppt={setSel}
+            onBlock={(b) => setBlock(blockDraft(b))}
+            onDrop={dropMove}
+          />
+          {view === "week" && (
+            <WeekAgenda
+              dates={dates}
+              appts={appts}
+              blocks={blocks}
+              closedReason={closedReason}
+              onPickDay={pickDay}
+              onAppt={setSel}
+              onBlock={(b) => setBlock(blockDraft(b))}
+              onAdd={addAt}
+            />
+          )}
+          {view === "day" && (
+            <aside className="day-side" aria-label="התורים של היום">
+              <h2>{dayList.length === 1 ? "תור אחד" : `${dayList.length} תורים`}</h2>
+              {dayList.length ? (
+                <ul>
+                  {dayList.map((a) => (
+                    <AgendaAppt key={a.id} appt={a} next={a.id === nextId} onOpen={setSel} />
+                  ))}
+                </ul>
+              ) : (
+                <div className="empty-note">
+                  <CalendarDays size={26} aria-hidden="true" />
+                  <p>אין תורים ביום הזה.</p>
+                  <button className="text-link" onClick={() => addAt(date)}>
+                    הוספת תור
+                  </button>
+                </div>
+              )}
+            </aside>
+          )}
+        </div>
       )}
 
       {free && (
@@ -598,211 +554,6 @@ function Schedule() {
         </Modal>
       )}
     </div>
-  );
-}
-
-function DayColumn({
-  date,
-  start,
-  end,
-  appts,
-  blocks,
-  windows,
-  onFree,
-  onAppt,
-  onBlock,
-  onDrop,
-}: {
-  date: string;
-  start: number;
-  end: number;
-  appts: AdminAppt[];
-  blocks: Block[];
-  windows: Range[];
-  onFree: (m: number) => void;
-  onAppt: (a: AdminAppt) => void;
-  onBlock: (b: Block) => void;
-  onDrop: (a: AdminAppt, m: number) => void;
-}) {
-  const dayStart = zonedToUtc(date, 0).getTime(),
-    dayEnd = zonedToUtc(addDays(date, 1), 0).getTime();
-  const on = <T,>(items: T[], s: (x: T) => string, e: (x: T) => string) =>
-    items
-      .filter((x) => Date.parse(s(x)) < dayEnd && Date.parse(e(x)) > dayStart)
-      .map((x) => ({ x, s: minOn(Date.parse(s(x)), date), e: minOn(Date.parse(e(x)), date) }));
-  const A = on(
-      appts,
-      (a) => a.start_time,
-      (a) => a.end_time,
-    ),
-    B = on(
-      blocks,
-      (b) => b.start_datetime,
-      (b) => b.end_datetime,
-    );
-  const taken = [...A, ...B].map((i) => ({ s: i.s, e: i.e })).sort((a, b) => a.s - b.s);
-  const gaps: Range[] = [];
-  for (const w of windows) {
-    let cur = w.start;
-    for (const t of taken) {
-      if (t.e <= cur || t.s >= w.end) continue;
-      if (t.s - cur >= 15) gaps.push({ start: cur, end: t.s });
-      cur = Math.max(cur, t.e);
-    }
-    if (w.end - cur >= 15) gaps.push({ start: cur, end: w.end });
-  }
-  const closed: Range[] = [];
-  {
-    let cur = start;
-    for (const w of windows) {
-      if (w.start > cur) closed.push({ start: cur, end: w.start });
-      cur = Math.max(cur, w.end);
-    }
-    if (cur < end) closed.push({ start: cur, end });
-  }
-  const box = (s: number, e: number) => ({
-    top: (Math.max(s, start) - start) * PX,
-    height: Math.max(18, (Math.min(e, end) - Math.max(s, start)) * PX),
-  });
-  return (
-    <div className="day-col" style={{ height: (end - start) * PX }}>
-      {Array.from({ length: (end - start) / 60 }, (_, i) => (
-        <span key={i} className="hour-line" style={{ top: i * 60 * PX }} />
-      ))}
-      {closed.map((c) => (
-        <div key={c.start} className="closed" style={box(c.start, c.end)} />
-      ))}
-      {gaps.map((g) => (
-        <button
-          key={g.start}
-          className="free"
-          style={box(g.start, g.end)}
-          onClick={() => onFree(g.start)}
-          aria-label={`${fmtDay(date)}, פנוי מ-${fmtMin(g.start)} עד ${fmtMin(g.end)}. הוספת תור או חסימה`}
-        >
-          <span>
-            פנוי{" "}
-            <bdi>
-              {fmtMin(g.start)}–{fmtMin(g.end)}
-            </bdi>
-          </span>
-        </button>
-      ))}
-      {B.map(({ x, s, e }) => (
-        <button
-          key={x.id}
-          className="blocked"
-          style={box(s, e)}
-          onClick={() => onBlock(x)}
-          aria-label={`זמן חסום מ-${fmtMin(s)} עד ${fmtMin(e)}${x.reason ? `, ${x.reason}` : ""}. עריכה או מחיקה`}
-        >
-          <span>חסום{x.reason ? ` · ${x.reason}` : ""}</span>
-        </button>
-      ))}
-      {A.map(({ x, s, e }) => (
-        <ApptCard
-          key={x.id}
-          appt={x}
-          style={box(s, e)}
-          startMin={s}
-          onOpen={() => onAppt(x)}
-          onDrop={(m) => onDrop(x, m)}
-        />
-      ))}
-    </div>
-  );
-}
-
-/** Drag with the mouse, or long-press then drag on touch, in 15-minute steps. */
-function ApptCard({
-  appt,
-  style,
-  startMin,
-  onOpen,
-  onDrop,
-}: {
-  appt: AdminAppt;
-  style: { top: number; height: number };
-  startMin: number;
-  onOpen: () => void;
-  onDrop: (m: number) => void;
-}) {
-  const ref = useRef<HTMLButtonElement>(null);
-  const drag = useRef<{ y: number; active: boolean; moved: boolean; timer: number } | null>(null);
-  const skipClick = useRef(false);
-  const [dy, setDy] = useState(0);
-  const [held, setHeld] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const stop = (e: TouchEvent) => {
-      if (drag.current?.active) e.preventDefault();
-    };
-    el.addEventListener("touchmove", stop, { passive: false });
-    return () => el.removeEventListener("touchmove", stop);
-  }, []);
-  const down = (e: RPointerEvent<HTMLButtonElement>) => {
-    if (e.button !== 0) return;
-    const st = { y: e.clientY, active: e.pointerType === "mouse", moved: false, timer: 0 };
-    if (!st.active)
-      st.timer = window.setTimeout(() => {
-        st.active = true;
-        setHeld(true);
-        navigator.vibrate?.(30);
-      }, 450);
-    drag.current = st;
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-  const move = (e: RPointerEvent<HTMLButtonElement>) => {
-    const st = drag.current;
-    if (!st) return;
-    const d = e.clientY - st.y;
-    if (!st.active) {
-      if (Math.abs(d) > 8) {
-        window.clearTimeout(st.timer);
-        drag.current = null;
-      }
-      return;
-    }
-    if (Math.abs(d) > 5) st.moved = true;
-    if (st.moved) setDy(Math.round(d / PX / 15) * 15);
-  };
-  const up = () => {
-    const st = drag.current;
-    drag.current = null;
-    setHeld(false);
-    if (!st) return;
-    window.clearTimeout(st.timer);
-    if (st.active && st.moved) {
-      skipClick.current = true;
-      if (dy !== 0) onDrop(Math.max(0, Math.min(1425, startMin + dy)));
-    }
-    setDy(0);
-  };
-  return (
-    <button
-      ref={ref}
-      className={`appt ${held || dy ? "dragging" : ""}`}
-      style={{ ...style, transform: dy ? `translateY(${dy * PX}px)` : undefined }}
-      onPointerDown={down}
-      onPointerMove={move}
-      onPointerUp={up}
-      onPointerCancel={up}
-      onClick={() => {
-        if (skipClick.current) {
-          skipClick.current = false;
-          return;
-        }
-        onOpen();
-      }}
-      aria-label={`${appt.customer_name}, ${appt.services?.name ?? ""}, ${fmtTime(appt.start_time)} עד ${fmtTime(appt.end_time)}. פתיחת פרטים`}
-    >
-      <strong>
-        <bdi>{dy ? fmtMin(Math.max(0, startMin + dy)) : fmtTime(appt.start_time)}</bdi>{" "}
-        {appt.customer_name}
-      </strong>
-      <span>{appt.services?.name}</span>
-    </button>
   );
 }
 
