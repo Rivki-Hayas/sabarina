@@ -30,6 +30,8 @@ function AuthPage() {
   const navigate = useNavigate();
   const { user, ready } = useAuth();
   const [mode, setMode] = useState<Mode>('login');
+  // Arriving from the management area: a manager sign-in, with no sign-up offered.
+  const manager = !!search.redirect?.startsWith('/admin');
   const [f, setF] = useState({ name: '', phone: '', email: '', password: '' });
   const [errors, setErrors] = useState<Errors>({});
   const [pending, setPending] = useState(false);
@@ -68,8 +70,8 @@ function AuthPage() {
   if (!ready || user) return <div className="page-wrap narrow"><Loading /></div>;
   return (
     <div className="page-wrap narrow">
-      <div className="section-heading"><span className="eyebrow">החשבון שלי</span><h1>{mode === 'login' ? 'כניסה' : mode === 'signup' ? 'הרשמה' : 'שכחתי סיסמה'}</h1><p>{mode === 'forgot' ? 'נשלח לך קישור לבחירת סיסמה חדשה.' : 'בחשבון תראי את התורים שלך ותוכלי לבטל ולקבוע שוב. לקביעת תור לא חייבים להירשם.'}</p></div>
-      {mode !== 'forgot' && <div className="seg" role="group" aria-label="כניסה או הרשמה"><button aria-pressed={mode === 'login'} onClick={() => change('login')}>כניסה</button><button aria-pressed={mode === 'signup'} onClick={() => change('signup')}>הרשמה</button></div>}
+      <div className="section-heading"><span className="eyebrow">{manager ? 'אזור הניהול' : 'החשבון שלי'}</span><h1>{mode === 'forgot' ? 'שכחתי סיסמה' : manager ? 'כניסת מנהלת' : mode === 'login' ? 'כניסה' : 'הרשמה'}</h1><p>{mode === 'forgot' ? 'נשלח לך קישור לבחירת סיסמה חדשה.' : manager ? 'הכניסה עם האימייל והסיסמה של מנהלת הקליניקה.' : 'בחשבון תראי את התורים שלך ותוכלי לבטל ולקבוע שוב. לקביעת תור לא חייבים להירשם.'}</p></div>
+      {mode !== 'forgot' && !manager && <div className="seg" role="group" aria-label="כניסה או הרשמה"><button aria-pressed={mode === 'login'} onClick={() => change('login')}>כניסה</button><button aria-pressed={mode === 'signup'} onClick={() => change('signup')}>הרשמה</button></div>}
       {sent ? <div className="form-card" role="status"><p>{sent}</p><button className="text-link" onClick={() => change('login')}>חזרה לכניסה</button></div> :
         <form className="form-card" onSubmit={submit} noValidate>
           {mode === 'signup' && <><Field id="a-name" label="שם מלא" value={f.name} onChange={set('name')} error={errors.name} autoComplete="name" required maxLength={100} /><Field id="a-phone" label="טלפון נייד" value={f.phone} onChange={set('phone')} error={errors.phone} type="tel" inputMode="tel" autoComplete="tel" dir="ltr" required maxLength={20} /></>}
