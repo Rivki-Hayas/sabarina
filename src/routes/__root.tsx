@@ -27,9 +27,7 @@ function NotFoundComponent() {
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">העמוד לא נמצא</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          ייתכן שהקישור השתנה או שהעמוד הוסר.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">ייתכן שהקישור השתנה או שהעמוד הוסר.</p>
         <div className="mt-6">
           <Link
             to="/"
@@ -53,9 +51,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          העמוד לא נטען
-        </h1>
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">העמוד לא נטען</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           משהו השתבש אצלנו. אפשר לנסות שוב או לחזור לדף הבית.
         </p>
@@ -91,17 +87,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "סברינה | קוסמטיקה פרא רפואית" },
       { name: "description", content: "טיפולים, טיפוח וקביעת תור בקליניקת סברינה" },
-      
+
       { property: "og:title", content: "סברינה | קוסמטיקה פרא רפואית" },
       { property: "og:description", content: "טיפולים, טיפוח וקביעת תור בקליניקת סברינה" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#ffffff" },
-      
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;500;600;700;800&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;500;600;700;800&display=swap",
+      },
       {
         rel: "stylesheet",
         href: appCss,
@@ -163,7 +161,9 @@ function RootComponent() {
         {splash && <Splash />}
         {!admin && <Header />}
         <SiteMotion />
-        <main id="main" ref={main}><Outlet /></main>
+        <main id="main" ref={main}>
+          <Outlet />
+        </main>
         {!admin && <Footer />}
         <Toaster position="top-center" dir="rtl" />
       </AuthProvider>

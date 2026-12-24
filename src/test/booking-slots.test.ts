@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { fmtMin, ilParts, slotsFor, windowsFor, zonedToUtc, type HoursRow, type SpecialRow } from "@/lib/time";
+import {
+  fmtMin,
+  ilParts,
+  slotsFor,
+  windowsFor,
+  zonedToUtc,
+  type HoursRow,
+  type SpecialRow,
+} from "@/lib/time";
 
 const hours: HoursRow[] = [
   { day_of_week: 0, start_time: "09:00:00", end_time: "13:00:00", is_working: true },
@@ -22,7 +30,9 @@ describe("Bookable times", () => {
   });
 
   it("hides times that overlap an existing appointment or block", () => {
-    const busy = [{ start: zonedToUtc(sunday, 600).getTime(), end: zonedToUtc(sunday, 660).getTime() }]; // 10:00-11:00
+    const busy = [
+      { start: zonedToUtc(sunday, 600).getTime(), end: zonedToUtc(sunday, 660).getTime() },
+    ]; // 10:00-11:00
     const slots = times(slotsFor(sunday, 30, windowsFor(sunday, hours, []), busy, before));
     expect(slots).toContain("09:30");
     expect(slots).not.toContain("09:45");
@@ -31,10 +41,14 @@ describe("Bookable times", () => {
   });
 
   it("never offers two overlapping appointments: a taken time blocks every start that would touch it", () => {
-    const taken = { start: zonedToUtc(sunday, 9 * 60 + 30).getTime(), end: zonedToUtc(sunday, 10 * 60 + 15).getTime() }; // 09:30-10:15
+    const taken = {
+      start: zonedToUtc(sunday, 9 * 60 + 30).getTime(),
+      end: zonedToUtc(sunday, 10 * 60 + 15).getTime(),
+    }; // 09:30-10:15
     const slots = slotsFor(sunday, 45, windowsFor(sunday, hours, []), [taken], before);
     for (const s of slots) {
-      const start = Date.parse(s.iso), end = start + 45 * 60000;
+      const start = Date.parse(s.iso),
+        end = start + 45 * 60000;
       expect(start < taken.end && end > taken.start).toBe(false);
     }
     expect(times(slots)).not.toContain("09:00"); // would end at 09:45, inside the taken time
@@ -49,9 +63,17 @@ describe("Bookable times", () => {
   });
 
   it("uses special hours instead of the weekly hours on that date, and keeps closed days closed", () => {
-    const special: SpecialRow[] = [{ date: sunday, start_time: "10:00:00", end_time: "11:00:00", is_working: true }];
-    expect(times(slotsFor(sunday, 30, windowsFor(sunday, hours, special), [], before))).toEqual(["10:00", "10:15", "10:30"]);
-    const closed: SpecialRow[] = [{ date: sunday, start_time: "00:00:00", end_time: "23:59:00", is_working: false }];
+    const special: SpecialRow[] = [
+      { date: sunday, start_time: "10:00:00", end_time: "11:00:00", is_working: true },
+    ];
+    expect(times(slotsFor(sunday, 30, windowsFor(sunday, hours, special), [], before))).toEqual([
+      "10:00",
+      "10:15",
+      "10:30",
+    ]);
+    const closed: SpecialRow[] = [
+      { date: sunday, start_time: "00:00:00", end_time: "23:59:00", is_working: false },
+    ];
     expect(windowsFor(sunday, hours, closed)).toEqual([]);
     expect(windowsFor("2027-01-02", hours, [])).toEqual([]); // Saturday
   });

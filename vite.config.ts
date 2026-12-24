@@ -15,8 +15,14 @@ export default defineConfig({
     // React Email's HTML parser needs the hoisted entities v4 copy.
     resolve: {
       alias: [
-        { find: "entities/lib/decode.js", replacement: path.resolve(__dirname, "node_modules/entities/lib/decode.js") },
-        { find: "entities/lib/encode.js", replacement: path.resolve(__dirname, "node_modules/entities/lib/encode.js") },
+        {
+          find: "entities/lib/decode.js",
+          replacement: path.resolve(__dirname, "node_modules/entities/lib/decode.js"),
+        },
+        {
+          find: "entities/lib/encode.js",
+          replacement: path.resolve(__dirname, "node_modules/entities/lib/encode.js"),
+        },
         { find: /^entities$/, replacement: path.resolve(__dirname, "node_modules/entities") },
       ],
     },

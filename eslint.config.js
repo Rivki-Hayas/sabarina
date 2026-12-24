@@ -6,7 +6,22 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", ".output", ".vinxi", ".oj-cache"] },
+  {
+    // Build output and files written by generators or the platform: they are not ours to reformat.
+    ignores: [
+      "dist",
+      ".output",
+      ".vinxi",
+      ".oj-cache",
+      "drizzle",
+      "src/routeTree.gen.ts",
+      "src/integrations",
+      "src/components/ui",
+      "src/routes/lovable",
+      "src/lib/email-templates/registry.ts",
+      "src/lib/email-templates/send-email.ts",
+    ],
+  },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],

@@ -1,8 +1,8 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import { useRouter } from '@tanstack/react-router';
-import type { User } from '@supabase/supabase-js';
-import { supabase } from '@/integrations/supabase/client';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
+import type { User } from "@supabase/supabase-js";
+import { supabase } from "@/integrations/supabase/client";
 
 type AuthState = { user: User | null; ready: boolean };
 const Ctx = createContext<AuthState>({ user: null, ready: false });
@@ -21,13 +21,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       setState({ user: session?.user ?? null, ready: true });
-      if (event !== 'SIGNED_IN' && event !== 'SIGNED_OUT' && event !== 'USER_UPDATED') return;
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       const id = session?.user.id ?? null;
       const changed = lastId.current !== id;
       lastId.current = id;
-      if (!changed && event !== 'USER_UPDATED') return; // SIGNED_IN also fires on tab focus
+      if (!changed && event !== "USER_UPDATED") return; // SIGNED_IN also fires on tab focus
       void router.invalidate();
-      if (event !== 'SIGNED_OUT') void qc.invalidateQueries();
+      if (event !== "SIGNED_OUT") void qc.invalidateQueries();
     });
     return () => data.subscription.unsubscribe();
   }, [router, qc]);
