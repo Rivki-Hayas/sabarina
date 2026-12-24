@@ -181,7 +181,7 @@ body {font-family:var(--font-main);font-size:17px;line-height:1.6}button,a,input
 .modal-dialog,.modal-drawer{border:1px solid var(--gold)}.modal-drawer{max-height:92dvh}.modal-scroll{overflow-y:auto;overscroll-behavior:contain;flex:1}.modal-head{padding:26px 26px 8px;text-align:center}.modal-head.has-hero{position:relative;isolation:isolate;padding:30px 26px 22px;border-bottom:1px solid var(--border)}.modal-head .circle-art{margin:0 auto 10px;width:92px;height:96px}.modal-head .circle-art img{width:92px;height:96px}.modal-title{font-size:25px;font-weight:800;color:var(--ink)}.modal-desc{color:var(--muted-foreground);font-size:16px;margin-top:4px}.modal-body{padding:16px 26px 24px}.modal-footer{padding:14px 26px max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--white)}.modal-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.modal-x{position:absolute;top:8px;inset-inline-end:8px;width:44px;height:44px;display:grid;place-items:center;z-index:2}
 .treatment-detail section{margin-top:18px}.treatment-detail h3{font-size:18px;color:var(--gold-deep);margin-bottom:5px}.treatment-detail p{color:var(--ink)}.soon{text-align:center;font-size:20px;padding:18px 0}.plain-list{list-style:decimal;padding-inline-start:22px;display:grid;gap:6px;color:var(--ink)}
 /* booking */
-.booking{padding-bottom:150px}.steps{display:flex;justify-content:center;gap:8px 22px;flex-wrap:wrap;margin-bottom:22px;font-size:15px;color:var(--muted-foreground)}.steps li{display:flex;gap:8px;align-items:center}.steps li span{width:28px;height:28px;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;font-weight:700}.steps .current{color:var(--gold-deep);font-weight:700}.steps .current span,.steps .past span{background:var(--gold-deep);border-color:var(--gold-deep);color:var(--white)}
+.steps{display:flex;justify-content:center;gap:8px 22px;flex-wrap:wrap;margin-bottom:22px;font-size:15px;color:var(--muted-foreground)}.steps li{display:flex;gap:8px;align-items:center}.steps li span{width:28px;height:28px;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;font-weight:700}.steps .current{color:var(--gold-deep);font-weight:700}.steps .current span,.steps .past span{background:var(--gold-deep);border-color:var(--gold-deep);color:var(--white)}
 .booking-title{text-align:center;font-size:32px;margin-bottom:22px}.booking-title:focus{outline:none}
 .service-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}.service-card{border:1px solid var(--border);border-radius:7px;padding:22px;background:var(--white);display:flex;flex-direction:column;gap:4px}.service-card.selected{border-color:var(--gold-deep);background:var(--cream)}.service-card h2{font-size:22px}.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.card-actions{display:flex;gap:16px;align-items:center;margin-top:auto;padding-top:8px}
 .nearest{display:flex;gap:10px;align-items:center;width:100%;min-height:56px;padding:12px 16px;background:var(--cream);border:1px solid var(--gold);border-radius:6px;text-align:start;color:var(--ink)}.nearest svg{color:var(--gold-deep);flex-shrink:0}
@@ -189,7 +189,7 @@ body {font-family:var(--font-main);font-size:17px;line-height:1.6}button,a,input
 .day-strip{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 12px;scroll-snap-type:x proximity}.day-strip button{flex:0 0 66px;min-height:70px;border:1px solid var(--border);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--white);scroll-snap-align:start;font-size:14px}.day-strip button strong{font-size:17px}.day-strip button:disabled{opacity:.38;cursor:not-allowed;background:var(--muted)}.day-strip .selected,.time-grid .selected{background:var(--gold-deep);border-color:var(--gold-deep);color:var(--white)}
 .cal-wrap{display:flex;justify-content:center;border:1px solid var(--border);border-radius:7px;padding:8px;--cell-size:2.75rem}
 .times{margin-top:18px}.time-group{margin-top:14px}.time-group h3{font-size:16px;color:var(--gold-deep);margin-bottom:8px}.time-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}.time-grid button{min-height:48px;border:1px solid var(--border);border-radius:6px;background:var(--white);font-weight:600}
-.summary-bar{position:fixed;bottom:0;inset-inline:0;z-index:30;background:var(--white);border-top:1px solid var(--gold);box-shadow:var(--shadow-soft);padding:12px max(20px,calc((100vw - 1004px)/2));display:flex;gap:14px;align-items:center;justify-content:space-between}.summary-text{display:grid;min-width:0;font-size:15px}.summary-text span{color:var(--muted-foreground)}.summary-actions{display:flex;gap:10px;flex-shrink:0}.summary-actions button{min-height:46px;padding:8px 18px}
+.summary-text{display:grid;min-width:0;font-size:15px}.summary-text span{color:var(--muted-foreground)}.summary-actions{display:flex;gap:10px;flex-shrink:0}.summary-actions button{min-height:46px;padding:8px 18px}
 .confirm-wrap{position:relative;isolation:isolate;padding:50px 20px 90px;min-height:600px}.confirm-card{background:var(--white);text-align:center;max-width:600px}.confirm-card h1{font-size:34px}.confirm-card h1:focus{outline:none}.confirm-check{width:54px;height:54px;border-radius:50%;background:var(--success);color:var(--white);display:grid;place-items:center;margin:0 auto 12px}
 .confirm-details{display:grid;gap:9px;margin:20px 0;text-align:start}.confirm-details div,.from-to div{display:flex;gap:12px;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:8px}.confirm-details dt,.from-to dt{color:var(--muted-foreground)}.confirm-details dd{font-weight:600;color:var(--ink)}.from-to{display:grid;gap:10px}
 .confirm-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}.confirm-laser{text-align:start;margin-top:22px;border-top:1px solid var(--border);padding-top:16px}.confirm-laser h2{font-size:21px;margin-bottom:12px}
@@ -208,7 +208,7 @@ body {font-family:var(--font-main);font-size:17px;line-height:1.6}button,a,input
 .hours-list{display:grid;gap:12px}.hours-list li{border:1px solid var(--border);border-radius:6px;padding:14px 16px;background:var(--white);display:grid;gap:10px}.hours-day{display:flex;justify-content:space-between;align-items:center}.ranges{display:grid;gap:8px}.range-row{display:flex;gap:8px;align-items:center}.range-row .field-input{max-width:140px}.copy-select{width:auto;min-height:44px}
 .affected{border:1px solid var(--gold);background:var(--cream);border-radius:6px;padding:12px 14px;margin:10px 0;font-size:15px}.affected ul{margin:8px 0;display:grid;gap:5px;color:var(--ink)}.affected p{font-size:14px}
 @media(min-width:768px) and (max-width:1199px){.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.admin{grid-template-columns:76px minmax(0,1fr)}.admin-nav{padding:16px 8px}.admin-logo{display:none}.admin-nav nav a{justify-content:center;padding:8px}.admin-nav nav a span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.filters{grid-template-columns:1fr 1fr}}
-@media(max-width:767px){.treatment-circles{display:grid}.treatment-circle{width:auto}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.booking{padding-bottom:210px}.booking-title{font-size:27px}.summary-bar{bottom:calc(74px + env(safe-area-inset-bottom));flex-direction:column;align-items:stretch;gap:8px;padding:10px 16px}.summary-actions>*{flex:1}.service-cards{grid-template-columns:1fr}.form-card{padding:18px}.grid-2{grid-template-columns:1fr 1fr;gap:8px}.modal-head{padding:22px 20px 6px}.modal-body{padding:14px 20px 20px}.modal-footer{padding-inline:20px}.modal-actions>.primary,.modal-actions>.secondary{flex:1 1 140px}.confirm-wrap{padding:26px 14px 40px}.confirm-card h1{font-size:29px}.confirm-details div{flex-direction:column;gap:0}
+@media(max-width:767px){.treatment-circles{display:grid}.treatment-circle{width:auto}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.booking-title{font-size:27px}.service-cards{grid-template-columns:1fr}.form-card{padding:18px}.grid-2{grid-template-columns:1fr 1fr;gap:8px}.modal-head{padding:22px 20px 6px}.modal-body{padding:14px 20px 20px}.modal-footer{padding-inline:20px}.modal-actions>.primary,.modal-actions>.secondary{flex:1 1 140px}.confirm-wrap{padding:26px 14px 40px}.confirm-card h1{font-size:29px}.confirm-details div{flex-direction:column;gap:0}
 .admin{display:block;padding-bottom:calc(76px + env(safe-area-inset-bottom))}.admin-nav{position:fixed;bottom:0;top:auto;inset-inline:0;height:auto;z-index:40;border:0;border-top:1px solid var(--border);background:var(--white);padding:6px 4px max(8px,env(safe-area-inset-bottom))}.admin-logo{display:none}.admin-nav nav{grid-template-columns:repeat(5,1fr)}.admin-nav nav a{flex-direction:column;gap:2px;font-size:11px;padding:4px;justify-content:center;text-align:center}.admin-page{padding:18px 14px 30px}.admin-page h1{font-size:26px}.filters{grid-template-columns:1fr 1fr}.filters .field:first-child{grid-column:1/-1}.manage-actions{width:100%;justify-content:flex-start}.range-row .field-input{max-width:none;min-width:0}}
 
 /* Opening screen: html data-splash is "on" while the logo builds, "out" while it settles onto the home screen, then "off". */
@@ -280,12 +280,6 @@ html[data-splash] .hero h1 .line-mask+.line-mask>span{animation-delay:420ms}
 .booking .day-strip button:not(:disabled):active,.booking .time-grid button:active{transform:scale(.96)}
 .booking .times{animation:booking-card-in 320ms var(--ease-soft) backwards}
 .booking .summary-bar{animation:booking-card-in 420ms var(--ease-soft) backwards}
-.confirm-check{position:relative;isolation:isolate}
-.confirm-check::before{content:'';position:absolute;inset:-7px;border:1px solid var(--success);border-radius:50%;opacity:.18;pointer-events:none}
-.confirm-check svg{stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.confirmation-ring{opacity:.45;stroke-width:1;stroke-dasharray:1;stroke-dashoffset:0;animation:confirm-draw 500ms ease-out backwards}
-.confirmation-tick{stroke-dasharray:1;stroke-dashoffset:0;animation:confirm-draw 480ms 240ms var(--ease-soft) backwards}
-@keyframes confirm-draw{from{stroke-dashoffset:1}}
 .confirm-card .confirm-details{animation:booking-card-in 550ms 180ms var(--ease-soft) backwards}
 @media(prefers-reduced-motion:reduce){.booking-step,.confirm-card{opacity:1!important;transform:none!important}}
 :root{--gold-light:oklch(0.78 0.105 84);--gold-ink:oklch(0.2 0.03 70);--button:rgb(148 110 35);--glow-gold:0 6px 20px color-mix(in oklab,var(--button) 34%,transparent);--shadow-lift:0 16px 28px color-mix(in oklab,var(--gold-deep) 26%,transparent);--ease-soft:cubic-bezier(.22,1,.36,1)}
@@ -372,7 +366,6 @@ html[data-motion] .reveal:not([data-in]),html[data-splash=on] .reveal{opacity:0;
 @media(max-width:767px){.header-inner>.header-book{display:none}.header-inner{justify-content:center}}
 
 /* Phones, while booking: one bar at the bottom. The site menu steps aside so the choices get the room. */
-@media(max-width:767px){body:has(.booking .summary-bar) .mobile-nav{display:none}.booking .summary-bar{bottom:0;padding-bottom:max(12px,env(safe-area-inset-bottom))}.booking{padding-bottom:170px}}
 .manage-card h1{font-size:28px;margin:6px 0}.manage-card{padding-bottom:35px}
 /* ---- 24 Dec refinements ---- */
 /* Selected text: clean light gold. */
@@ -396,7 +389,6 @@ html[data-motion] .reveal:not([data-in]),html[data-splash=on] .reveal{opacity:0;
 .mobile-nav .booking-nav{background:var(--button);color:var(--white);border-radius:18px;margin:-20px 3px 0;min-height:68px;font-weight:700;box-shadow:0 0 0 4px var(--white),0 10px 22px color-mix(in oklab,var(--button) 45%,transparent)}
 .mobile-nav .booking-nav:active{transform:scale(.95)}
 .mobile-nav .nav-line{top:1px}
-.summary-bar{bottom:calc(88px + env(safe-area-inset-bottom))}
 .footer-bottom{padding-bottom:112px}
 }
 /* Password fields: a show / hide button inside the field (passwords are typed left to right). */
@@ -410,24 +402,21 @@ html[data-motion] .reveal:not([data-in]),html[data-splash=on] .reveal{opacity:0;
 .service-card{transition:box-shadow 320ms var(--ease-soft),translate 320ms var(--ease-soft),border-color 200ms}
 @media(hover:hover){.booking .service-card:hover{translate:0 -3px;box-shadow:var(--float-up)}}
 .seg{gap:3px;padding:3px;border:1px solid var(--hair);border-radius:14px;box-shadow:var(--float);background:var(--white);overflow:visible}.seg button{border-radius:11px;transition:background-color 260ms,color 260ms}
-.summary-bar{border-top-color:var(--hair);box-shadow:0 -12px 30px -20px color-mix(in oklab,var(--gold-deep) 50%,transparent)}
 
 /* ---- Centred layout ---- */
-.section-heading,.page-wrap.narrow,.booking,.account,.gold-frame,.footer-inner,.faq-section,.modal-body,.product-card,.visit-card,.account-settings{text-align:center}
+.section-heading,.page-wrap.narrow,.booking,.gold-frame,.footer-inner,.product-card,.visit-card{text-align:center}
 .seg{display:flex;width:fit-content;max-width:100%;margin-inline:auto}
 .field{text-align:center}.field-input{text-align:center;text-align-last:center}.field-input::-webkit-date-and-time-value{text-align:center}.field-counter{justify-self:center}.field-secret .field-input{padding-inline:52px}
 .form-card .text-link{justify-content:center}.check{justify-content:center}
-.row-actions,.modal-actions,.confirm-actions,.card-actions,.meta-row{justify-content:center}
-.account-head{flex-direction:column;justify-content:center;text-align:center}.account .appt-row{flex-direction:column;text-align:center}.account .appt-row>div:first-child{text-align:center;justify-items:center}.account .empty-card h2{margin-bottom:14px}
+.confirm-actions,.card-actions,.booking .meta-row,.admin .admin-head .row-actions{justify-content:center}
+.account .empty-card h2{margin-bottom:14px}
 .booking .service-card{text-align:center;align-items:center;padding-inline:44px}.booking .pick{text-align:center}
 .booking-step>div:not(.service-cards){max-width:640px;margin-inline:auto}.booking #booking-form{max-width:520px;margin-inline:auto}
 .nearest{justify-content:center;text-align:center}
-.summary-bar{justify-content:center;gap:12px 32px}.summary-text{text-align:center}
 .gold-frame ol{width:fit-content;max-width:100%;margin-inline:auto;text-align:start}
 .about-inner>div:last-child{text-align:center}.about-inner p{margin-inline:auto}.about-values{justify-content:center}
 .footer-inner{justify-items:center}.footer-inner>img{margin-inline:auto}.footer-inner p{justify-content:center}.footer-inner .text-link{justify-content:center}.footer-bottom{flex-direction:column;align-items:center;gap:8px}
-.faq-section button{text-align:center}
-.modal-body .confirm-details,.confirm-card .confirm-details{text-align:center}.confirm-details div{flex-direction:column;align-items:center;gap:0}.plain-list{width:fit-content;margin-inline:auto;text-align:start}
+.modal-body .field,.modal-body .field-input{text-align:start;text-align-last:auto}.modal-body .field-counter{justify-self:end}
 .admin-page h1,.admin-section>h2,.status-sub{text-align:center}.admin .admin-head{flex-direction:column;justify-content:center}.admin .admin-note{margin-inline:auto;text-align:center}.admin .manage-list,.admin .hours-list,.admin .appt-list{max-width:860px;margin-inline:auto}
 
 /* ---- Booking: one week of days at a time, times centred ---- */
@@ -487,3 +476,51 @@ html[data-motion] .reveal:not([data-in]),html[data-splash=on] .reveal{opacity:0;
 .nearest{background:var(--white)}.admin-nav nav a{border-radius:12px;transition:background-color 260ms,box-shadow 260ms}.admin-nav nav a.active{background:var(--white);box-shadow:var(--float)}
 /* The single day has room for larger lettering. */
 .cal.day .day-col .appt{font-size:14px}.cal.day .day-col .appt strong{font-size:17px}
+
+/* ---- Booking: back / continue belong to the booking card. ---- */
+.booking-card{max-width:680px;margin-inline:auto;padding:22px 22px 0;border:1px solid var(--hair);border-radius:24px;background:var(--white);box-shadow:var(--float)}
+.booking-card.plain{max-width:none;padding:0;border:0;background:none;box-shadow:none}
+.booking-card .booking-title{font-size:28px}
+.booking-card .form-card{margin:0;padding:0 0 18px;border:0;box-shadow:none}
+.booking-card .times{padding-bottom:20px}
+.summary-bar{display:flex;flex-direction:column;align-items:center;gap:12px;margin:8px -22px 0;padding:16px 22px 18px;border-top:1px solid var(--hair);text-align:center}
+.booking .summary-actions{display:flex;justify-content:center;width:100%}.summary-actions>*{flex:0 1 200px}
+@media(max-width:767px){.booking-card{padding:16px 12px 0;border-radius:20px}.summary-bar{margin-inline:-12px;padding-inline:12px}}
+/* Treatments: three large on top, the rest as small rectangles below. */
+.booking .service-cards.featured{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;max-width:860px;margin:0 auto 18px}
+.booking .service-cards.compact{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:860px;margin-inline:auto}
+.booking .service-card{justify-content:center;gap:6px}
+.booking .featured .service-card{padding:24px 14px 14px}.booking .featured .service-card h2{font-size:23px;line-height:1.3}
+.booking .featured .circle-art{display:grid;place-items:center;width:104px;height:108px;margin:0 auto 6px}.booking .featured .circle-art img{width:104px;height:108px;object-fit:contain}
+.booking .compact .service-card{width:204px;padding:14px 12px 8px;border-radius:14px}.booking .compact .service-card h2{font-size:17px;line-height:1.35}
+.booking .service-card .meta-row{flex-wrap:wrap;gap:4px 12px;margin:0;font-size:14px;font-weight:500}.booking .service-card .card-actions .text-link{min-height:36px;font-size:14px}
+@media(max-width:767px){.booking .service-cards.featured{gap:8px}.booking .featured .service-card{padding:14px 6px 8px;border-radius:16px}.booking .featured .service-card h2{font-size:15.5px}.booking .featured .circle-art,.booking .featured .circle-art img{width:64px;height:68px}.booking .featured .meta-row{font-size:12px}.booking .featured .meta-row svg{display:none}.booking .service-cards.compact{gap:8px}.booking .compact .service-card{width:calc(50% - 4px);padding:12px 8px 4px}.booking .compact .service-card h2{font-size:15.5px}.booking .compact .meta-row{font-size:12.5px}}
+/* Laser areas */
+.areas-line{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;width:100%;margin-bottom:14px;padding:10px 14px;border:1px dashed color-mix(in oklab,var(--gold) 60%,var(--white));border-radius:12px;color:var(--ink);font-size:15px}.areas-line strong{color:var(--button)}
+.area-group{margin-bottom:18px;text-align:center}.area-group h3{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:18px;color:var(--button)}.area-group h3::before,.area-group h3::after{content:'';flex:1;border-top:1px solid var(--hair)}
+.area-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.area{display:flex;justify-content:center;align-items:center;gap:6px;min-height:48px;padding:8px;border:1px solid var(--hair);border-radius:12px;background:var(--white);box-shadow:var(--float);color:var(--ink);font-weight:600;font-size:15px;transition:background-color 220ms,color 220ms,border-color 220ms}
+.area svg{display:none}.area[aria-pressed=true]{background:var(--button);border-color:var(--button);color:var(--white);box-shadow:var(--glow-gold)}.area[aria-pressed=true] svg{display:block}
+.areas-footer{display:flex;justify-content:center}.areas-footer .primary{min-width:220px}
+/* Confirmation: the logo draws itself, as on opening. */
+.confirm-logo{margin:0 auto 16px;width:fit-content}.confirm-logo .splash-logo{width:min(56vw,220px)}
+@media(prefers-reduced-motion:reduce){.confirm-logo .splash-stroke{stroke-dashoffset:0}}
+/* ---- Dropdown lists ---- */
+.dd-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;text-align:start}.dd-trigger>span:first-child{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center}.dd-trigger[data-state=open]{border-color:var(--button);box-shadow:0 0 0 3px color-mix(in oklab,var(--button) 16%,transparent)}
+.dd-chevron{display:flex;color:var(--button);transition:transform 260ms var(--ease-soft)}.dd-trigger[data-state=open] .dd-chevron{transform:rotate(180deg)}
+.dd-content{z-index:120;min-width:var(--radix-select-trigger-width);max-height:min(320px,var(--radix-select-content-available-height));overflow:hidden;border:1px solid var(--hair);border-radius:14px;background:var(--white);box-shadow:var(--float-up);animation:dd-in 180ms var(--ease-soft)}
+.dd-viewport{display:grid;gap:2px;padding:6px}.dd-scroll{display:flex;justify-content:center;padding:4px;color:var(--button)}
+.dd-item{position:relative;display:flex;justify-content:center;align-items:center;min-height:42px;padding:6px 34px;border-radius:10px;color:var(--ink);text-align:center;cursor:pointer;outline:none;user-select:none}
+.dd-item[data-highlighted]{background:color-mix(in oklab,var(--button) 11%,var(--white))}.dd-item[data-state=checked]{background:var(--button);color:var(--white);font-weight:700}
+.dd-check{position:absolute;inset-inline-start:10px;display:flex}
+@keyframes dd-in{from{opacity:0;transform:translateY(-6px)}}
+.cat-picks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:-6px 0 16px}.cat-picks button{min-height:38px;padding:4px 16px;border:1px solid var(--hair);border-radius:99px;background:var(--white);color:var(--ink)}.cat-picks button[aria-pressed=true]{background:var(--button);border-color:var(--button);color:var(--white)}
+/* ---- Availability: compact day cards side by side. ---- */
+.admin .hours-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-items:start;max-width:1100px}
+.admin .hours-list li{gap:8px;padding:10px 12px;border-radius:14px}
+.hours-list .switch-label{min-height:36px}.hours-list .field-input{min-height:38px;padding:4px 8px;border-radius:10px;font-size:15px}.hours-list .ranges{gap:6px}.hours-list .range-row{gap:4px;justify-content:center}.hours-list .icon-btn{width:34px;height:34px}.hours-list .text-link{min-height:34px;font-size:14px}
+.hours-list .row-actions{flex-wrap:nowrap;justify-content:center;gap:8px}.hours-list .copy-select{flex:1;min-width:0;width:auto}.admin .hours-list .secondary{min-height:38px;padding:4px 16px;font-size:15px}
+.hours-list .notice-error,.hours-list .affected{margin:0;font-size:14px}
+/* On the booking page itself the raised menu button keeps its white lettering. */
+.mobile-nav a.booking-nav.active{color:var(--white)}
+.admin .form-card.compact{margin-inline:auto}.form-card .switch-label{justify-content:center}

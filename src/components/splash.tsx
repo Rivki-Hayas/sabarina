@@ -53,6 +53,78 @@ const STROKES = [
   { id: "vein", w: 26, d: "M 976 318 L 978 682" },
 ] as const;
 
+/** The logo being drawn: the gold circle floats in, the cactus lines appear, then the letters. All in CSS. */
+export function SplashLogo({ id = "splash" }: { id?: string }) {
+  return (
+    <div className="splash-logo" role="img" aria-label="סברינה, קוסמטיקה פרא רפואית">
+      <div className="splash-cactus splash-anim">
+        <span className="splash-glow" />
+        <svg className="splash-plug" viewBox="0 0 1920 1150" aria-hidden="true">
+          <defs>
+            <linearGradient
+              id={`${id}-gold`}
+              gradientUnits="userSpaceOnUse"
+              x1="661"
+              y1="878"
+              x2="1252"
+              y2="172"
+            >
+              <stop offset="0" className="disc-from" />
+              <stop offset="1" className="disc-to" />
+            </linearGradient>
+            <mask
+              id={`${id}-draw`}
+              maskUnits="userSpaceOnUse"
+              x="0"
+              y="0"
+              width="1920"
+              height="1150"
+            >
+              <rect width="1920" height="1150" fill="#fff" />
+              {STROKES.map((s) => (
+                <path
+                  key={s.id}
+                  className={`splash-anim splash-stroke stroke-${s.id}`}
+                  d={s.d}
+                  pathLength={1}
+                  strokeWidth={s.w}
+                  fill="none"
+                  stroke="#000"
+                  strokeLinejoin="round"
+                />
+              ))}
+            </mask>
+          </defs>
+          {/* White behind the see-through cactus, so the drawn lines are white and not tinted by the glow. */}
+          <rect x="770" y="225" width="370" height="630" fill="#fff" />
+          <rect
+            x="770"
+            y="225"
+            width="370"
+            height="630"
+            fill={`url(#${id}-gold)`}
+            mask={`url(#${id}-draw)`}
+          />
+        </svg>
+        <img src={logo.url} alt="" width="1920" height="1635" fetchPriority="high" />
+      </div>
+      <div className="splash-word">
+        {PIECES.map((p) => (
+          <img
+            key={p.key}
+            className="splash-anim word-piece"
+            style={{ clipPath: p.clip, animationDelay: `${p.delay}ms` }}
+            src={wordmark.url}
+            alt=""
+            width="1920"
+            height="485"
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /**
  * Opening screen shown on the first entry to the home page in a visit, about two seconds with its exit. The gold circle floats in with a glow,
  * the cactus inside it is drawn line by line, the letters of the name arrive one by one and the
@@ -137,72 +209,7 @@ export function Splash() {
   return (
     <div ref={root} className="splash" onClick={() => void leave(true)}>
       <div className="splash-bg" />
-      <div className="splash-logo" role="img" aria-label="סברינה, קוסמטיקה פרא רפואית">
-        <div className="splash-cactus splash-anim">
-          <span className="splash-glow" />
-          <svg className="splash-plug" viewBox="0 0 1920 1150" aria-hidden="true">
-            <defs>
-              <linearGradient
-                id="splash-gold"
-                gradientUnits="userSpaceOnUse"
-                x1="661"
-                y1="878"
-                x2="1252"
-                y2="172"
-              >
-                <stop offset="0" className="disc-from" />
-                <stop offset="1" className="disc-to" />
-              </linearGradient>
-              <mask
-                id="splash-draw"
-                maskUnits="userSpaceOnUse"
-                x="0"
-                y="0"
-                width="1920"
-                height="1150"
-              >
-                <rect width="1920" height="1150" fill="#fff" />
-                {STROKES.map((s) => (
-                  <path
-                    key={s.id}
-                    className={`splash-anim splash-stroke stroke-${s.id}`}
-                    d={s.d}
-                    pathLength={1}
-                    strokeWidth={s.w}
-                    fill="none"
-                    stroke="#000"
-                    strokeLinejoin="round"
-                  />
-                ))}
-              </mask>
-            </defs>
-            {/* White behind the see-through cactus, so the drawn lines are white and not tinted by the glow. */}
-            <rect x="770" y="225" width="370" height="630" fill="#fff" />
-            <rect
-              x="770"
-              y="225"
-              width="370"
-              height="630"
-              fill="url(#splash-gold)"
-              mask="url(#splash-draw)"
-            />
-          </svg>
-          <img src={logo.url} alt="" width="1920" height="1635" fetchPriority="high" />
-        </div>
-        <div className="splash-word">
-          {PIECES.map((p) => (
-            <img
-              key={p.key}
-              className="splash-anim word-piece"
-              style={{ clipPath: p.clip, animationDelay: `${p.delay}ms` }}
-              src={wordmark.url}
-              alt=""
-              width="1920"
-              height="485"
-            />
-          ))}
-        </div>
-      </div>
+      <SplashLogo />
       <button type="button" className="splash-skip">
         דלגי
       </button>

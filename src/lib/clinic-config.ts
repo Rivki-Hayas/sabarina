@@ -13,6 +13,29 @@ export const laserInstructions = [
   "למרוח קרם הגנה ומסנן קרינה.",
 ];
 export const isLaser = (name: string) => name.includes("לייזר");
+/** Areas a customer can ask for in a laser treatment. `all` stands for its whole group. */
+export const laserAreas: { name: string; all?: string; areas: string[] }[] = [
+  {
+    name: "פנים",
+    all: "כל הפנים",
+    areas: ["כל הפנים", "שפם", "סנטר", "לחיים", "פאות", "בין הגבות", "צוואר", "עורף"],
+  },
+  {
+    name: "גוף",
+    areas: [
+      "בתי שחי",
+      "ידיים מלאות",
+      "חצי ידיים",
+      "כפות ידיים",
+      "רגליים מלאות",
+      "חצי רגליים",
+      "כפות רגליים",
+      "גב",
+      "כתפיים",
+      "בטן",
+    ],
+  },
+];
 /** Email once the clinic supplies an address; the phone until then. */
 export function contactHref(email: string, subject?: string) {
   if (email) return `mailto:${email}${subject ? `?subject=${encodeURIComponent(subject)}` : ""}`;

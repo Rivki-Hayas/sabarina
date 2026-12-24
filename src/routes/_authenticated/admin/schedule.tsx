@@ -21,6 +21,7 @@ import { AdminSummary } from "@/components/admin-summary";
 import { AdminSetup } from "@/components/admin-setup";
 import { AgendaAppt, CalendarGrid, WeekAgenda } from "@/components/admin-calendar";
 import { Modal } from "@/components/modal";
+import { Dropdown } from "@/components/dropdown";
 import { supabase } from "@/integrations/supabase/client";
 import {
   dbMessage,
@@ -715,25 +716,19 @@ function ApptDialog({
           </div>
           <div className="field">
             <label htmlFor="mv-s">טיפול</label>
-            <select
+            <Dropdown
               id="mv-s"
-              className="field-input"
               value={f.serviceId}
-              onChange={(e) => {
-                const s = services.find((x) => x.id === e.target.value);
+              onChange={(v) => {
+                const s = services.find((x) => x.id === v);
                 setF((p) => ({
                   ...p,
-                  serviceId: e.target.value,
+                  serviceId: v,
                   duration: s ? String(s.duration_minutes) : p.duration,
                 }));
               }}
-            >
-              {services.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
+              options={services.map((s) => ({ value: s.id, label: s.name }))}
+            />
           </div>
           <Field
             id="mv-m"
@@ -849,26 +844,22 @@ function AddDialog({
         <form id="add-form" onSubmit={submit} noValidate>
           <div className="field">
             <label htmlFor="ad-s">טיפול</label>
-            <select
+            <Dropdown
               id="ad-s"
-              className="field-input"
               value={f.serviceId}
-              onChange={(e) => {
-                const s = services.find((x) => x.id === e.target.value);
+              onChange={(v) => {
+                const s = services.find((x) => x.id === v);
                 setF((p) => ({
                   ...p,
-                  serviceId: e.target.value,
+                  serviceId: v,
                   duration: s ? String(s.duration_minutes) : p.duration,
                 }));
               }}
-            >
-              {services.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                  {s.is_active ? "" : " (מוסתר)"}
-                </option>
-              ))}
-            </select>
+              options={services.map((s) => ({
+                value: s.id,
+                label: s.is_active ? s.name : `${s.name} (מוסתר)`,
+              }))}
+            />
           </div>
           <div className="grid-2">
             <Field
@@ -985,45 +976,41 @@ function ListView({
         <Field id="ls-q" label="חיפוש לפי שם או טלפון" value={input} onChange={setInput} />
         <div className="field">
           <label htmlFor="ls-w">מועד</label>
-          <select
+          <Dropdown
             id="ls-w"
-            className="field-input"
             value={opts.when}
-            onChange={(e) => setOpts((o) => ({ ...o, when: e.target.value as typeof o.when }))}
-          >
-            <option value="upcoming">קרובים</option>
-            <option value="past">קודמים</option>
-            <option value="all">הכול</option>
-          </select>
+            onChange={(v) => setOpts((o) => ({ ...o, when: v as typeof o.when }))}
+            options={[
+              { value: "upcoming", label: "קרובים" },
+              { value: "past", label: "קודמים" },
+              { value: "all", label: "הכול" },
+            ]}
+          />
         </div>
         <div className="field">
           <label htmlFor="ls-s">סטטוס</label>
-          <select
+          <Dropdown
             id="ls-s"
-            className="field-input"
             value={opts.status}
-            onChange={(e) => setOpts((o) => ({ ...o, status: e.target.value as typeof o.status }))}
-          >
-            <option value="confirmed">מאושרים</option>
-            <option value="cancelled">מבוטלים</option>
-            <option value="all">הכול</option>
-          </select>
+            onChange={(v) => setOpts((o) => ({ ...o, status: v as typeof o.status }))}
+            options={[
+              { value: "confirmed", label: "מאושרים" },
+              { value: "cancelled", label: "מבוטלים" },
+              { value: "all", label: "הכול" },
+            ]}
+          />
         </div>
         <div className="field">
           <label htmlFor="ls-t">טיפול</label>
-          <select
+          <Dropdown
             id="ls-t"
-            className="field-input"
-            value={opts.serviceId}
-            onChange={(e) => setOpts((o) => ({ ...o, serviceId: e.target.value }))}
-          >
-            <option value="">כל הטיפולים</option>
-            {services.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
+            value={opts.serviceId || "all"}
+            onChange={(v) => setOpts((o) => ({ ...o, serviceId: v === "all" ? "" : v }))}
+            options={[
+              { value: "all", label: "כל הטיפולים" },
+              ...services.map((s) => ({ value: s.id, label: s.name })),
+            ]}
+          />
         </div>
       </div>
       {q.isPending ? (

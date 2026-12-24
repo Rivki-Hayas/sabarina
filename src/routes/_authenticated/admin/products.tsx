@@ -338,16 +338,24 @@ function ProductForm({
             label="קטגוריה"
             value={f.category}
             onChange={set("category")}
-            list="pr-cats"
             maxLength={40}
             hint="בחרי קיימת או כתבי חדשה"
           />
         </div>
-        <datalist id="pr-cats">
-          {categories.map((c) => (
-            <option key={c} value={c} />
-          ))}
-        </datalist>
+        {categories.length > 0 && (
+          <div className="cat-picks" role="group" aria-label="קטגוריות קיימות">
+            {categories.map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={f.category === c}
+                onClick={() => set("category")(c)}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        )}
         <Field
           id="pr-desc"
           label="תיאור"

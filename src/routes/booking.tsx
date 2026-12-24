@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -24,9 +24,11 @@ import {
   RouteNotFound,
   StateCard,
   TreatmentModal,
+  cactus,
   marble,
-  wordmark,
 } from "@/components/clinic";
+import { LaserAreas } from "@/components/laser-areas";
+import { SplashLogo } from "@/components/splash";
 import { Calendar } from "@/components/ui/calendar";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -55,14 +57,18 @@ import {
   type Busy,
   type Slot,
 } from "@/lib/time";
+import type { Service } from "@/lib/clinic.functions";
 
 export const Route = createFileRoute("/booking")({
-  validateSearch: (s: Record<string, unknown>): { service?: string; step?: 2 | 3; t?: string } => ({
+  validateSearch: (
+    s: Record<string, unknown>,
+  ): { service?: string; step?: 2 | 3; t?: string; a?: string } => ({
     ...(typeof s["service"] === "string" ? { service: s["service"] } : {}),
     ...(Number(s["step"]) === 2 || Number(s["step"]) === 3
       ? { step: Number(s["step"]) as 2 | 3 }
       : {}),
     ...(typeof s["t"] === "string" ? { t: s["t"] } : {}),
+    ...(typeof s["a"] === "string" ? { a: s["a"] } : {}),
   }),
   head: () =>
     pageHead("קביעת תור | סברינה", "בחרי טיפול, יום ושעה וקבעי תור בקליניקת סברינה בפחות מדקה."),
@@ -87,6 +93,16 @@ type Done = {
   emailed: boolean;
 };
 const stepNames = ["טיפול", "תאריך ושעה", "פרטים"];
+/** The three treatments shown large at the top, in this order. */
+function splitFeatured(services: Service[]) {
+  const featured = [
+    services.find((s) => s.name.includes("שעו") && s.name.includes("פנים")) ??
+      services.find((s) => s.name.includes("שעו")),
+    services.find((s) => isLaser(s.name)),
+    services.find((s) => s.name.includes("גבות")),
+  ].filter((s): s is Service => !!s);
+  return { featured, others: services.filter((s) => !featured.includes(s)) };
+}
 const toLocal = (d: string) => {
   const [y = 1970, m = 1, day = 1] = d.split("-").map(Number);
   return new Date(y, m - 1, day);
@@ -259,17 +275,62 @@ function Booking() {
     if (slot && date && dayQ.data && !daySlots.some((s) => s.iso === slot.iso)) setSlot(null);
   }, [daySlots, dayQ.data, slot, date]);
 
+  // Laser areas travel to the clinic inside the appointment notes.
+  const [areas, setAreas] = useState<string[]>([]);
+  const laser = !!service && isLaser(service.name);
   const pickService = (id: string, replace = false) => {
     if (id !== serviceId) {
       setSlot(null);
     }
     setNotice(null);
+    const chosen = services.find((s) => s.id === id);
+    // Laser first asks which areas; the treatment is chosen once they are confirmed.
+    if (chosen && isLaser(chosen.name)) {
+      void navigate({
+        to: ".",
+        search: (p) => {
+          const { t: _t, ...rest } = p;
+          return { ...rest, a: id };
+        },
+        replace,
+        resetScroll: false,
+      });
+      return;
+    }
     void navigate({
       to: ".",
       search: () => ({ service: id, step: 2 as const }),
       replace,
       resetScroll: false,
     });
+  };
+  const openAreas = () =>
+    serviceId &&
+    void navigate({ to: ".", search: (p) => ({ ...p, a: serviceId }), resetScroll: false });
+  const closeAreas = () => {
+    if (router.history.location.state.__TSR_index > entry.current) router.history.back();
+    else
+      void navigate({
+        to: ".",
+        search: (p) => {
+          const { a: _a, ...rest } = p;
+          return rest;
+        },
+        replace: true,
+        resetScroll: false,
+      });
+  };
+  const confirmAreas = () => {
+    const id = search.a;
+    if (!id) return;
+    if (id === serviceId) closeAreas();
+    else
+      void navigate({
+        to: ".",
+        search: () => ({ service: id, step: 2 as const }),
+        replace: true,
+        resetScroll: false,
+      });
   };
   // Going back from the confirmation must not reopen the form of an appointment that is already saved.
   useEffect(() => {
@@ -311,7 +372,8 @@ function Booking() {
       return;
     }
     setPending(true);
-    const notes = form.notes.trim();
+    const areaLine = laser && areas.length ? `אזורים לטיפול בלייזר: ${areas.join(", ")}` : "";
+    const notes = [areaLine, form.notes.trim()].filter(Boolean).join("\n").slice(0, 1000);
     const failed = "לא הצלחנו לשמור את התור. בדקי את החיבור לאינטרנט ונסי שוב.";
     // The server checks the visitor and then books; the database accepts bookings from the server only.
     const res = await book({
@@ -365,12 +427,9 @@ function Booking() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: reducedMotion ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}
         >
-          <span className="confirm-check">
-            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-              <circle className="confirmation-ring" cx="14" cy="14" r="12" pathLength="1" />
-              <path className="confirmation-tick" d="m7 14 5 5 9-10" pathLength="1" />
-            </svg>
-          </span>
+          <div className="confirm-logo">
+            <SplashLogo id="done" />
+          </div>
           <h1 ref={heading} tabIndex={-1}>
             התור נקבע
           </h1>
@@ -481,7 +540,6 @@ function Booking() {
               </ol>
             </div>
           )}
-          <img className="frame-logo" src={wordmark.url} width="175" height="45" alt="סברינה" />
         </motion.div>
       </section>
     );
@@ -533,335 +591,374 @@ function Booking() {
           ))}
         </ol>
       </div>
-      <motion.div
-        key={step}
-        className={`booking-step ${moved.current ? "moved" : ""}`}
-        initial={reducedMotion || !moved.current ? false : { opacity: 0, x: -18 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: reducedMotion ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <h1 ref={heading} tabIndex={-1} className="booking-title">
-          {step === 1 ? "איזה טיפול תרצי?" : step === 2 ? "מתי נוח לך?" : "כמה פרטים וסיימנו"}
-        </h1>
+      <div className={`booking-card ${step === 1 ? "plain" : ""}`}>
+        <motion.div
+          key={step}
+          className={`booking-step ${moved.current ? "moved" : ""}`}
+          initial={reducedMotion || !moved.current ? false : { opacity: 0, x: -18 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: reducedMotion ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <h1 ref={heading} tabIndex={-1} className="booking-title">
+            {step === 1 ? "איזה טיפול תרצי?" : step === 2 ? "מתי נוח לך?" : "כמה פרטים וסיימנו"}
+          </h1>
 
-        {step === 1 && (
-          <div className="service-cards">
-            {services.map((s) => (
-              <article
-                key={s.id}
-                className={`service-card ${s.id === serviceId ? "selected" : ""}`}
-              >
-                <h2>
-                  <button
-                    type="button"
-                    className="pick"
-                    aria-pressed={s.id === serviceId}
-                    onClick={() => pickService(s.id)}
-                  >
-                    {s.name}
-                  </button>
-                </h2>
-                {s.description?.trim() && <p className="clamp">{s.description}</p>}
-                <div className="meta-row">
-                  <span>
-                    <Clock3 size={16} />
-                    {s.duration_minutes} דקות
-                  </span>
-                  {!!s.price && (
-                    <span>
-                      <bdi>{fmtPrice(s.price)}</bdi>
-                    </span>
-                  )}
-                </div>
-                <ChevronLeft className="pick-arrow" size={22} aria-hidden="true" />
-                <div className="card-actions">
-                  <button
-                    id={`details-${s.id}`}
-                    className="text-link"
-                    onClick={() =>
-                      void navigate({
-                        to: ".",
-                        search: (p) => ({ ...p, t: s.id }),
-                        resetScroll: false,
-                      })
-                    }
-                  >
-                    לפרטים<span className="sr-only"> על {s.name}</span>
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-
-        {step === 2 && (
-          <div>
-            {notice && (
-              <p role="alert" className="notice-error">
-                {notice}
-              </p>
-            )}
-            {loadingSlots ? (
-              <Loading rows={4} />
-            ) : busyQ.isError ? (
-              <StateCard
-                title="לא הצלחנו לטעון את השעות הפנויות"
-                action={
-                  <button className="primary" onClick={() => void busyQ.refetch()}>
-                    לנסות שוב
-                  </button>
-                }
-              >
-                בדקי את החיבור לאינטרנט.
-              </StateCard>
-            ) : !nearest ? (
-              <StateCard title="אין כרגע תורים פנויים ב-60 הימים הקרובים">
-                נסי שוב בעוד כמה ימים.
-              </StateCard>
-            ) : (
-              <>
-                <button
-                  className="nearest"
-                  onClick={() => {
-                    pickDate(nearest.date);
-                    setSlot(nearest.slots[0] ?? null);
-                    setNotice(null);
-                  }}
-                >
-                  <Zap size={18} />
-                  <span>
-                    התור הפנוי הקרוב:{" "}
-                    <strong>
-                      {fmtDay(nearest.date)},{" "}
-                      <bdi>{nearest.slots[0] ? fmtTime(nearest.slots[0].iso) : ""}</bdi>
-                    </strong>
-                  </span>
-                </button>
-                <div className="strip-head">
-                  <h2>בחרי יום</h2>
-                  <button
-                    className="text-link"
-                    aria-expanded={showCal}
-                    onClick={() => setShowCal((v) => !v)}
-                  >
-                    <CalendarDays size={18} />
-                    {showCal ? "תצוגת שבוע" : "לוח חודשי"}
-                  </button>
-                </div>
-                {showCal ? (
-                  <div className="cal-wrap">
-                    <Calendar
-                      mode="single"
-                      dir="rtl"
-                      locale={he}
-                      selected={date ? toLocal(date) : undefined}
-                      onSelect={(d) => {
-                        if (d) pickDate(fromLocal(d));
-                      }}
-                      disabled={(d) => !open.has(fromLocal(d))}
-                      startMonth={toLocal(days[0]?.date ?? "1970-01-01")}
-                      endMonth={toLocal(days[days.length - 1]?.date ?? "1970-01-01")}
-                    />
-                  </div>
-                ) : (
-                  <div className="week-picker">
-                    <div className="week-nav">
-                      <button
-                        type="button"
-                        className="icon-btn"
-                        aria-label="השבוע הקודם"
-                        disabled={week === 0}
-                        onClick={() => setPage(week - 1)}
-                      >
-                        <ChevronRight size={22} />
-                      </button>
-                      <strong aria-live="polite">
-                        {weekDays.length > 0 && (
-                          <bdi>
-                            {fmtDayShort(weekDays[0]!.date)} –{" "}
-                            {fmtDayShort(weekDays[weekDays.length - 1]!.date)}
-                          </bdi>
-                        )}
-                      </strong>
-                      <button
-                        type="button"
-                        className="icon-btn"
-                        aria-label="השבוע הבא"
-                        disabled={week === lastPage}
-                        onClick={() => setPage(week + 1)}
-                      >
-                        <ChevronLeft size={22} />
-                      </button>
-                    </div>
-                    <div className="day-strip" role="group" aria-label="ימים זמינים">
-                      {weekDays.map((d) => (
-                        <button
-                          key={d.date}
-                          disabled={!d.slots.length}
-                          aria-pressed={d.date === date}
-                          aria-label={`${fmtDay(d.date)}${d.slots.length ? "" : ", אין תורים פנויים"}`}
-                          className={d.date === date ? "selected" : ""}
-                          onClick={() => pickDate(d.date)}
-                        >
-                          <Check className="selection-mark" size={12} aria-hidden="true" />
-                          <span>{fmtWeekday(d.date).replace("יום ", "")}</span>
-                          <strong>{fmtDayShort(d.date)}</strong>
-                        </button>
+          {step === 1 && (
+            <div>
+              {[splitFeatured(services)].map(({ featured, others }) => (
+                <Fragment key="cards">
+                  {[
+                    { list: featured, big: true },
+                    { list: others, big: false },
+                  ].map(({ list, big }) => (
+                    <div
+                      key={String(big)}
+                      className={`service-cards ${big ? "featured" : "compact"}`}
+                    >
+                      {list.map((s) => (
+                        <article key={s.id} className="service-card">
+                          {big && (
+                            <span className="circle-art" aria-hidden="true">
+                              <img src={cactus.url} alt="" width="120" height="125" />
+                            </span>
+                          )}
+                          <h2>
+                            <button
+                              type="button"
+                              className="pick"
+                              onClick={() => pickService(s.id)}
+                            >
+                              {s.name}
+                            </button>
+                          </h2>
+                          <div className="meta-row">
+                            <span>
+                              <Clock3 size={14} />
+                              {s.duration_minutes} דקות
+                            </span>
+                            {!!s.price && (
+                              <span>
+                                <bdi>{fmtPrice(s.price)}</bdi>
+                              </span>
+                            )}
+                          </div>
+                          <div className="card-actions">
+                            <button
+                              id={`details-${s.id}`}
+                              className="text-link"
+                              onClick={() =>
+                                void navigate({
+                                  to: ".",
+                                  search: (p) => ({ ...p, t: s.id }),
+                                  resetScroll: false,
+                                })
+                              }
+                            >
+                              לפרטים<span className="sr-only"> על {s.name}</span>
+                            </button>
+                          </div>
+                        </article>
                       ))}
                     </div>
-                  </div>
-                )}
-                {date && (
-                  <div className="times" aria-live="polite">
-                    <h2>{fmtDay(date)}</h2>
-                    {dayQ.isPending ? (
-                      <Loading rows={2} />
-                    ) : !groups.length ? (
-                      <p>אין שעות פנויות ביום הזה. בחרי יום אחר.</p>
-                    ) : (
-                      groups.map(({ g, items }) => (
-                        <div key={g} className="time-group" role="group" aria-label={g}>
-                          <h3>{g}</h3>
-                          <div className="time-grid">
-                            {items.map((s) => (
-                              <button
-                                key={s.iso}
-                                aria-pressed={slot?.iso === s.iso}
-                                className={slot?.iso === s.iso ? "selected" : ""}
-                                onClick={() => {
-                                  setSlot(s);
-                                  setNotice(null);
-                                }}
-                              >
-                                <Check className="selection-mark" size={12} aria-hidden="true" />
-                                <bdi>{fmtTime(s.iso)}</bdi>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-        )}
+                  ))}
+                </Fragment>
+              ))}
+            </div>
+          )}
 
-        {step === 3 && (
-          <form id="booking-form" className="form-card" onSubmit={submit} noValidate>
-            <Field
-              id="b-name"
-              label="שם מלא"
-              value={form.name}
-              onChange={(v) => setForm((f) => ({ ...f, name: v }))}
-              error={errors.name}
-              autoComplete="name"
-              required
-              maxLength={100}
-            />
-            <Field
-              id="b-phone"
-              label="טלפון נייד"
-              value={form.phone}
-              onChange={(v) => setForm((f) => ({ ...f, phone: v }))}
-              error={errors.phone}
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              dir="ltr"
-              required
-              maxLength={20}
-            />
-            <Field
-              id="b-email"
-              label="אימייל (לא חובה)"
-              value={form.email}
-              onChange={(v) => setForm((f) => ({ ...f, email: v }))}
-              error={errors.email}
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              dir="ltr"
-              maxLength={254}
-              hint="לאישור במייל, קישור לביטול ותזכורת לפני התור"
-            />
-            <Field
-              id="b-notes"
-              label="הערות (לא חובה)"
-              value={form.notes}
-              onChange={(v) => setForm((f) => ({ ...f, notes: v }))}
-              textarea
-              maxLength={1000}
-              hint="אין צורך לכתוב כאן מידע רפואי"
-            />
-            {siteKey && <Turnstile siteKey={siteKey} round={round} onToken={setToken} />}
-            {errors.form && (
-              <p role="alert" className="notice-error">
-                {errors.form}
-              </p>
-            )}
-            <p className="field-hint">
-              הפרטים משמשים לניהול התור בלבד.{" "}
-              <Link to="/privacy" className="inline-link">
-                מדיניות פרטיות
-              </Link>{" "}
-              ·{" "}
-              <Link to="/accessibility" className="inline-link">
-                הצהרת נגישות
-              </Link>
-            </p>
-          </form>
-        )}
-      </motion.div>
-
-      {service && (
-        <div className="summary-bar" role="region" aria-label="סיכום התור">
-          <div className="summary-text">
-            <strong>{service.name}</strong>
-            <span>
-              {service.duration_minutes} דקות
-              {!!service.price && (
+          {step === 2 && (
+            <div>
+              {laser && (
+                <button type="button" className="areas-line" onClick={openAreas}>
+                  {areas.length ? (
+                    <>
+                      <span>אזורים: {areas.join(", ")}</span>
+                      <strong>שינוי</strong>
+                    </>
+                  ) : (
+                    <strong>בחרי את אזורי הטיפול</strong>
+                  )}
+                </button>
+              )}
+              {notice && (
+                <p role="alert" className="notice-error">
+                  {notice}
+                </p>
+              )}
+              {loadingSlots ? (
+                <Loading rows={4} />
+              ) : busyQ.isError ? (
+                <StateCard
+                  title="לא הצלחנו לטעון את השעות הפנויות"
+                  action={
+                    <button className="primary" onClick={() => void busyQ.refetch()}>
+                      לנסות שוב
+                    </button>
+                  }
+                >
+                  בדקי את החיבור לאינטרנט.
+                </StateCard>
+              ) : !nearest ? (
+                <StateCard title="אין כרגע תורים פנויים ב-60 הימים הקרובים">
+                  נסי שוב בעוד כמה ימים.
+                </StateCard>
+              ) : (
                 <>
-                  {" "}
-                  · <bdi>{fmtPrice(service.price)}</bdi>
+                  <button
+                    className="nearest"
+                    onClick={() => {
+                      pickDate(nearest.date);
+                      setSlot(nearest.slots[0] ?? null);
+                      setNotice(null);
+                    }}
+                  >
+                    <Zap size={18} />
+                    <span>
+                      התור הפנוי הקרוב:{" "}
+                      <strong>
+                        {fmtDay(nearest.date)},{" "}
+                        <bdi>{nearest.slots[0] ? fmtTime(nearest.slots[0].iso) : ""}</bdi>
+                      </strong>
+                    </span>
+                  </button>
+                  <div className="strip-head">
+                    <h2>בחרי יום</h2>
+                    <button
+                      className="text-link"
+                      aria-expanded={showCal}
+                      onClick={() => setShowCal((v) => !v)}
+                    >
+                      <CalendarDays size={18} />
+                      {showCal ? "תצוגת שבוע" : "לוח חודשי"}
+                    </button>
+                  </div>
+                  {showCal ? (
+                    <div className="cal-wrap">
+                      <Calendar
+                        mode="single"
+                        dir="rtl"
+                        locale={he}
+                        selected={date ? toLocal(date) : undefined}
+                        onSelect={(d) => {
+                          if (d) pickDate(fromLocal(d));
+                        }}
+                        disabled={(d) => !open.has(fromLocal(d))}
+                        startMonth={toLocal(days[0]?.date ?? "1970-01-01")}
+                        endMonth={toLocal(days[days.length - 1]?.date ?? "1970-01-01")}
+                      />
+                    </div>
+                  ) : (
+                    <div className="week-picker">
+                      <div className="week-nav">
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          aria-label="השבוע הקודם"
+                          disabled={week === 0}
+                          onClick={() => setPage(week - 1)}
+                        >
+                          <ChevronRight size={22} />
+                        </button>
+                        <strong aria-live="polite">
+                          {weekDays.length > 0 && (
+                            <bdi>
+                              {fmtDayShort(weekDays[0]!.date)} –{" "}
+                              {fmtDayShort(weekDays[weekDays.length - 1]!.date)}
+                            </bdi>
+                          )}
+                        </strong>
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          aria-label="השבוע הבא"
+                          disabled={week === lastPage}
+                          onClick={() => setPage(week + 1)}
+                        >
+                          <ChevronLeft size={22} />
+                        </button>
+                      </div>
+                      <div className="day-strip" role="group" aria-label="ימים זמינים">
+                        {weekDays.map((d) => (
+                          <button
+                            key={d.date}
+                            disabled={!d.slots.length}
+                            aria-pressed={d.date === date}
+                            aria-label={`${fmtDay(d.date)}${d.slots.length ? "" : ", אין תורים פנויים"}`}
+                            className={d.date === date ? "selected" : ""}
+                            onClick={() => pickDate(d.date)}
+                          >
+                            <Check className="selection-mark" size={12} aria-hidden="true" />
+                            <span>{fmtWeekday(d.date).replace("יום ", "")}</span>
+                            <strong>{fmtDayShort(d.date)}</strong>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {date && (
+                    <div className="times" aria-live="polite">
+                      <h2>{fmtDay(date)}</h2>
+                      {dayQ.isPending ? (
+                        <Loading rows={2} />
+                      ) : !groups.length ? (
+                        <p>אין שעות פנויות ביום הזה. בחרי יום אחר.</p>
+                      ) : (
+                        groups.map(({ g, items }) => (
+                          <div key={g} className="time-group" role="group" aria-label={g}>
+                            <h3>{g}</h3>
+                            <div className="time-grid">
+                              {items.map((s) => (
+                                <button
+                                  key={s.iso}
+                                  aria-pressed={slot?.iso === s.iso}
+                                  className={slot?.iso === s.iso ? "selected" : ""}
+                                  onClick={() => {
+                                    setSlot(s);
+                                    setNotice(null);
+                                  }}
+                                >
+                                  <Check className="selection-mark" size={12} aria-hidden="true" />
+                                  <bdi>{fmtTime(s.iso)}</bdi>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  )}
                 </>
               )}
-              {slot ? (
-                <>
-                  {" "}
-                  · {fmtDay(date ?? "")}, <bdi>{fmtTime(slot.iso)}</bdi>
-                </>
-              ) : null}
-            </span>
+            </div>
+          )}
+
+          {step === 3 && (
+            <form id="booking-form" className="form-card" onSubmit={submit} noValidate>
+              <Field
+                id="b-name"
+                label="שם מלא"
+                value={form.name}
+                onChange={(v) => setForm((f) => ({ ...f, name: v }))}
+                error={errors.name}
+                autoComplete="name"
+                required
+                maxLength={100}
+              />
+              <Field
+                id="b-phone"
+                label="טלפון נייד"
+                value={form.phone}
+                onChange={(v) => setForm((f) => ({ ...f, phone: v }))}
+                error={errors.phone}
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                dir="ltr"
+                required
+                maxLength={20}
+              />
+              <Field
+                id="b-email"
+                label="אימייל (לא חובה)"
+                value={form.email}
+                onChange={(v) => setForm((f) => ({ ...f, email: v }))}
+                error={errors.email}
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                dir="ltr"
+                maxLength={254}
+                hint="לאישור במייל, קישור לביטול ותזכורת לפני התור"
+              />
+              <Field
+                id="b-notes"
+                label="הערות (לא חובה)"
+                value={form.notes}
+                onChange={(v) => setForm((f) => ({ ...f, notes: v }))}
+                textarea
+                maxLength={1000}
+                hint="אין צורך לכתוב כאן מידע רפואי"
+              />
+              {siteKey && <Turnstile siteKey={siteKey} round={round} onToken={setToken} />}
+              {errors.form && (
+                <p role="alert" className="notice-error">
+                  {errors.form}
+                </p>
+              )}
+              <p className="field-hint">
+                הפרטים משמשים לניהול התור בלבד.{" "}
+                <Link to="/privacy" className="inline-link">
+                  מדיניות פרטיות
+                </Link>{" "}
+                ·{" "}
+                <Link to="/accessibility" className="inline-link">
+                  הצהרת נגישות
+                </Link>
+              </p>
+            </form>
+          )}
+        </motion.div>
+
+        {service && (
+          <div className="summary-bar" role="region" aria-label="סיכום התור">
+            <div className="summary-text">
+              <strong>{service.name}</strong>
+              <span>
+                {service.duration_minutes} דקות
+                {!!service.price && (
+                  <>
+                    {" "}
+                    · <bdi>{fmtPrice(service.price)}</bdi>
+                  </>
+                )}
+                {slot ? (
+                  <>
+                    {" "}
+                    · {fmtDay(date ?? "")}, <bdi>{fmtTime(slot.iso)}</bdi>
+                  </>
+                ) : null}
+              </span>
+            </div>
+            <div className="summary-actions">
+              {step > 1 && (
+                <button className="secondary" onClick={goBack}>
+                  <ArrowRight size={17} />
+                  חזרה
+                </button>
+              )}
+              {step === 2 && (
+                <button
+                  className="primary"
+                  disabled={!slot}
+                  onClick={() => (laser && !areas.length ? openAreas() : goStep(3))}
+                >
+                  המשך
+                  <ArrowLeft size={17} />
+                </button>
+              )}
+              {step === 3 && (
+                <button
+                  className="primary"
+                  type="submit"
+                  form="booking-form"
+                  disabled={pending}
+                  aria-busy={pending}
+                >
+                  {pending ? "שומרת…" : "קביעת התור"}
+                </button>
+              )}
+            </div>
           </div>
-          <div className="summary-actions">
-            {step > 1 && (
-              <button className="secondary" onClick={goBack}>
-                <ArrowRight size={17} />
-                חזרה
-              </button>
-            )}
-            {step === 2 && (
-              <button className="primary" disabled={!slot} onClick={() => goStep(3)}>
-                המשך
-                <ArrowLeft size={17} />
-              </button>
-            )}
-            {step === 3 && (
-              <button
-                className="primary"
-                type="submit"
-                form="booking-form"
-                disabled={pending}
-                aria-busy={pending}
-              >
-                {pending ? "שומרת…" : "קביעת התור"}
-              </button>
-            )}
-          </div>
-        </div>
-      )}
+        )}
+      </div>
+      <LaserAreas
+        open={!!search.a}
+        title={services.find((s) => s.id === search.a)?.name ?? ""}
+        chosen={areas}
+        onChange={setAreas}
+        onClose={closeAreas}
+        onDone={confirmAreas}
+      />
       <TreatmentModal
         returnFocusId={lastT.current ? `details-${lastT.current}` : undefined}
         service={services.find((s) => s.id === search.t) ?? null}

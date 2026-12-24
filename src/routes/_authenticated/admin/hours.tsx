@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { CalendarOff, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Loading, StateCard } from "@/components/clinic";
+import { Dropdown } from "@/components/dropdown";
 import { ClosedDaysSection } from "@/components/admin-closed-days";
 import { AffectedList, BlockDialog, blockDraft, type BlockDraft } from "@/components/admin-shared";
 import { Switch } from "@/components/ui/switch";
@@ -306,25 +307,20 @@ function Hours() {
                 <label className="sr-only" htmlFor={`copy-${i}`}>
                   העתקת שעות מיום אחר
                 </label>
-                <select
+                <Dropdown
                   id={`copy-${i}`}
-                  className="field-input copy-select"
+                  className="copy-select"
                   value=""
-                  onChange={(e) => {
-                    const src = days[Number(e.target.value)];
+                  placeholder="העתקה מיום…"
+                  onChange={(v) => {
+                    const src = days[Number(v)];
                     if (src)
                       setDay(i, { closed: src.closed, ranges: src.ranges.map((r) => ({ ...r })) });
                   }}
-                >
-                  <option value="">העתקה מיום…</option>
-                  {dayNames.map((n, j) =>
-                    j === i ? null : (
-                      <option key={j} value={j}>
-                        {n}
-                      </option>
-                    ),
-                  )}
-                </select>
+                  options={dayNames
+                    .map((n, j) => ({ value: String(j), label: n }))
+                    .filter((_, j) => j !== i)}
+                />
                 <button className="secondary" disabled={busy} onClick={() => void saveDay(i)}>
                   {warn?.key === `day-${i}` ? "שמירה בכל זאת" : "שמירה"}
                 </button>
