@@ -8,6 +8,7 @@ import { Field, Loading, StateCard } from '@/components/clinic';
 import { BlockDialog, blockDraft, type BlockDraft } from '@/components/admin-shared';
 import { ClosedDayAlerts } from '@/components/admin-closed-days';
 import { AdminSummary } from '@/components/admin-summary';
+import { AdminSetup } from '@/components/admin-setup';
 import { Modal } from '@/components/modal';
 import { supabase } from '@/integrations/supabase/client';
 import { dbMessage, fetchAppts, fetchBlocks, fetchHours, fetchServices, isoAt, minOn, searchAppts, type AdminAppt, type AdminService, type Block } from '@/lib/admin';
@@ -99,6 +100,7 @@ function Schedule() {
         <div className="seg" role="group" aria-label="תצוגה"><button aria-pressed={view === 'day'} onClick={() => setView('day')}>יום</button><button className="desktop-only" aria-pressed={view === 'week'} onClick={() => setView('week')}>שבוע</button><button aria-pressed={view === 'list'} onClick={() => setView('list')}>רשימה</button></div>
         <div className="row-actions"><button className="primary" onClick={() => setAdd({ date, time: '09:00' })}><Plus size={18} />הוספת תור</button><button className="secondary" onClick={() => setBlock({ startDate: date, startTime: '09:00', endDate: date, endTime: '10:00', allDay: false, reason: '' })}><Ban size={17} />חסימת זמן</button></div>
       </div>
+      <AdminSetup />
       <AdminSummary selected={view === 'day' ? date : ''} onDay={(d) => { setDate(d); setView('day'); }} />
       <ClosedDayAlerts />
 

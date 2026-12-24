@@ -72,10 +72,15 @@ export const normPhone = (p: string) => p.replace(/[\s\-().\u200e\u200f]/g, '').
 export const validPhone = (p: string) => /^0[2-9][0-9]{7,8}$/.test(normPhone(p));
 export const dayNames = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 
-export function buildIcs(a: { id: string; title: string; start: string; end: string; location?: string }) {
+export function buildIcs(a: { id: string; title: string; start: string; end: string; location?: string; description?: string }) {
   const f = (v: string) => new Date(v).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const esc = (v: string) => v.replace(/([,;\\])/g, '\\$1');
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sabarina//Booking//HE', 'BEGIN:VEVENT', `UID:${a.id}@sabarina`, `DTSTAMP:${f(new Date().toISOString())}`, `DTSTART:${f(a.start)}`, `DTEND:${f(a.end)}`, `SUMMARY:${esc(a.title)}`, ...(a.location ? [`LOCATION:${esc(a.location)}`] : []), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sabarina//Booking//HE', 'BEGIN:VEVENT', `UID:${a.id}@sabarina`, `DTSTAMP:${f(new Date().toISOString())}`, `DTSTART:${f(a.start)}`, `DTEND:${f(a.end)}`, `SUMMARY:${esc(a.title)}`, ...(a.location ? [`LOCATION:${esc(a.location)}`] : []), ...(a.description ? [`DESCRIPTION:${esc(a.description)}`] : []), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+}
+export function googleCalendarUrl(a: { title: string; start: string; end: string; location?: string; description?: string }) {
+  const f = (v: string) => new Date(v).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: a.title, dates: `${f(a.start)}/${f(a.end)}`, ...(a.location ? { location: a.location } : {}), ...(a.description ? { details: a.description } : {}) });
+  return `https://calendar.google.com/calendar/render?${q}`;
 }
 export function downloadIcs(a: Parameters<typeof buildIcs>[0]) {
   const url = URL.createObjectURL(new Blob([buildIcs(a)], { type: 'text/calendar;charset=utf-8' }));

@@ -2,7 +2,7 @@ import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
 import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { ArrowLeft, ArrowRight, CalendarDays, CalendarPlus, Check, ChevronLeft, Clock3, MapPin, Zap } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, CalendarPlus, Check, ChevronLeft, Clock3, ExternalLink, MapPin, Zap } from 'lucide-react';
 import { he } from 'date-fns/locale';
 import { motion, useReducedMotion } from 'motion/react';
 import { Field, Loading, RouteError, RouteNotFound, StateCard, TreatmentModal, marble, wordmark } from '@/components/clinic';
@@ -14,7 +14,8 @@ import { useClinic } from '@/hooks/use-clinic';
 import { bookAppointment, getBookingConfig } from '@/lib/booking.functions';
 import { isLaser, laserInstructions, pageHead } from '@/lib/clinic-config';
 import { hoursQuery, servicesQuery } from '@/lib/queries';
-import { addDays, downloadIcs, fmtDate, fmtDay, fmtDayShort, fmtPrice, fmtTime, fmtWeekday, groupOf, normPhone, slotsFor, todayIl, validPhone, windowsFor, type Busy, type Slot } from '@/lib/time';
+import { manageUrl } from '@/lib/manage-url';
+import { addDays, downloadIcs, googleCalendarUrl, fmtDate, fmtDay, fmtDayShort, fmtPrice, fmtTime, fmtWeekday, groupOf, normPhone, slotsFor, todayIl, validPhone, windowsFor, type Busy, type Slot } from '@/lib/time';
 
 export const Route = createFileRoute('/booking')({
   validateSearch: (s: Record<string, unknown>): { service?: string; step?: 2 | 3; t?: string } => ({ ...(typeof s['service'] === 'string' ? { service: s['service'] } : {}), ...(Number(s['step']) === 2 || Number(s['step']) === 3 ? { step: Number(s['step']) as 2 | 3 } : {}), ...(typeof s['t'] === 'string' ? { t: s['t'] } : {}) }),
@@ -23,7 +24,7 @@ export const Route = createFileRoute('/booking')({
   component: Booking, errorComponent: RouteError, notFoundComponent: RouteNotFound,
 });
 
-type Done = { id: string; name: string; start: string; end: string; price: number };
+type Done = { id: string; name: string; start: string; end: string; price: number; manageKey: string; emailed: boolean };
 const stepNames = ['טיפול', 'תאריך ושעה', 'פרטים'];
 const toLocal = (d: string) => { const [y = 1970, m = 1, day = 1] = d.split('-').map(Number); return new Date(y, m - 1, day); };
 const fromLocal = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -67,6 +68,9 @@ function Booking() {
   useEffect(() => setNow(Date.now()), [step]);
   const heading = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
+  const firstStep = useRef(step);
+  const moved = useRef(false);
+  if (step !== firstStep.current) moved.current = true;
   useEffect(() => { if (first.current) { first.current = false; return; } heading.current?.focus(); window.scrollTo({ top: 0 }); }, [step, done]);
 
   const lastT = useRef(search.t); if (search.t) lastT.current = search.t;
@@ -87,6 +91,8 @@ function Booking() {
   const open = useMemo(() => new Set(days.filter((d) => d.slots.length).map((d) => d.date)), [days]);
   const daySlots = useMemo(() => (date && now && duration ? slotsFor(date, duration, windowsFor(date, hrs.hours, hrs.special, hrs.closed), dayQ.data ?? busyQ.data ?? [], now) : []), [date, now, duration, hrs, dayQ.data, busyQ.data]);
   const nearest = days.find((d) => d.slots.length);
+  // The chosen day stays in view in the strip, also when it was picked by the "nearest" button.
+  useEffect(() => { if (date && step === 2 && !showCal) document.querySelector('.day-strip .selected')?.scrollIntoView({ inline: 'center', block: 'nearest' }); }, [date, step, showCal]);
   useEffect(() => { if (slot && date && dayQ.data && !daySlots.some((s) => s.iso === slot.iso)) setSlot(null); }, [daySlots, dayQ.data, slot, date]);
 
   const pickService = (id: string, replace = false) => { if (id !== serviceId) { setSlot(null); } setNotice(null); void navigate({ to: '.', search: () => ({ service: id, step: 2 as const }), replace, resetScroll: false }); };
@@ -139,11 +145,14 @@ function Booking() {
           {clinicConfig.address && <div><dt>כתובת</dt><dd>{clinicConfig.address}</dd></div>}
         </dl>
         <div className="confirm-actions">
-          <button className="primary" onClick={() => downloadIcs({ id: done.id, title: `${done.name} בסברינה`, start: done.start, end: done.end, ...(clinicConfig.address ? { location: clinicConfig.address } : {}) })}><CalendarPlus size={19} />הוספה ליומן</button>
+          <button className="primary" onClick={() => downloadIcs({ id: done.id, title: `${done.name} בסברינה`, start: done.start, end: done.end, description: `לצפייה וביטול: ${manageUrl(done.id, done.manageKey)}`, ...(clinicConfig.address ? { location: clinicConfig.address } : {}) })}><CalendarPlus size={19} />הוספה ליומן</button>
+          <a className="secondary" target="_blank" rel="noreferrer" href={googleCalendarUrl({ title: `${done.name} בסברינה`, start: done.start, end: done.end, description: `לצפייה וביטול: ${manageUrl(done.id, done.manageKey)}`, ...(clinicConfig.address ? { location: clinicConfig.address } : {}) })}><ExternalLink size={18} />יומן Google</a>
           {clinicConfig.address && <a className="secondary" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clinicConfig.address)}`}><MapPin size={18} />ניווט</a>}
           <Link to={user ? '/account' : '/'} className="secondary">{user ? 'לתורים שלי' : 'לדף הבית'}</Link>
         </div>
+        {done.emailed && <p className="field-hint">אישור עם קישור לביטול נשלח למייל שלך.</p>}
         {form.email.trim() && Date.parse(done.start) - Date.now() > 86400000 && <p className="field-hint">נשלח לך תזכורת במייל 24 שעות לפני התור.</p>}
+        <p><Link to="/manage" search={{ id: done.id, k: done.manageKey }} className="inline-link">צפייה או ביטול התור</Link></p>
         {!user && <p className="field-hint">רוצה לבטל או לשנות תורים בעצמך בפעם הבאה? <Link to="/auth" className="inline-link">פתחי חשבון</Link></p>}
         {isLaser(done.name) && <div className="confirm-laser"><h2>לפני ואחרי טיפול לייזר</h2><ol>{laserInstructions.map((t) => <li key={t}>{t}</li>)}</ol></div>}
         <img className="frame-logo" src={wordmark.url} width="175" height="45" alt="סברינה" />
@@ -161,7 +170,7 @@ function Booking() {
         <div className="booking-progress-track" aria-hidden="true"><motion.span initial={false} animate={{ scaleX: (step - 1) / 2 }} transition={{ duration: reducedMotion ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }} /></div>
         <ol className="steps" aria-label="שלבי קביעת התור">{stepNames.map((n, i) => <li key={n} className={step === i + 1 ? 'current' : step > i + 1 ? 'past' : ''} aria-current={step === i + 1 ? 'step' : undefined}><span>{step > i + 1 ? <Check size={15} /> : i + 1}</span>{n}</li>)}</ol>
       </div>
-      <motion.div key={step} className="booking-step" initial={reducedMotion ? false : { opacity: 0, x: -18 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: reducedMotion ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }}>
+      <motion.div key={step} className={`booking-step ${moved.current ? 'moved' : ''}`} initial={reducedMotion || !moved.current ? false : { opacity: 0, x: -18 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: reducedMotion ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }}>
       <h1 ref={heading} tabIndex={-1} className="booking-title">{step === 1 ? 'איזה טיפול תרצי?' : step === 2 ? 'מתי נוח לך?' : 'כמה פרטים וסיימנו'}</h1>
 
       {step === 1 && <div className="service-cards">{services.map((s) => (
@@ -190,7 +199,7 @@ function Booking() {
       {step === 3 && <form id="booking-form" className="form-card" onSubmit={submit} noValidate>
         <Field id="b-name" label="שם מלא" value={form.name} onChange={(v) => setForm((f) => ({ ...f, name: v }))} error={errors.name} autoComplete="name" required maxLength={100} />
         <Field id="b-phone" label="טלפון נייד" value={form.phone} onChange={(v) => setForm((f) => ({ ...f, phone: v }))} error={errors.phone} type="tel" inputMode="tel" autoComplete="tel" dir="ltr" required maxLength={20} />
-        <Field id="b-email" label="אימייל (לא חובה)" value={form.email} onChange={(v) => setForm((f) => ({ ...f, email: v }))} error={errors.email} type="email" inputMode="email" autoComplete="email" dir="ltr" maxLength={254} hint="לקבלת תזכורת במייל לפני התור" />
+        <Field id="b-email" label="אימייל (לא חובה)" value={form.email} onChange={(v) => setForm((f) => ({ ...f, email: v }))} error={errors.email} type="email" inputMode="email" autoComplete="email" dir="ltr" maxLength={254} hint="לאישור במייל, קישור לביטול ותזכורת לפני התור" />
         <Field id="b-notes" label="הערות (לא חובה)" value={form.notes} onChange={(v) => setForm((f) => ({ ...f, notes: v }))} textarea maxLength={1000} hint="אין צורך לכתוב כאן מידע רפואי" />
         {siteKey && <Turnstile siteKey={siteKey} round={round} onToken={setToken} />}
         {errors.form && <p role="alert" className="notice-error">{errors.form}</p>}

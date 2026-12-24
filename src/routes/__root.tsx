@@ -96,6 +96,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "טיפולים, טיפוח וקביעת תור בקליניקת סברינה" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "theme-color", content: "#ffffff" },
       
     ],
     links: [
@@ -106,6 +107,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/favicon.png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
     ],
   }),
   // Clinic details the manager edits; every page reads them through useClinic().
@@ -136,9 +139,8 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const admin = path.startsWith("/admin");
-  // The opening screen plays on every entry to the home page: the head script switches it on
-  // for a page load, and this effect does the same when the visitor navigates back to it.
-  const [splashRun, setSplashRun] = useState(() => (path === "/" ? 1 : 0));
+  // The opening screen plays once per visit, on the first entry to the home page; the head script decides.
+  const [splash, setSplash] = useState(() => path === "/");
   const lastPath = useRef(path);
   const main = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -146,16 +148,11 @@ function RootComponent() {
     lastPath.current = path;
     const html = document.documentElement;
     delete html.dataset["splashSkip"];
-    if (path === "/" && !window.matchMedia(REDUCED_MOTION).matches) {
-      html.dataset["splash"] = "on";
-      setSplashRun((n) => n + 1);
-    } else {
-      html.dataset["splash"] = "off";
-      setSplashRun(0);
-      // Pages change with a soft fade (opacity only, so fixed bars inside the page stay put).
-      if (main.current && !window.matchMedia(REDUCED_MOTION).matches) {
-        animate(main.current, { opacity: [0, 1] }, { duration: 0.45, ease: "easeOut" });
-      }
+    delete html.dataset["splash"];
+    setSplash(false);
+    // Pages change with a soft fade (opacity only, so fixed bars inside the page stay put).
+    if (main.current && !window.matchMedia(REDUCED_MOTION).matches) {
+      animate(main.current, { opacity: [0, 1] }, { duration: 0.45, ease: "easeOut" });
     }
   }, [path]);
 
@@ -163,7 +160,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         {/* Required: nested routes render in <Outlet />. The management area brings its own navigation. */}
-        {splashRun > 0 && <Splash key={splashRun} />}
+        {splash && <Splash />}
         {!admin && <Header />}
         <SiteMotion />
         <main id="main" ref={main}><Outlet /></main>

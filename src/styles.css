@@ -224,16 +224,16 @@ html:is([data-splash=on],[data-splash=out]) .splash{display:grid;place-items:cen
 html:is([data-splash=on],[data-splash=out]) .hero-logo{opacity:0;animation:splash-brand 1ms 5.4s forwards}
 .splash-bg{position:absolute;inset:0;background:var(--background)}
 .splash-logo{position:relative;width:min(64vw,300px);transform-origin:0 0}
-.splash-cactus{position:relative;aspect-ratio:1920/1150;animation:splash-float 700ms cubic-bezier(.22,1,.36,1) both}
+.splash-cactus{position:relative;aspect-ratio:1920/1150;animation:splash-float 450ms cubic-bezier(.22,1,.36,1) both}
 .splash-cactus>img{position:absolute;top:0;left:0;width:100%;height:auto;clip-path:inset(0 0 29.7% 0)}
 .splash-plug{position:absolute;inset:0;width:100%;height:100%}
 .disc-from{stop-color:var(--logo-disc-from)}.disc-to{stop-color:var(--logo-disc-to)}
 .splash-glow{position:absolute;left:3%;right:3%;top:-32.8%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in oklab,var(--gold) 46%,transparent) 42%,color-mix(in oklab,var(--cream) 70%,transparent) 68%,transparent);animation:splash-glow-in 900ms 150ms ease-out both,splash-glow-pulse 1400ms 1050ms ease-in-out infinite alternate}
-.splash-stroke{stroke-dasharray:1;stroke-dashoffset:1;animation:splash-draw 420ms cubic-bezier(.45,0,.25,1) both}
-.stroke-arm-l{animation-delay:350ms}.stroke-trunk{animation-delay:450ms;animation-duration:560ms}.stroke-arm-r{animation-delay:740ms}.stroke-leaf{animation-delay:800ms;animation-duration:320ms}.stroke-vein{animation-delay:880ms;animation-duration:280ms}
+.splash-stroke{stroke-dasharray:1;stroke-dashoffset:1;animation:splash-draw 300ms cubic-bezier(.45,0,.25,1) both}
+.stroke-arm-l{animation-delay:200ms}.stroke-trunk{animation-delay:260ms;animation-duration:400ms}.stroke-arm-r{animation-delay:460ms}.stroke-leaf{animation-delay:500ms;animation-duration:250ms}.stroke-vein{animation-delay:560ms;animation-duration:220ms}
 .splash-word{position:relative;aspect-ratio:1920/485}
 .splash-word img{position:absolute;inset:0;width:100%;height:auto}
-.word-piece{animation:splash-letter 450ms cubic-bezier(.22,1,.36,1) both}
+.word-piece{animation:splash-letter 350ms cubic-bezier(.22,1,.36,1) both}
 .splash-skip{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:max-content;min-width:88px;min-height:44px;padding:8px 20px;color:var(--gold-deep);font-size:15px;font-weight:600;border:1px solid var(--border);border-radius:99px;background:var(--background)}
 @keyframes splash-float{from{opacity:0;transform:translateY(18px) scale(.96)}}
 @keyframes splash-letter{from{opacity:0;transform:translateY(16px)}}
@@ -273,7 +273,7 @@ html[data-splash] .hero h1 .line-mask+.line-mask>span{animation-delay:420ms}
 .booking-progress-track{position:absolute;top:17px;inset-inline:calc(100% / 6 + 5px);height:2px;background:var(--border)}
 .booking-progress-track>span{display:block;width:100%;height:100%;background:var(--button);transform-origin:right center}
 .booking-step{min-width:0}
-.booking .service-card{animation:booking-card-in 480ms var(--ease-soft) backwards}
+.booking .moved .service-card{animation:booking-card-in 480ms var(--ease-soft) backwards}
 .booking .service-card:nth-child(2){animation-delay:45ms}.booking .service-card:nth-child(3){animation-delay:90ms}.booking .service-card:nth-child(n+4){animation-delay:135ms}
 @keyframes booking-card-in{from{opacity:0;transform:translateY(12px)}}
 .booking .day-strip button,.booking .time-grid button{position:relative;transition:transform 220ms var(--ease-soft);isolation:isolate}
@@ -383,3 +383,7 @@ html[data-motion] .reveal:not([data-in]),html[data-splash=on] .reveal{opacity:0;
 .visit-address{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:12px;color:var(--ink)}
 /* Phones: the bottom menu already holds the booking button, so the top bar keeps only the logo. */
 @media(max-width:767px){.header-inner>.header-book{display:none}.header-inner{justify-content:center}}
+
+/* Phones, while booking: one bar at the bottom. The site menu steps aside so the choices get the room. */
+@media(max-width:767px){body:has(.booking .summary-bar) .mobile-nav{display:none}.booking .summary-bar{bottom:0;padding-bottom:max(12px,env(safe-area-inset-bottom))}.booking{padding-bottom:170px}}
+.manage-card h1{font-size:28px;margin:6px 0}.manage-card{padding-bottom:35px}

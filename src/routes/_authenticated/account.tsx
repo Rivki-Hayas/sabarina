@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
+import { reportMyCancellation } from '@/lib/manage.functions';
 import { useEffect, useState, type FormEvent } from 'react';
 import { CalendarPlus, MapPin, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
@@ -25,6 +26,7 @@ function Account() {
   const navigate = useNavigate();
   const removeAccount = useServerFn(deleteMyAccount);
   const syncReminder = useServerFn(syncAppointmentReminder);
+  const reportCancel = useServerFn(reportMyCancellation);
   const [tab, setTab] = useState<'upcoming' | 'history'>('upcoming');
   const [cancel, setCancel] = useState<Appt | null>(null);
   const [edit, setEdit] = useState(false);
@@ -58,6 +60,7 @@ function Account() {
     setBusy(false);
     if (error) { toast.error(error.code === '22023' ? error.message : 'לא הצלחנו לבטל את התור. נסי שוב.'); return; }
     void syncReminder({ data: { appointmentId: cancel.id } }).catch(() => undefined);
+    void reportCancel({ data: { appointmentId: cancel.id } }).catch(() => undefined);
     setCancel(null); toast.success('התור בוטל'); void qc.invalidateQueries({ queryKey: ['my-appointments', user.id] });
   }
   async function doDelete() {

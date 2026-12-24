@@ -7,7 +7,7 @@ export const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 
 /** Runs in <head> before first paint: allows scroll reveals (data-motion, withdrawn if the app code never starts) and shows the opening screen on a home-page load. */
 export const splashBootScript =
-  "(function(){try{var d=document.documentElement;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.dataset.motion='1';setTimeout(function(){if(!window.__rv){delete d.dataset.motion;d.dataset.splash='off'}},6000);if(location.pathname==='/'){d.dataset.splash='on';addEventListener('click',function(){d.dataset.splashSkip='1'},{once:true,capture:true})}}}catch(e){}})()";
+  "(function(){try{var d=document.documentElement;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.dataset.motion='1';setTimeout(function(){if(!window.__rv){delete d.dataset.motion;d.dataset.splash='off'}},6000);if(location.pathname==='/'&&!sessionStorage.getItem('sbrn-splash')){sessionStorage.setItem('sbrn-splash','1');d.dataset.splash='on';addEventListener('click',function(){d.dataset.splashSkip='1'},{once:true,capture:true})}}}catch(e){}})()";
 
 const EASE = [0.65, 0, 0.35, 1] as const;
 
@@ -16,8 +16,8 @@ const LETTER_EDGES = [0, 14.48, 27.6, 39.9, 53.02, 66.41, 71.82, 83.46, 100] as 
 const WORD_EDGES = [0, 40.5, 52, 100] as const;
 /** One slice of the wordmark artwork per letter (left to right) and per tagline word (right to left, as Hebrew reads). */
 const PIECES = [
-  ...Array.from({ length: 8 }, (_, i) => ({ key: `l${i}`, clip: `inset(0 ${100 - (LETTER_EDGES[i + 1] ?? 100)}% 36% ${LETTER_EDGES[i] ?? 0}%)`, delay: 850 + i * 60 })),
-  ...Array.from({ length: 3 }, (_, i) => ({ key: `w${i}`, clip: `inset(64% ${100 - (WORD_EDGES[i + 1] ?? 100)}% 0 ${WORD_EDGES[i] ?? 0}%)`, delay: 1350 + (2 - i) * 70 })),
+  ...Array.from({ length: 8 }, (_, i) => ({ key: `l${i}`, clip: `inset(0 ${100 - (LETTER_EDGES[i + 1] ?? 100)}% 36% ${LETTER_EDGES[i] ?? 0}%)`, delay: 500 + i * 40 })),
+  ...Array.from({ length: 3 }, (_, i) => ({ key: `w${i}`, clip: `inset(64% ${100 - (WORD_EDGES[i + 1] ?? 100)}% 0 ${WORD_EDGES[i] ?? 0}%)`, delay: 850 + (2 - i) * 50 })),
 ];
 
 /**
@@ -34,7 +34,7 @@ const STROKES = [
 ] as const;
 
 /**
- * Opening screen shown on every entry to the home page. The gold circle floats in with a glow,
+ * Opening screen shown on the first entry to the home page in a visit, about two seconds with its exit. The gold circle floats in with a glow,
  * the cactus inside it is drawn line by line, the letters of the name arrive one by one and the
  * tagline word by word; CSS starts all of it at first paint, so it never waits for the app code.
  * Afterwards the logo settles onto the logo of the home screen while the site floats in beneath
@@ -65,8 +65,8 @@ export function Splash() {
       } else {
         const fade = el.querySelectorAll('.splash-bg, .splash-skip, .splash-glow');
         await Promise.all([
-          animate(fade, { opacity: 0 }, { duration: 0.9, ease: 'easeInOut' }),
-          animate(word, { x: to.left - from.left, y: to.top - from.top, scale: to.width / from.width }, { duration: 0.9, ease: EASE }),
+          animate(fade, { opacity: 0 }, { duration: 0.6, ease: 'easeInOut' }),
+          animate(word, { x: to.left - from.left, y: to.top - from.top, scale: to.width / from.width }, { duration: 0.6, ease: EASE }),
         ]);
       }
     } finally {

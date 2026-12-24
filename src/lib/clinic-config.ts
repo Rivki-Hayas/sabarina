@@ -1,6 +1,7 @@
 // פרטי הקליניקה האמיתיים בלבד. כתובת, מייל, בעלת המאגר ואשת הקשר לנגישות נערכים במסך הניהול "פרטי הקליניקה".
 export const clinicConfig = {
   phone: '0548499731',
+  siteUrl: 'https://sabarina.app',
   about: '', // להשלמה
   webFontLicensed: false,
 };
