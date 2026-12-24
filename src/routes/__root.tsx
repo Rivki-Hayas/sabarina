@@ -20,6 +20,7 @@ import { Toaster } from "../components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { getClinicDetails } from "../lib/clinic.functions";
+import { recoveryBootScript } from "../lib/recovery-link";
 
 function NotFoundComponent() {
   return (
@@ -122,6 +123,7 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="he" dir="rtl" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: recoveryBootScript }} />
         <script dangerouslySetInnerHTML={{ __html: splashBootScript }} />
         <HeadContent />
       </head>

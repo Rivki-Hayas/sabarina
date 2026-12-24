@@ -9,8 +9,10 @@ import {
   Phone,
   Mail,
   Clock3,
+  Eye,
+  EyeOff,
 } from "lucide-react";
-import { useRef, type CSSProperties, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import logo from "@/assets/clinic-logo.png.asset.json";
 import wordmark from "@/assets/wordmark-full.png.asset.json";
 import cactus from "@/assets/cactus-full.png.asset.json";
@@ -148,6 +150,8 @@ export function Field({
   step?: string | number;
   list?: string;
 }) {
+  const [reveal, setReveal] = useState(false);
+  const secret = type === "password";
   const describedBy =
     [error ? `${id}-err` : "", hint ? `${id}-hint` : ""].filter(Boolean).join(" ") || undefined;
   const common = {
@@ -169,16 +173,29 @@ export function Field({
       {textarea ? (
         <textarea {...common} rows={rows} onChange={(e) => onChange(e.target.value)} />
       ) : (
-        <input
-          {...common}
-          type={type}
-          inputMode={inputMode}
-          autoComplete={autoComplete}
-          min={min}
-          step={step}
-          list={list}
-          onChange={(e) => onChange(e.target.value)}
-        />
+        <div className={secret ? "field-secret" : "field-control"}>
+          <input
+            {...common}
+            type={secret && reveal ? "text" : type}
+            inputMode={inputMode}
+            autoComplete={autoComplete}
+            min={min}
+            step={step}
+            list={list}
+            onChange={(e) => onChange(e.target.value)}
+          />
+          {secret && (
+            <button
+              type="button"
+              className="reveal"
+              aria-pressed={reveal}
+              aria-label="הצגת הסיסמה"
+              onClick={() => setReveal((v) => !v)}
+            >
+              {reveal ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+            </button>
+          )}
+        </div>
       )}
       {counter && maxLength && (
         <span className="field-counter" aria-hidden="true">

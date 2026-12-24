@@ -412,3 +412,6 @@ html[data-motion] .reveal:not([data-in]),html[data-splash=on] .reveal{opacity:0;
 .summary-bar{bottom:calc(88px + env(safe-area-inset-bottom))}
 .footer-bottom{padding-bottom:112px}
 }
+/* Password fields: a show / hide button inside the field (passwords are typed left to right). */
+.field-control{display:contents}.field-secret{position:relative;direction:ltr}.field-secret .field-input{padding-right:52px}
+.reveal{position:absolute;right:2px;top:50%;translate:0 -50%;width:44px;height:44px;display:grid;place-items:center;color:var(--gold-deep)}.reveal svg{width:20px;height:20px}

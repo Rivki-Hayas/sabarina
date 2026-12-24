@@ -3,7 +3,9 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Field, Loading } from "@/components/clinic";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { authError } from "@/lib/auth-errors";
 import { pageHead } from "@/lib/clinic-config";
+import { RESET_SENT } from "@/lib/recovery-link";
 import { normPhone, validPhone } from "@/lib/time";
 
 export const Route = createFileRoute("/auth")({
@@ -21,18 +23,6 @@ export const Route = createFileRoute("/auth")({
 
 type Mode = "login" | "signup" | "forgot";
 type Errors = { name?: string; phone?: string; email?: string; password?: string; form?: string };
-export function authError(message: string): string {
-  const m = message.toLowerCase();
-  if (m.includes("invalid login")) return "האימייל או הסיסמה אינם נכונים";
-  if (m.includes("not confirmed"))
-    return "עוד לא אישרת את כתובת האימייל. חפשי את המייל ששלחנו ולחצי על הקישור.";
-  if (m.includes("already registered")) return "כבר יש חשבון עם האימייל הזה. נסי להיכנס.";
-  if (m.includes("password"))
-    return "הסיסמה חלשה מדי או שהופיעה בדליפת סיסמאות. בחרי סיסמה אחרת, לפחות 8 תווים.";
-  if (m.includes("rate") || m.includes("seconds")) return "יותר מדי ניסיונות. המתיני דקה ונסי שוב.";
-  return "משהו השתבש. בדקי את החיבור לאינטרנט ונסי שוב.";
-}
-
 function AuthPage() {
   const search = Route.useSearch();
   const router = useRouter();
@@ -89,7 +79,7 @@ function AuthPage() {
         redirectTo: `${window.location.origin}/reset-password`,
       });
       if (error) setErrors({ form: authError(error.message) });
-      else setSent("אם יש חשבון עם הכתובת הזו, שלחנו אליה קישור לבחירת סיסמה חדשה.");
+      else setSent(RESET_SENT);
     }
     setPending(false);
   }
@@ -134,6 +124,11 @@ function AuthPage() {
       {sent ? (
         <div className="form-card" role="status">
           <p>{sent}</p>
+          {mode === "forgot" && (
+            <button className="text-link" onClick={() => change("forgot")}>
+              לא הגיע? שליחה חוזרת
+            </button>
+          )}
           <button className="text-link" onClick={() => change("login")}>
             חזרה לכניסה
           </button>

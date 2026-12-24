@@ -30,6 +30,9 @@ export const RecoveryEmail = ({ confirmationUrl }: RecoveryEmailProps) => (
           בחירת סיסמה חדשה
         </Button>
         <Text style={footer}>
+          הקישור לשימוש אחד ולזמן קצר. אם ביקשת כמה פעמים, השתמשי במייל האחרון.
+        </Text>
+        <Text style={footer}>
           אם לא ביקשת לאפס את הסיסמה, אפשר להתעלם מההודעה הזו. הסיסמה שלך לא תשתנה.
         </Text>
       </Container>
