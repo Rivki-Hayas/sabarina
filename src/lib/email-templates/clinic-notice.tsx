@@ -55,7 +55,7 @@ const Email = ({ kind, serviceName, dateText, timeText, customerName, customerPh
 export const template = {
   component: Email,
   subject: (d: Record<string, unknown>) =>
-    `${title(d["kind"])}${d["dateText"] ? `: ${d["dateText"]}, ${d["timeText"]}` : ""}`,
+    `${title(typeof d["kind"] === "string" ? d["kind"] : undefined)}${d["dateText"] ? `: ${d["dateText"]}, ${d["timeText"]}` : ""}`,
   displayName: "התראה לקליניקה",
   previewData: {
     kind: "booked",
