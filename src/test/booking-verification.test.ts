@@ -54,3 +54,13 @@ describe.skipIf(!url || !key)('Booking around the server', () => {
     }
   });
 });
+
+describe.skipIf(!url || !key)('Reading clinic data around the site', () => {
+  it('gives a visitor no rows from the clinic details or the closed-days list directly', async () => {
+    for (const table of ['clinic_details', 'closed_days']) {
+      const res = await fetch(`${url}/rest/v1/${table}?select=*`, { headers: { apikey: key! } });
+      expect(res.status === 200 ? await res.json() : []).toEqual([]);
+      expect([200, 401, 403]).toContain(res.status);
+    }
+  });
+});

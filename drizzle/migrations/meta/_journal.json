@@ -64,6 +64,13 @@
       "when": 1798044350326,
       "tag": "0008_stage5_closed_days_verified_booking_reminder_log_clinic_details",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798098156362,
+      "tag": "0009_restrict_clinic_details_and_closed_days_reads",
+      "breakpoints": true
     }
   ]
 }
