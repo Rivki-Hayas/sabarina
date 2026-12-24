@@ -187,7 +187,7 @@ export function Field({
           {secret && (
             <button
               type="button"
-              className="reveal"
+              className="pass-toggle"
               aria-pressed={reveal}
               aria-label="הצגת הסיסמה"
               onClick={() => setReveal((v) => !v)}
