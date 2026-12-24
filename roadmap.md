@@ -13,7 +13,9 @@
 - [x] Stage 5e: tests for holidays, overlaps and bypass attempts; lint fixes in a separate commit.
 - [ ] Publish needed: the published site still calls the removed booking function, so online booking there fails until the owner publishes.
 - [x] All emails in Hebrew, sender name "Sabarina" in English: reminder and sign-in emails (confirmation, password reset, others).
-- [ ] Animation fixes (asked 23 Dec): opening screen only on the first home-page entry per visit (sessionStorage), not when returning from another page; booking content visible immediately on first load, step animation only between steps; opening including its exit about 2 seconds.
+- [x] Animation fixes (asked 23 Dec, done 24 Dec in code): opening screen only on the first home-page entry per visit (sessionStorage), not when returning from another page; booking content visible immediately on first load, step animation only between steps; opening including its exit about 2 seconds.
+- [x] 24 Dec (pushed from local): phone back button in booking, compact treatment list, +972 phones, opening hours and contact on home, confirmation email, signed /manage link to view or cancel, clinic notice emails (needs clinic email), setup reminder for the manager, legal pages without placeholders.
+- [ ] Needs Publish, then one real booking to confirm the emails arrive.
 ## Earlier
 - [x] Reminder management entry and setup status screen; no sending enabled before prerequisites.
 - [x] Appointment reminders 24 hours before: template, hold/cancel on book, move and cancel, daily catch-up job, management screen.
