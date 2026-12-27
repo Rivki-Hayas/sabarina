@@ -273,6 +273,45 @@ export type Database = {
         }
         Relationships: []
       }
+      service_areas: {
+        Row: {
+          covers_group: boolean
+          group_name: string
+          id: string
+          minutes: number | null
+          name: string
+          service_id: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          covers_group?: boolean
+          group_name: string
+          id?: string
+          minutes?: number | null
+          name: string
+          service_id: string
+          sort_order?: number
+        }
+        Update: {
+          covers_group?: boolean
+          group_name?: string
+          id?: string
+          minutes?: number | null
+          name?: string
+          service_id?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_areas_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       services: {
         Row: {
           aftercare: string | null
@@ -379,6 +418,7 @@ export type Database = {
     Functions: {
       book_appointment_verified: {
         Args: {
+          p_area_ids?: string[]
           p_email: string
           p_name: string
           p_notes: string
