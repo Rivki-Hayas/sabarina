@@ -43,3 +43,4 @@ use the editor.
 - The booking treatment and step are URL search state (`service`, `step`) so the phone back button goes back one step; keep new booking steps in the address too.
 - Laser areas (laserAreas in clinic-config) are picked in a window (search state `a`) and saved in the appointment notes; there is no database column for them.
 - The CSS class `.reveal` belongs to the scroll animation (site-motion.tsx): never reuse it for anything else.
+- Dates and times are picked with DatePicker/TimePicker (src/components/pickers.tsx), never native inputs; Field renders them for type date and time.

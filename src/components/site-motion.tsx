@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
+/** Public cards that lean towards the mouse pointer. */
+const TILT = ".booking .service-card,.product-card,.treatment-circle,.visit-card";
 
 /**
  * Site-wide motion that needs the scroll position: the header narrows once the page is scrolled
@@ -27,6 +29,26 @@ export function SiteMotion() {
     };
     run();
     window.addEventListener("scroll", onScroll, { passive: true });
+
+    let tilted: HTMLElement | null = null;
+    const level = () => {
+      tilted?.style.removeProperty("--rx");
+      tilted?.style.removeProperty("--ry");
+      tilted = null;
+    };
+    const lean = (e: PointerEvent) => {
+      const el = e.target instanceof Element ? e.target.closest<HTMLElement>(TILT) : null;
+      if (el !== tilted) level();
+      if (!el) return;
+      tilted = el;
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      el.style.setProperty("--rx", `${(-y * 9).toFixed(2)}deg`);
+      el.style.setProperty("--ry", `${(x * 9).toFixed(2)}deg`);
+    };
+    const mouse = !still && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (mouse) window.addEventListener("pointermove", lean, { passive: true });
 
     const show = (el: Element) => el.setAttribute("data-in", "");
     const io =
@@ -56,6 +78,8 @@ export function SiteMotion() {
     mo.observe(document.body, { childList: true, subtree: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointermove", lean);
+      level();
       io?.disconnect();
       mo.disconnect();
       cancelAnimationFrame(frame);

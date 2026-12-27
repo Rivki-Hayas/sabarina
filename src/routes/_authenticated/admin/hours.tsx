@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { CalendarOff, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { DatePicker, TimePicker } from "@/components/pickers";
 import { Loading, StateCard } from "@/components/clinic";
 import { Dropdown } from "@/components/dropdown";
 import { ClosedDaysSection } from "@/components/admin-closed-days";
@@ -62,29 +63,19 @@ function RangesEditor({
           <label className="sr-only" htmlFor={`${id}-s${i}`}>
             משעה
           </label>
-          <input
+          <TimePicker
             id={`${id}-s${i}`}
-            className="field-input"
-            type="time"
-            step={900}
             value={r.start}
-            onChange={(e) =>
-              onChange(ranges.map((x, j) => (j === i ? { ...x, start: e.target.value } : x)))
-            }
+            onChange={(v) => onChange(ranges.map((x, j) => (j === i ? { ...x, start: v } : x)))}
           />
           <span aria-hidden="true">עד</span>
           <label className="sr-only" htmlFor={`${id}-e${i}`}>
             עד שעה
           </label>
-          <input
+          <TimePicker
             id={`${id}-e${i}`}
-            className="field-input"
-            type="time"
-            step={900}
             value={r.end}
-            onChange={(e) =>
-              onChange(ranges.map((x, j) => (j === i ? { ...x, end: e.target.value } : x)))
-            }
+            onChange={(v) => onChange(ranges.map((x, j) => (j === i ? { ...x, end: v } : x)))}
           />
           {ranges.length > 1 && (
             <button
@@ -378,14 +369,12 @@ function Hours() {
         <div className="form-card compact">
           <div className="field">
             <label htmlFor="sp-date">תאריך</label>
-            <input
+            <DatePicker
               id="sp-date"
-              className="field-input"
-              type="date"
               min={today}
               value={sp.date}
-              onChange={(e) => {
-                setSp((p) => ({ ...p, date: e.target.value }));
+              onChange={(v) => {
+                setSp((p) => ({ ...p, date: v }));
                 setWarn(null);
               }}
             />

@@ -13,6 +13,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { DatePicker, TimePicker } from "@/components/pickers";
 import logo from "@/assets/clinic-logo.png.asset.json";
 import wordmark from "@/assets/wordmark-full.png.asset.json";
 import cactus from "@/assets/cactus-full.png.asset.json";
@@ -172,6 +173,23 @@ export function Field({
       </label>
       {textarea ? (
         <textarea {...common} rows={rows} onChange={(e) => onChange(e.target.value)} />
+      ) : type === "date" ? (
+        <DatePicker
+          id={id}
+          value={value}
+          onChange={onChange}
+          min={typeof min === "string" ? min : undefined}
+          describedBy={describedBy}
+          invalid={error ? true : undefined}
+        />
+      ) : type === "time" ? (
+        <TimePicker
+          id={id}
+          value={value}
+          onChange={onChange}
+          describedBy={describedBy}
+          invalid={error ? true : undefined}
+        />
       ) : (
         <div className={secret ? "field-secret" : "field-control"}>
           <input

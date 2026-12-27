@@ -13,6 +13,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { toast } from "sonner";
+import { DatePicker } from "@/components/pickers";
 import { syncAppointmentReminder } from "@/lib/reminders.functions";
 import { Field, Loading, StateCard } from "@/components/clinic";
 import { BlockDialog, blockDraft, type BlockDraft } from "@/components/admin-shared";
@@ -306,15 +307,7 @@ function Schedule() {
               <label className="sr-only" htmlFor="jump">
                 מעבר לתאריך
               </label>
-              <input
-                id="jump"
-                className="field-input date-jump"
-                type="date"
-                value={date}
-                onChange={(e) => {
-                  if (e.target.value) setDate(e.target.value);
-                }}
-              />
+              <DatePicker id="jump" className="date-jump" value={date} onChange={setDate} />
             </>
           )}
         </div>

@@ -128,6 +128,10 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        {/* A thin gold line that crosses the top edge on opening and keeps shimmering. CSS only. */}
+        <div className="gold-line" aria-hidden="true">
+          <span />
+        </div>
         {children}
         <Scripts />
       </body>

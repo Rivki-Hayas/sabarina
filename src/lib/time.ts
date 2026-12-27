@@ -200,3 +200,11 @@ export function downloadIcs(a: Parameters<typeof buildIcs>[0]) {
   el.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
+
+/** A calendar widget works with device-local dates; these carry a plain "YYYY-MM-DD" in and out of it. */
+export const toLocal = (date: string) => {
+  const [y = 1970, m = 1, d = 1] = date.split("-").map(Number);
+  return new Date(y, m - 1, d);
+};
+export const fromLocal = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

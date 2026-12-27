@@ -524,3 +524,39 @@ html[data-motion] .reveal:not([data-in]),html[data-splash=on] .reveal{opacity:0;
 /* On the booking page itself the raised menu button keeps its white lettering. */
 .mobile-nav a.booking-nav.active{color:var(--white)}
 .admin .form-card.compact{margin-inline:auto}.form-card .switch-label{justify-content:center}
+/* ---- Date and time lists, in place of the device pickers. ---- */
+button.field-input.dd-trigger{width:100%}
+.dd-lead{transition:none}.dd-trigger[data-state=open] .dd-lead{transform:none}
+.date-jump.dd-trigger,button.field-input.date-jump{width:auto}
+.dd-content.dd-times{width:286px;display:flex;flex-direction:column}.dd-viewport.dd-time-grid[data-radix-select-viewport]{scrollbar-width:thin;scrollbar-color:var(--gold) transparent}.dd-viewport.dd-time-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;align-content:start}
+.dd-item.dd-time{min-height:40px;padding:4px;font-variant-numeric:tabular-nums}
+.dd-content.dd-cal{max-height:none;overflow:auto;padding:10px;--cell-size:2.5rem;display:grid;justify-items:center;gap:4px}
+.dd-cal [data-slot=calendar]{background:var(--white);padding:2px}.dd-cal [data-slot=calendar] button[data-day]{border-radius:10px}
+.dd-today{justify-content:center}
+.range-row .dd-trigger{flex:1;min-width:0;max-width:140px}.hours-list .range-row .dd-trigger{gap:4px;padding-inline:8px}
+
+/* ---- Gold line at the top: slides in from the right, then its light keeps flowing. ---- */
+.gold-line{position:fixed;top:0;left:0;right:0;height:3px;z-index:210;overflow:hidden;pointer-events:none;direction:ltr}
+.gold-line>span{position:absolute;inset:0;overflow:hidden;animation:line-travel 1500ms cubic-bezier(.65,0,.35,1) 150ms backwards}
+.gold-line>span::before{content:'';position:absolute;top:0;bottom:0;left:0;width:200%;background:linear-gradient(90deg,var(--gold-deep),var(--gold) 9%,var(--gold-light) 15%,#fff6da 18%,var(--gold-light) 21%,var(--gold) 33%,var(--gold-deep) 50%,var(--gold) 59%,var(--gold-light) 65%,#fff6da 68%,var(--gold-light) 71%,var(--gold) 83%,var(--gold-deep));animation:line-flow 3400ms linear infinite}
+.gold-line>span::after{content:'';position:absolute;top:0;bottom:0;left:0;width:22vw;background:linear-gradient(90deg,#fff,transparent);opacity:0;animation:line-head 1800ms linear 150ms}
+@keyframes line-travel{from{transform:translateX(100%)}}
+@keyframes line-flow{to{transform:translateX(-50%)}}
+@keyframes line-head{0%,80%{opacity:1}100%{opacity:0}}
+
+/* ---- Depth: cards arrive tilted back, lean towards the pointer and press in; the home logo turns gently. ---- */
+.reveal{transition:opacity 850ms var(--ease-soft),translate 850ms var(--ease-soft),transform 950ms var(--ease-soft);transition-delay:calc(var(--i,0)*80ms)}
+html[data-motion] .reveal:not([data-in]),html[data-splash=on] .reveal{transform:perspective(900px) rotateX(16deg)}
+html[data-motion] :is(.booking .service-card,.product-grid>*){animation:card-in 700ms var(--ease-soft) backwards}
+html[data-motion] :is(.booking .service-card,.product-grid>*):nth-child(2){animation-delay:80ms}
+html[data-motion] :is(.booking .service-card,.product-grid>*):nth-child(3){animation-delay:160ms}
+html[data-motion] :is(.booking .service-card,.product-grid>*):nth-child(4){animation-delay:240ms}
+html[data-motion] :is(.booking .service-card,.product-grid>*):nth-child(n+5){animation-delay:320ms}
+@keyframes card-in{from{opacity:0;transform:perspective(900px) translateY(22px) rotateX(-18deg)}}
+@media(hover:hover){
+html[data-motion] .booking .service-card:hover,html[data-motion] .product-card:hover,html[data-motion] .visit-card[data-in]:hover{transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform 140ms ease-out,translate 320ms var(--ease-soft),box-shadow 320ms var(--ease-soft),border-color 200ms;box-shadow:var(--float-up)}
+html[data-motion] .treatment-circle:hover .circle-art{transform:perspective(500px) translateY(-6px) scale(1.06) rotateX(calc(var(--rx,0deg)*2)) rotateY(calc(var(--ry,0deg)*2));transition:transform 140ms ease-out}
+}
+html[data-motion] .booking .service-card:active{transform:perspective(800px) rotateX(5deg) scale(.98)}
+html[data-motion]:not([data-splash=on],[data-splash=out]) .hero-logo-wrap{animation:logo-turn 9s ease-in-out infinite}
+@keyframes logo-turn{0%,50%,100%{transform:perspective(900px) rotateY(0deg) translateY(0)}25%{transform:perspective(900px) rotateY(9deg) translateY(-7px)}75%{transform:perspective(900px) rotateY(-9deg) translateY(-7px)}}

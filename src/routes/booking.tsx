@@ -56,6 +56,8 @@ import {
   windowsFor,
   type Busy,
   type Slot,
+  fromLocal,
+  toLocal,
 } from "@/lib/time";
 import type { Service } from "@/lib/clinic.functions";
 
@@ -103,12 +105,6 @@ function splitFeatured(services: Service[]) {
   ].filter((s): s is Service => !!s);
   return { featured, others: services.filter((s) => !featured.includes(s)) };
 }
-const toLocal = (d: string) => {
-  const [y = 1970, m = 1, day = 1] = d.split("-").map(Number);
-  return new Date(y, m - 1, day);
-};
-const fromLocal = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const toBusy = (rows: { slot_start: string; slot_end: string }[]): Busy[] =>
   rows.map((b) => ({ start: Date.parse(b.slot_start), end: Date.parse(b.slot_end) }));
 
