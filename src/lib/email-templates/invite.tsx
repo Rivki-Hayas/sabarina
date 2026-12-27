@@ -11,6 +11,8 @@ import {
   Preview,
   Text,
 } from "@react-email/components";
+import { Signature } from "./parts";
+import { button, container, h1, link, main, small, text } from "./styles";
 
 interface InviteEmailProps {
   siteName: string;
@@ -35,30 +37,11 @@ export const InviteEmail = ({ siteUrl, confirmationUrl }: InviteEmailProps) => (
         <Button style={button} href={confirmationUrl}>
           אישור ההזמנה
         </Button>
-        <Text style={footer}>אם לא ציפית להזמנה הזו, אפשר להתעלם מההודעה.</Text>
+        <Text style={small}>אם לא ציפית להזמנה הזו, אפשר להתעלם מההודעה.</Text>
+        <Signature />
       </Container>
     </Body>
   </Html>
 );
 
 export default InviteEmail;
-
-const main = {
-  backgroundColor: "#ffffff",
-  fontFamily: "Arial, Helvetica, sans-serif",
-  direction: "rtl" as const,
-};
-const container = { padding: "28px 24px", maxWidth: "520px", textAlign: "right" as const };
-const h1 = { color: "#3A2E1F", fontSize: "24px", fontWeight: 600, margin: "0 0 16px" };
-const text = { color: "#3A2E1F", fontSize: "16px", lineHeight: "26px", margin: "0 0 20px" };
-const link = { color: "#876326", textDecoration: "underline" };
-const button = {
-  backgroundColor: "#876326",
-  color: "#ffffff",
-  fontSize: "16px",
-  fontWeight: 600,
-  borderRadius: "6px",
-  padding: "12px 26px",
-  textDecoration: "none",
-};
-const footer = { color: "#6b5a41", fontSize: "14px", lineHeight: "22px", margin: "28px 0 0" };

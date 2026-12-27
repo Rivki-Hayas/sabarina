@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { reportMyCancellation } from "@/lib/manage.functions";
 import { useEffect, useState, type FormEvent } from "react";
-import { CalendarPlus, MapPin, RotateCcw } from "lucide-react";
+import { CalendarPlus, LayoutDashboard, MapPin, RotateCcw, X } from "lucide-react";
 import { toast } from "sonner";
 import { ContactButton, Field, Loading, StateCard, wordmark } from "@/components/clinic";
 import { Modal } from "@/components/modal";
@@ -12,7 +12,7 @@ import { deleteMyAccount } from "@/lib/clinic.functions";
 import { syncAppointmentReminder } from "@/lib/reminders.functions";
 import { isLaser, pageHead } from "@/lib/clinic-config";
 import { useClinic } from "@/hooks/use-clinic";
-import { downloadIcs, fmtDate, fmtTime, normPhone, validPhone } from "@/lib/time";
+import { dayGreeting, downloadIcs, fmtDate, fmtTime, normPhone, validPhone } from "@/lib/time";
 
 export const Route = createFileRoute("/_authenticated/account")({
   head: () =>
@@ -170,14 +170,15 @@ function Account() {
         </div>
         <div className="row-actions">
           {a.service_active && (
-            <Link to="/booking" search={{ service: a.service_id }} className="text-link">
+            <Link to="/booking" search={{ service: a.service_id }} className="secondary row-btn">
               <RotateCcw size={16} />
               קביעה חוזרת
             </Link>
           )}
           {!past &&
             (canCancel ? (
-              <button className="text-link danger" onClick={() => setCancel(a)}>
+              <button className="secondary row-btn danger" onClick={() => setCancel(a)}>
+                <X size={16} />
                 ביטול התור
               </button>
             ) : (
@@ -198,20 +199,29 @@ function Account() {
   return (
     <div className="page-wrap account">
       <div className="account-head">
-        <div>
-          <span className="eyebrow">החשבון שלי</span>
-          <h1>{name ? `שלום, ${name}` : "שלום"}</h1>
-        </div>
-        <div className="row-actions">
+        <span className="eyebrow">החשבון שלי</span>
+        <div className="account-hello">
+          <h1>
+            {dayGreeting(now)}
+            {name ? (
+              <>
+                , <span className="gold-name">{name}</span>
+              </>
+            ) : null}
+          </h1>
           {adminQ.data && (
-            <Link to="/admin/schedule" className="secondary">
+            <Link to="/admin/schedule" className="primary admin-entry">
+              <LayoutDashboard size={18} />
               אזור ניהול
             </Link>
           )}
+        </div>
+        {/* The manager stays signed in: only customers get a sign-out button. */}
+        {adminQ.data === false && (
           <button className="text-link" onClick={() => void signOut()}>
             התנתקות
           </button>
-        </div>
+        )}
       </div>
 
       {apptQ.isPending ? (
@@ -254,10 +264,10 @@ function Account() {
                 )}
               </div>
               <img
-                className="frame-logo"
+                className="card-logo"
                 src={wordmark.url}
-                width="175"
-                height="45"
+                width="120"
+                height="30"
                 alt="סברינה"
                 loading="lazy"
               />
@@ -272,9 +282,9 @@ function Account() {
               }
             />
           )}
-          <div className="seg" role="group" aria-label="התורים שלי">
+          <div className="seg account-tabs" role="group" aria-label="התורים שלי">
             <button aria-pressed={tab === "upcoming"} onClick={() => setTab("upcoming")}>
-              תורים קרובים ({upcoming.length})
+              התורים שלי ({upcoming.length})
             </button>
             <button aria-pressed={tab === "history"} onClick={() => setTab("history")}>
               היסטוריה ({history.length})

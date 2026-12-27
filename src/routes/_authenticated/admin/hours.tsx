@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { CalendarOff, Pencil, Plus, Trash2 } from "lucide-react";
+import { CalendarOff, Moon, Pencil, Plus, Sun, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { DatePicker, TimePicker } from "@/components/pickers";
+import { DatePicker } from "@/components/pickers";
+import { hm, mins, RangesEditor, validate, type R } from "@/components/admin-ranges";
+import { MonthAvailability } from "@/components/admin-month";
 import { Loading, StateCard } from "@/components/clinic";
 import { Dropdown } from "@/components/dropdown";
 import { ClosedDaysSection } from "@/components/admin-closed-days";
@@ -19,88 +21,10 @@ import {
   outsideWeekly,
   type AdminAppt,
 } from "@/lib/admin";
-import { addDays, dayNames, fmtDate, fmtDay, fmtTime, toMin, todayIl } from "@/lib/time";
+import { addDays, dayNames, fmtDate, fmtDay, fmtTime, todayIl } from "@/lib/time";
 
 export const Route = createFileRoute("/_authenticated/admin/hours")({ component: Hours });
-type R = { start: string; end: string };
 type DayDraft = { closed: boolean; ranges: R[] };
-const hm = (t: string) => t.slice(0, 5);
-function validate(ranges: R[]): string | null {
-  const sorted = [...ranges].sort((a, b) => a.start.localeCompare(b.start));
-  for (const [i, r] of sorted.entries()) {
-    if (!r.start || !r.end || r.end <= r.start)
-      return "בכל טווח שעת הסיום צריכה להיות אחרי שעת ההתחלה";
-    const prev = sorted[i - 1];
-    if (prev && prev.end > r.start) return "יש טווחי שעות חופפים";
-  }
-  return ranges.length ? null : "הוסיפי טווח שעות אחד לפחות";
-}
-const mins = (ranges: R[]) => ranges.map((r) => ({ start: toMin(r.start), end: toMin(r.end) }));
-
-/** A new range starts where the last one ends, so it never overlaps by default. */
-const LAST = 23 * 60 + 45;
-const lastEnd = (ranges: R[]) => Math.max(0, ...ranges.map((r) => toMin(r.end || "0:0")));
-function nextRange(ranges: R[]): R {
-  const start = lastEnd(ranges),
-    f = (m: number) =>
-      `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-  return { start: f(start), end: f(Math.min(start + 120, LAST)) };
-}
-
-function RangesEditor({
-  id,
-  ranges,
-  onChange,
-}: {
-  id: string;
-  ranges: R[];
-  onChange: (r: R[]) => void;
-}) {
-  return (
-    <div className="ranges">
-      {ranges.map((r, i) => (
-        <div key={i} className="range-row" role="group" aria-label={`טווח ${i + 1}`}>
-          <label className="sr-only" htmlFor={`${id}-s${i}`}>
-            משעה
-          </label>
-          <TimePicker
-            id={`${id}-s${i}`}
-            value={r.start}
-            onChange={(v) => onChange(ranges.map((x, j) => (j === i ? { ...x, start: v } : x)))}
-          />
-          <span aria-hidden="true">עד</span>
-          <label className="sr-only" htmlFor={`${id}-e${i}`}>
-            עד שעה
-          </label>
-          <TimePicker
-            id={`${id}-e${i}`}
-            value={r.end}
-            onChange={(v) => onChange(ranges.map((x, j) => (j === i ? { ...x, end: v } : x)))}
-          />
-          {ranges.length > 1 && (
-            <button
-              className="icon-btn danger"
-              type="button"
-              aria-label={`מחיקת טווח ${i + 1}`}
-              onClick={() => onChange(ranges.filter((_, j) => j !== i))}
-            >
-              <Trash2 size={18} />
-            </button>
-          )}
-        </div>
-      ))}
-      <button
-        className="text-link"
-        type="button"
-        disabled={lastEnd(ranges) >= LAST}
-        onClick={() => onChange([...ranges, nextRange(ranges)])}
-      >
-        <Plus size={16} />
-        טווח נוסף (למשל ערב)
-      </button>
-    </div>
-  );
-}
 
 function Hours() {
   const qc = useQueryClient();
@@ -114,6 +38,7 @@ function Hours() {
   const [warn, setWarn] = useState<{ key: string; items: AdminAppt[] } | null>(null);
   const [error, setError] = useState<{ key: string; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [view, setView] = useState<"week" | "month">("week");
   const [block, setBlock] = useState<BlockDraft | null>(null);
   const [sp, setSp] = useState<{ date: string; closed: boolean; ranges: R[] }>({
     date: "",
@@ -265,156 +190,191 @@ function Hours() {
     <div className="admin-page">
       <div className="admin-head">
         <h1>זמינות</h1>
+        <div className="seg" role="group" aria-label="תצוגת זמינות">
+          <button aria-pressed={view === "week"} onClick={() => setView("week")}>
+            שבוע קבוע
+          </button>
+          <button aria-pressed={view === "month"} onClick={() => setView("month")}>
+            לפי חודש
+          </button>
+        </div>
       </div>
-      <section className="admin-section">
-        <h2>שעות שבועיות</h2>
-        <p className="admin-note">
-          אפשר כמה טווחים ביום. ההפסקה שבין הטווחים אינה פתוחה לתורים. כל יום נשמר בנפרד.
-        </p>
-        <ul className="hours-list">
-          {days.map((d, i) => (
-            <li key={i}>
-              <div className="hours-day">
-                <label className="switch-label">
-                  <span dir="ltr">
-                    <Switch
-                      checked={!d.closed}
-                      onCheckedChange={(v) => setDay(i, { ...d, closed: !v })}
-                      aria-label={`יום ${dayNames[i]} פתוח`}
+      {view === "month" ? (
+        <MonthAvailability
+          hours={hoursQ.data?.hours ?? []}
+          special={hoursQ.data?.special ?? []}
+          closed={hoursQ.data?.closed ?? []}
+          onSaved={refresh}
+        />
+      ) : (
+        <>
+          <section className="admin-section">
+            <h2>שעות שבועיות</h2>
+            <p className="admin-note">
+              אפשר כמה טווחים ביום. ההפסקה שבין הטווחים אינה פתוחה לתורים. כל יום נשמר בנפרד.
+            </p>
+            <ul className="hours-list">
+              {days.map((d, i) => (
+                <li key={i} className={d.closed ? "day-card off" : "day-card"}>
+                  <div className="hours-day">
+                    <span className="day-icon" aria-hidden="true">
+                      {d.closed ? <Moon size={20} /> : <Sun size={20} />}
+                    </span>
+                    <span className="day-name">
+                      <strong>יום {dayNames[i]}</strong>
+                      <span>{d.closed ? "סגור" : "פתוח"}</span>
+                    </span>
+                    <span dir="ltr">
+                      <Switch
+                        checked={!d.closed}
+                        onCheckedChange={(v) => setDay(i, { ...d, closed: !v })}
+                        aria-label={`יום ${dayNames[i]} פתוח`}
+                      />
+                    </span>
+                  </div>
+                  <div className="day-body">
+                    {d.closed ? (
+                      <p>אין קביעת תורים ביום הזה</p>
+                    ) : (
+                      <RangesEditor
+                        id={`d${i}`}
+                        ranges={d.ranges}
+                        onChange={(r) => setDay(i, { ...d, ranges: r })}
+                      />
+                    )}
+                  </div>
+                  <div className="row-actions">
+                    <label className="sr-only" htmlFor={`copy-${i}`}>
+                      העתקת שעות מיום אחר
+                    </label>
+                    <Dropdown
+                      id={`copy-${i}`}
+                      className="copy-select"
+                      value=""
+                      placeholder="העתקה מיום…"
+                      onChange={(v) => {
+                        const src = days[Number(v)];
+                        if (src)
+                          setDay(i, {
+                            closed: src.closed,
+                            ranges: src.ranges.map((r) => ({ ...r })),
+                          });
+                      }}
+                      options={dayNames
+                        .map((n, j) => ({ value: String(j), label: n }))
+                        .filter((_, j) => j !== i)}
                     />
-                  </span>
-                  <strong>{dayNames[i]}</strong>
-                </label>
-                <span>{d.closed ? "סגור" : "פתוח"}</span>
+                    <button className="secondary" disabled={busy} onClick={() => void saveDay(i)}>
+                      {warn?.key === `day-${i}` ? "שמירה בכל זאת" : "שמירה"}
+                    </button>
+                  </div>
+                  {error?.key === `day-${i}` && (
+                    <p role="alert" className="notice-error">
+                      {error.text}
+                    </p>
+                  )}
+                  {warn?.key === `day-${i}` && (
+                    <AffectedList
+                      items={warn.items}
+                      title="תורים קיימים שיישארו מחוץ לשעות החדשות:"
+                    />
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="admin-section">
+            <h2>שעות מיוחדות לתאריך</h2>
+            <p className="admin-note">
+              פתיחה ביום סגור, הארכה, קיצור או סגירה. בתאריך הזה השעות המיוחדות מחליפות את השעות
+              השבועיות.
+            </p>
+            {specialDates.length ? (
+              <ul className="manage-list">
+                {specialDates.map((date) => {
+                  const rows = (hoursQ.data?.special ?? []).filter((s) => s.date === date);
+                  const open = rows.filter((r) => r.is_working);
+                  return (
+                    <li key={date}>
+                      <div className="manage-main">
+                        <strong>{fmtDay(date)}</strong>
+                        <span>
+                          {open.length
+                            ? open.map((r) => `${hm(r.start_time)}–${hm(r.end_time)}`).join(", ")
+                            : "סגור"}
+                        </span>
+                      </div>
+                      <div className="manage-actions">
+                        <button
+                          className="icon-btn danger"
+                          aria-label={`הסרת השעות המיוחדות של ${fmtDay(date)}`}
+                          onClick={() => void removeSpecial(date)}
+                        >
+                          <Trash2 size={19} />
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="muted-center">אין שעות מיוחדות קרובות.</p>
+            )}
+            <div className="form-card compact">
+              <div className="field">
+                <label htmlFor="sp-date">תאריך</label>
+                <DatePicker
+                  id="sp-date"
+                  min={today}
+                  value={sp.date}
+                  onChange={(v) => {
+                    setSp((p) => ({ ...p, date: v }));
+                    setWarn(null);
+                  }}
+                />
               </div>
-              {!d.closed && (
+              <label className="switch-label">
+                <span dir="ltr">
+                  <Switch
+                    checked={!sp.closed}
+                    onCheckedChange={(v) => {
+                      setSp((p) => ({ ...p, closed: !v }));
+                      setWarn(null);
+                    }}
+                    aria-label="הקליניקה פתוחה בתאריך הזה"
+                  />
+                </span>
+                <span>{sp.closed ? "סגור בתאריך הזה" : "פתוח בשעות האלה"}</span>
+              </label>
+              {!sp.closed && (
                 <RangesEditor
-                  id={`d${i}`}
-                  ranges={d.ranges}
-                  onChange={(r) => setDay(i, { ...d, ranges: r })}
+                  id="sp"
+                  ranges={sp.ranges}
+                  onChange={(r) => {
+                    setSp((p) => ({ ...p, ranges: r }));
+                    setWarn(null);
+                  }}
                 />
               )}
-              <div className="row-actions">
-                <label className="sr-only" htmlFor={`copy-${i}`}>
-                  העתקת שעות מיום אחר
-                </label>
-                <Dropdown
-                  id={`copy-${i}`}
-                  className="copy-select"
-                  value=""
-                  placeholder="העתקה מיום…"
-                  onChange={(v) => {
-                    const src = days[Number(v)];
-                    if (src)
-                      setDay(i, { closed: src.closed, ranges: src.ranges.map((r) => ({ ...r })) });
-                  }}
-                  options={dayNames
-                    .map((n, j) => ({ value: String(j), label: n }))
-                    .filter((_, j) => j !== i)}
-                />
-                <button className="secondary" disabled={busy} onClick={() => void saveDay(i)}>
-                  {warn?.key === `day-${i}` ? "שמירה בכל זאת" : "שמירה"}
-                </button>
-              </div>
-              {error?.key === `day-${i}` && (
+              <button className="primary" disabled={busy} onClick={() => void saveSpecial()}>
+                {warn?.key === "special" ? "שמירה בכל זאת" : "שמירת שעות מיוחדות"}
+              </button>
+              {error?.key === "special" && (
                 <p role="alert" className="notice-error">
                   {error.text}
                 </p>
               )}
-              {warn?.key === `day-${i}` && (
-                <AffectedList items={warn.items} title="תורים קיימים שיישארו מחוץ לשעות החדשות:" />
+              {warn?.key === "special" && (
+                <AffectedList
+                  items={warn.items}
+                  title="תורים קיימים שיישארו מחוץ לשעות בתאריך הזה:"
+                />
               )}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="admin-section">
-        <h2>שעות מיוחדות לתאריך</h2>
-        <p className="admin-note">
-          פתיחה ביום סגור, הארכה, קיצור או סגירה. בתאריך הזה השעות המיוחדות מחליפות את השעות
-          השבועיות.
-        </p>
-        {specialDates.length ? (
-          <ul className="manage-list">
-            {specialDates.map((date) => {
-              const rows = (hoursQ.data?.special ?? []).filter((s) => s.date === date);
-              const open = rows.filter((r) => r.is_working);
-              return (
-                <li key={date}>
-                  <div className="manage-main">
-                    <strong>{fmtDay(date)}</strong>
-                    <span>
-                      {open.length
-                        ? open.map((r) => `${hm(r.start_time)}–${hm(r.end_time)}`).join(", ")
-                        : "סגור"}
-                    </span>
-                  </div>
-                  <div className="manage-actions">
-                    <button
-                      className="icon-btn danger"
-                      aria-label={`הסרת השעות המיוחדות של ${fmtDay(date)}`}
-                      onClick={() => void removeSpecial(date)}
-                    >
-                      <Trash2 size={19} />
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="muted-center">אין שעות מיוחדות קרובות.</p>
-        )}
-        <div className="form-card compact">
-          <div className="field">
-            <label htmlFor="sp-date">תאריך</label>
-            <DatePicker
-              id="sp-date"
-              min={today}
-              value={sp.date}
-              onChange={(v) => {
-                setSp((p) => ({ ...p, date: v }));
-                setWarn(null);
-              }}
-            />
-          </div>
-          <label className="switch-label">
-            <span dir="ltr">
-              <Switch
-                checked={!sp.closed}
-                onCheckedChange={(v) => {
-                  setSp((p) => ({ ...p, closed: !v }));
-                  setWarn(null);
-                }}
-                aria-label="הקליניקה פתוחה בתאריך הזה"
-              />
-            </span>
-            <span>{sp.closed ? "סגור בתאריך הזה" : "פתוח בשעות האלה"}</span>
-          </label>
-          {!sp.closed && (
-            <RangesEditor
-              id="sp"
-              ranges={sp.ranges}
-              onChange={(r) => {
-                setSp((p) => ({ ...p, ranges: r }));
-                setWarn(null);
-              }}
-            />
-          )}
-          <button className="primary" disabled={busy} onClick={() => void saveSpecial()}>
-            {warn?.key === "special" ? "שמירה בכל זאת" : "שמירת שעות מיוחדות"}
-          </button>
-          {error?.key === "special" && (
-            <p role="alert" className="notice-error">
-              {error.text}
-            </p>
-          )}
-          {warn?.key === "special" && (
-            <AffectedList items={warn.items} title="תורים קיימים שיישארו מחוץ לשעות בתאריך הזה:" />
-          )}
-        </div>
-      </section>
+            </div>
+          </section>
+        </>
+      )}
 
       <ClosedDaysSection />
 

@@ -456,7 +456,7 @@ function Booking() {
           <h1 ref={heading} tabIndex={-1}>
             התור נקבע
           </h1>
-          <p>מחכות לך בקליניקה.</p>
+          <p>מחכה לך בקליניקה.</p>
           <dl className="confirm-details">
             <div>
               <dt>טיפול</dt>
@@ -595,28 +595,28 @@ function Booking() {
   const weekDays = days.slice(week * 7, week * 7 + 7);
   return (
     <div className="page-wrap booking">
-      <div className="booking-progress">
-        <div className="booking-progress-track" aria-hidden="true">
-          <motion.span
-            initial={false}
-            animate={{ scaleX: (step - 1) / 2 }}
-            transition={{ duration: reducedMotion ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
-          />
-        </div>
-        <ol className="steps" aria-label="שלבי קביעת התור">
-          {stepNames.map((n, i) => (
-            <li
-              key={n}
-              className={step === i + 1 ? "current" : step > i + 1 ? "past" : ""}
-              aria-current={step === i + 1 ? "step" : undefined}
-            >
-              <span>{step > i + 1 ? <Check size={15} /> : i + 1}</span>
-              {n}
-            </li>
-          ))}
-        </ol>
-      </div>
       <div className={`booking-card ${step === 1 ? "plain" : ""}`}>
+        <div className="booking-progress">
+          <div className="booking-progress-track" aria-hidden="true">
+            <motion.span
+              initial={false}
+              animate={{ scaleX: (step - 1) / 2 }}
+              transition={{ duration: reducedMotion ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+            />
+          </div>
+          <ol className="steps" aria-label="שלבי קביעת התור">
+            {stepNames.map((n, i) => (
+              <li
+                key={n}
+                className={step === i + 1 ? "current" : step > i + 1 ? "past" : ""}
+                aria-current={step === i + 1 ? "step" : undefined}
+              >
+                <span>{step > i + 1 ? <Check size={15} /> : i + 1}</span>
+                {n}
+              </li>
+            ))}
+          </ol>
+        </div>
         <motion.div
           key={step}
           className={`booking-step ${moved.current ? "moved" : ""}`}

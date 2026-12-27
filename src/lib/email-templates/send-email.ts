@@ -7,6 +7,7 @@ import {
   type EmailAttachment,
   type EmailCancelResponse,
 } from '@lovable.dev/email-js'
+import { clinicConfig } from '../clinic-config'
 import { TEMPLATES } from './registry'
 
 // Server-only: reads LOVABLE_API_KEY. Never import from client components.
@@ -113,7 +114,7 @@ export async function sendTemplateEmail(
         purpose: 'transactional',
         label: templateName,
         idempotency_key: options.idempotencyKey || crypto.randomUUID(),
-        ...(options.replyTo ? { reply_to: options.replyTo } : {}),
+        reply_to: options.replyTo || clinicConfig.replyEmail,
         ...(options.attachments !== undefined ? { attachments: options.attachments } : {}),
         ...(sendAt !== undefined ? { send_at: sendAt } : {}),
         ...(options.essential ? { essential: true } : {}),

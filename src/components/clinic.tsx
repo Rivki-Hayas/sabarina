@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   Phone,
   Mail,
+  MapPin,
   Clock3,
   Eye,
   EyeOff,
@@ -30,11 +31,17 @@ const nav = [
   { to: "/", label: "בית", icon: Home },
   { to: "/treatments", label: "טיפולים", icon: Leaf },
   { to: "/booking", label: "קביעת תור", icon: CalendarDays },
-  { to: "/products", label: "מוצרים", icon: ShoppingBag },
+  { to: "/", hash: "products", label: "מוצרים", icon: ShoppingBag },
   { to: "/account", label: "החשבון שלי", icon: UserRound },
 ] as const;
 export function Header() {
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const hash = useRouterState({ select: (s) => s.location.hash });
+  // "Products" is a section of the home page, so the hash decides which of the two is current.
+  const isActive = (n: (typeof nav)[number]) =>
+    "hash" in n
+      ? path === n.to && hash === n.hash
+      : path === n.to && !(n.to === "/" && hash === "products");
   return (
     <>
       <a className="skip-link" href="#main">
@@ -57,15 +64,17 @@ export function Header() {
               .filter((n) => n.to != "/booking")
               .map((n) => (
                 <Link
-                  key={n.to}
+                  key={n.label}
                   to={n.to}
-                  className={path === n.to ? "active" : ""}
-                  aria-current={path === n.to ? "page" : undefined}
+                  {...("hash" in n ? { hash: n.hash } : {})}
+                  activeOptions={{ includeHash: true }}
+                  className={isActive(n) ? "active" : ""}
+                  aria-current={isActive(n) ? "page" : undefined}
                 >
                   {n.label}
                 </Link>
               ))}
-            <NavLine path={path} />
+            <NavLine path={`${path}#${hash}`} />
           </nav>
           <Link to="/booking" className="primary header-book">
             <CalendarDays size={18} />
@@ -77,16 +86,18 @@ export function Header() {
       <nav className="mobile-nav" aria-label="ניווט בנייד">
         {nav.map((n) => (
           <Link
-            key={n.to}
+            key={n.label}
             to={n.to}
-            aria-current={path === n.to ? "page" : undefined}
-            className={`${path === n.to ? "active" : ""} ${n.to === "/booking" ? "booking-nav" : ""}`}
+            {...("hash" in n ? { hash: n.hash } : {})}
+            activeOptions={{ includeHash: true }}
+            aria-current={isActive(n) ? "page" : undefined}
+            className={`${isActive(n) ? "active" : ""} ${n.to === "/booking" ? "booking-nav" : ""}`}
           >
             <n.icon size={21} />
             <span>{n.label}</span>
           </Link>
         ))}
-        <NavLine path={path} />
+        <NavLine path={`${path}#${hash}`} />
       </nav>
     </>
   );
@@ -489,46 +500,55 @@ export function Footer() {
         loading="lazy"
       />
       <div className="footer-inner reveal">
-        <img
-          src={logo.url}
-          alt="סברינה, קוסמטיקה פרא רפואית"
-          width="160"
-          height="136"
-          loading="lazy"
-        />
-        <div>
-          <h3>נשמח לפגוש אותך</h3>
-          <p>{clinicConfig.address || "כתובת הקליניקה תעודכן בקרוב"}</p>
-          {clinicConfig.email && (
-            <p>
-              <a href={`mailto:${clinicConfig.email}`} dir="ltr">
-                {clinicConfig.email}
-              </a>
-            </p>
-          )}
-          {clinicConfig.phone && (
-            <a href={`tel:${clinicConfig.phone}`} dir="ltr">
-              {clinicConfig.phone}
-            </a>
-          )}
+        <div className="footer-brand">
+          <img
+            src={logo.url}
+            alt="סברינה, קוסמטיקה פרא רפואית"
+            width="160"
+            height="136"
+            loading="lazy"
+          />
         </div>
-        <div>
+        <div className="footer-col">
+          <h3>נשמח לפגוש אותך</h3>
+          <ul>
+            <li>
+              <MapPin size={17} aria-hidden="true" />
+              <span>{clinicConfig.address || "כתובת הקליניקה תעודכן בקרוב"}</span>
+            </li>
+            {clinicConfig.phone && (
+              <li>
+                <Phone size={17} aria-hidden="true" />
+                <a href={`tel:${clinicConfig.phone}`} dir="ltr">
+                  {clinicConfig.phone}
+                </a>
+              </li>
+            )}
+            {clinicConfig.email && (
+              <li>
+                <Mail size={17} aria-hidden="true" />
+                <a href={`mailto:${clinicConfig.email}`} dir="ltr">
+                  {clinicConfig.email}
+                </a>
+              </li>
+            )}
+          </ul>
+        </div>
+        <div className="footer-col">
           <h3>קביעת תור</h3>
-          <p>
-            <Clock3 size={16} /> בוחרים טיפול, יום ושעה. בלי הרשמה.
-          </p>
+          <p>בוחרים טיפול, יום ושעה. בלי הרשמה.</p>
           <Link to="/booking" className="text-link">
             לבדיקת זמינות <ArrowLeft size={16} />
           </Link>
         </div>
       </div>
       <div className="footer-bottom">
-        <span>כל הזכויות שמורות</span>
-        <div>
+        <span>כל הזכויות שמורות לסברינה</span>
+        <nav aria-label="קישורים נוספים">
           <Link to="/privacy">פרטיות</Link>
           <Link to="/accessibility">נגישות</Link>
           <Link to="/admin/schedule">כניסת מנהלת</Link>
-        </div>
+        </nav>
       </div>
     </footer>
   );

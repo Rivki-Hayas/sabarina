@@ -4,14 +4,13 @@ import {
   Container,
   Head,
   Heading,
-  Hr,
   Html,
   Preview,
-  Section,
   Text,
 } from "@react-email/components";
 import type { TemplateEntry } from "./registry";
-import { box, button, container, h1, hr, main, row, small, text } from "./styles";
+import { Details, Signature } from "./parts";
+import { button, container, eyebrow, h1, main, small, text } from "./styles";
 
 interface Props {
   serviceName?: string;
@@ -28,37 +27,26 @@ const Email = ({ serviceName, dateText, timeText, address, phone, manageUrl }: P
     <Preview>{`התור שלך בסברינה נקבע${dateText ? `: ${dateText}` : ""}${timeText ? `, ${timeText}` : ""}`}</Preview>
     <Body style={main}>
       <Container style={container}>
+        <Text style={eyebrow}>SABARINA</Text>
         <Heading style={h1}>התור שלך נקבע</Heading>
-        <Text style={text}>מחכות לך בקליניקה.</Text>
-        <Section style={box}>
-          <Text style={row}>
-            <strong>טיפול:</strong> {serviceName || "הטיפול שקבעת"}
-          </Text>
-          {dateText ? (
-            <Text style={row}>
-              <strong>תאריך:</strong> {dateText}
-            </Text>
-          ) : null}
-          {timeText ? (
-            <Text style={row}>
-              <strong>שעה:</strong> {timeText}
-            </Text>
-          ) : null}
-          {address ? (
-            <Text style={row}>
-              <strong>כתובת:</strong> {address}
-            </Text>
-          ) : null}
-        </Section>
+        <Text style={text}>מחכה לך בקליניקה.</Text>
+        <Details
+          rows={[
+            ["טיפול", serviceName || "הטיפול שקבעת"],
+            ["תאריך", dateText],
+            ["שעה", timeText],
+            ["כתובת", address],
+          ]}
+        />
         {manageUrl ? (
           <Button href={manageUrl} style={button}>
             צפייה וביטול התור
           </Button>
         ) : null}
-        <Hr style={hr} />
         <Text style={small}>
           ביטול באתר אפשרי עד 24 שעות לפני התור.{phone ? ` לכל שינוי אחר: ${phone}.` : ""}
         </Text>
+        <Signature />
       </Container>
     </Body>
   </Html>

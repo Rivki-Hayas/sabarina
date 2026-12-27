@@ -6,11 +6,11 @@ import {
   Heading,
   Html,
   Preview,
-  Section,
   Text,
 } from "@react-email/components";
 import type { TemplateEntry } from "./registry";
-import { box, button, container, h1, main, row } from "./styles";
+import { Details, Signature } from "./parts";
+import { button, container, h1, main } from "./styles";
 
 interface Props {
   kind?: "booked" | "cancelled";
@@ -30,23 +30,18 @@ const Email = ({ kind, serviceName, dateText, timeText, customerName, customerPh
     <Body style={main}>
       <Container style={container}>
         <Heading style={h1}>{title(kind)}</Heading>
-        <Section style={box}>
-          <Text style={row}>
-            <strong>שם:</strong> {customerName}
-          </Text>
-          <Text style={row}>
-            <strong>טלפון:</strong> {customerPhone}
-          </Text>
-          <Text style={row}>
-            <strong>טיפול:</strong> {serviceName}
-          </Text>
-          <Text style={row}>
-            <strong>מועד:</strong> {dateText}, {timeText}
-          </Text>
-        </Section>
+        <Details
+          rows={[
+            ["שם", customerName],
+            ["טלפון", customerPhone],
+            ["טיפול", serviceName],
+            ["מועד", [dateText, timeText].filter(Boolean).join(", ")],
+          ]}
+        />
         <Button href="https://sabarina.app/admin/schedule" style={button}>
           ללוח התורים
         </Button>
+        <Signature />
       </Container>
     </Body>
   </Html>

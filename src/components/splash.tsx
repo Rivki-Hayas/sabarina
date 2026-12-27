@@ -33,7 +33,7 @@ const PIECES = [
  * The cactus is see-through in the artwork, so a gold patch sits behind it and these strokes
  * erase the patch: the original lines appear as if drawn, and nothing is redrawn.
  */
-const STROKES = [
+export const STROKES = [
   {
     id: "arm-l",
     w: 48,

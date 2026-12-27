@@ -12,7 +12,9 @@ import {
   cactus,
 } from "@/components/clinic";
 import { pageHead, clinicConfig } from "@/lib/clinic-config";
-import { hoursQuery, servicesQuery } from "@/lib/queries";
+import { hoursQuery, productsQuery, servicesQuery } from "@/lib/queries";
+import { ProductsTicker } from "@/components/products-ticker";
+import { HeroLogo } from "@/components/hero-logo";
 import { VisitSection } from "@/components/visit";
 import {
   Accordion,
@@ -21,8 +23,10 @@ import {
   AccordionContent,
 } from "@/components/ui/accordion";
 export const Route = createFileRoute("/")({
-  validateSearch: (s: Record<string, unknown>): { t?: string } =>
-    typeof s["t"] === "string" ? { t: s["t"] } : {},
+  validateSearch: (s: Record<string, unknown>): { t?: string; p?: string } => ({
+    ...(typeof s["t"] === "string" ? { t: s["t"] } : {}),
+    ...(typeof s["p"] === "string" ? { p: s["p"] } : {}),
+  }),
   head: () => {
     const h = pageHead(
       "סברינה | קוסמטיקה פרא רפואית",
@@ -55,6 +59,8 @@ export const Route = createFileRoute("/")({
     Promise.all([
       context.queryClient.ensureQueryData(servicesQuery),
       context.queryClient.ensureQueryData(hoursQuery),
+      // The products strip is extra: the home page still opens if it cannot be read.
+      context.queryClient.prefetchQuery(productsQuery),
     ]),
   component: Index,
   errorComponent: RouteError,
@@ -80,7 +86,7 @@ const faq = [
 ] as const;
 function Index() {
   const { data: services } = useSuspenseQuery(servicesQuery);
-  const { t } = Route.useSearch();
+  const { t, p } = Route.useSearch();
   const navigate = Route.useNavigate();
   const online = services.some((s) => s.is_active);
   return (
@@ -98,16 +104,7 @@ function Index() {
           <span className="hero-kicker">
             <span /> מקום לעצמך <span />
           </span>
-          <span className="hero-logo-wrap">
-            <span className="logo-glow" />
-            <img
-              className="hero-logo"
-              src={logo.url}
-              alt="סברינה, קוסמטיקה פרא רפואית"
-              width="370"
-              height="315"
-            />
-          </span>
+          <HeroLogo />
           <h1>
             <span className="line-mask">
               <span>הרגע שלך.</span>
@@ -166,6 +163,31 @@ function Index() {
           כל הטיפולים <ArrowLeft size={18} />
         </Link>
       </section>
+      <ProductsTicker
+        openId={p}
+        onOpen={(id) =>
+          void navigate({
+            to: ".",
+            search: (prev) => ({ ...prev, p: id }),
+            hash: "products",
+            resetScroll: false,
+            hashScrollIntoView: false,
+          })
+        }
+        onClose={() =>
+          void navigate({
+            to: ".",
+            search: (prev) => {
+              const { p: _p, ...rest } = prev;
+              return rest;
+            },
+            hash: "products",
+            replace: true,
+            resetScroll: false,
+            hashScrollIntoView: false,
+          })
+        }
+      />
       <section className="about-section">
         <div className="about-inner">
           <div className="about-art reveal">

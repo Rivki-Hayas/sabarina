@@ -2,6 +2,7 @@
 export const clinicConfig = {
   phone: "0548499731",
   siteUrl: "https://sabarina.app",
+  replyEmail: "sararbaron@gmail.com", // replies to the site's emails arrive here
   about: "", // להשלמה
   webFontLicensed: false,
 };
