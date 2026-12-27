@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { reportMyCancellation } from "@/lib/manage.functions";
 import { useEffect, useState, type FormEvent } from "react";
-import { CalendarPlus, LayoutDashboard, MapPin, RotateCcw, X } from "lucide-react";
+import { CalendarPlus, Clock3, LayoutDashboard, MapPin, RotateCcw, X } from "lucide-react";
 import { toast } from "sonner";
 import { ContactButton, Field, Loading, StateCard, wordmark } from "@/components/clinic";
 import { Modal } from "@/components/modal";
@@ -172,7 +172,7 @@ function Account() {
           {a.service_active && (
             <Link to="/booking" search={{ service: a.service_id }} className="secondary row-btn">
               <RotateCcw size={16} />
-              קביעה חוזרת
+              לקבוע שוב
             </Link>
           )}
           {!past &&
@@ -182,14 +182,18 @@ function Account() {
                 ביטול התור
               </button>
             ) : (
-              <span className="late-note">
-                נותרו פחות מ-24 שעות, אי אפשר לבטל באתר.{" "}
+              <div className="late-box">
+                <Clock3 size={20} aria-hidden="true" />
+                <p>
+                  <strong>התור בעוד פחות מ-24 שעות</strong>
+                  <span>לביטול או שינוי צרי קשר</span>
+                </p>
                 <ContactButton
                   label="יצירת קשר"
-                  className="inline-link"
+                  className="secondary row-btn"
                   subject={`שינוי תור ${a.service_name}`}
                 />
-              </span>
+              </div>
             ))}
         </div>
       </li>

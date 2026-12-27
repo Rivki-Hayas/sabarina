@@ -225,7 +225,7 @@ html:is([data-splash=on],[data-splash=out]) .hero-logo{opacity:0;animation:splas
 .disc-from{stop-color:var(--logo-disc-from)}.disc-to{stop-color:var(--logo-disc-to)}
 .splash-glow{position:absolute;left:3%;right:3%;top:-32.8%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in oklab,var(--gold) 46%,transparent) 42%,color-mix(in oklab,var(--cream) 70%,transparent) 68%,transparent);animation:splash-glow-in 900ms 150ms ease-out both,splash-glow-pulse 1400ms 1050ms ease-in-out infinite alternate}
 .splash-stroke{stroke-dasharray:1;stroke-dashoffset:1;animation:splash-draw 300ms cubic-bezier(.45,0,.25,1) both}
-.stroke-arm-l{animation-delay:200ms}.stroke-trunk{animation-delay:260ms;animation-duration:400ms}.stroke-arm-r{animation-delay:460ms}.stroke-leaf{animation-delay:500ms;animation-duration:250ms}.stroke-vein{animation-delay:560ms;animation-duration:220ms}
+.stroke-arm-l{animation-delay:350ms;animation-duration:650ms}.stroke-trunk{animation-delay:450ms;animation-duration:800ms}.stroke-arm-r{animation-delay:850ms;animation-duration:600ms}.stroke-leaf{animation-delay:1000ms;animation-duration:500ms}.stroke-vein{animation-delay:1150ms;animation-duration:450ms}
 .splash-word{position:relative;aspect-ratio:1920/485}
 .splash-word img{position:absolute;inset:0;width:100%;height:auto}
 .word-piece{animation:splash-letter 350ms cubic-bezier(.22,1,.36,1) both}
@@ -554,7 +554,7 @@ html[data-motion] :is(.booking .service-card,.product-grid>*):nth-child(4){anima
 html[data-motion] :is(.booking .service-card,.product-grid>*):nth-child(n+5){animation-delay:320ms}
 @keyframes card-in{from{opacity:0;transform:perspective(900px) translateY(22px) rotateX(-18deg)}}
 @media(hover:hover){
-html[data-motion] .booking .service-card:hover,html[data-motion] .product-card:hover,html[data-motion] .visit-card[data-in]:hover{transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform 140ms ease-out,translate 320ms var(--ease-soft),box-shadow 320ms var(--ease-soft),border-color 200ms;box-shadow:var(--float-up)}
+html[data-motion] .booking .service-card:hover,html[data-motion] .product-card:hover{transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform 140ms ease-out,translate 320ms var(--ease-soft),box-shadow 320ms var(--ease-soft),border-color 200ms;box-shadow:var(--float-up)}
 html[data-motion] .treatment-circle:hover .circle-art{transform:perspective(500px) translateY(-6px) scale(1.06) rotateX(calc(var(--rx,0deg)*2)) rotateY(calc(var(--ry,0deg)*2));transition:transform 320ms var(--ease-soft)}
 }
 html[data-motion] .booking .service-card:active{transform:perspective(800px) rotateX(5deg) scale(.98)}
@@ -658,3 +658,72 @@ html[data-motion]:not([data-splash=on],[data-splash=out]) .hero-logo-wrap{animat
 @media(min-width:768px) and (max-width:1023px){.treatment-circles{row-gap:64px}}
 .month-grid{grid-template-rows:auto}
 .ticker-section{overflow:clip}
+
+/* ---- 27 Dec, evening: narrow home cards, calm contact card, roomier opening screen, booking without scrolling. ---- */
+.section-wrap.faq-section,.section-wrap.visit-section{max-width:750px}
+.visit-card{transition:translate 500ms var(--ease-soft),box-shadow 500ms var(--ease-soft)}
+@media(hover:hover){.visit-card[data-in]:hover{translate:0 -4px;box-shadow:var(--float-up)}}
+/* Header: the name in the logo sits level with the booking button. */
+@media(min-width:768px){.header-inner>a:first-child img{translate:0 17%}}
+/* My page: less than a day before the appointment. */
+.late-box{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 14px;padding:10px 14px;border-radius:14px;background:color-mix(in oklab,var(--gold-light) 16%,var(--white));text-align:start}
+.late-box>svg{color:var(--button);flex-shrink:0}
+.late-box p{display:grid;margin:0;line-height:1.4}.late-box strong{font-size:15px;color:var(--ink)}.late-box p span{font-size:13px}
+/* Opening screen: larger, slower, with rings, gold dust and a light over the name. */
+.splash .splash-logo{width:min(84vw,520px,78svh)}
+.splash .splash-cactus{animation-duration:900ms}
+.splash .word-piece{animation-duration:750ms}
+.splash-ring{position:absolute;left:19%;right:19%;top:-7%;aspect-ratio:1;border:1.5px solid var(--gold);border-radius:50%;pointer-events:none;animation:splash-ring 1600ms 500ms cubic-bezier(.22,1,.36,1) both}
+.splash-ring.second{animation-delay:850ms}
+.confirm-logo .splash-ring,.confirm-logo .word-shine{display:none}
+@keyframes splash-ring{0%{opacity:0;transform:scale(.85)}25%{opacity:.8}100%{opacity:0;transform:scale(1.7)}}
+.splash-dust{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.splash-dust span{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(closest-side,var(--gold),transparent);opacity:0;animation:splash-dust 2600ms ease-out both}
+@keyframes splash-dust{30%{opacity:.75}100%{opacity:0;transform:translateY(-90px)}}
+.word-shine{position:absolute;inset:0;overflow:hidden;direction:ltr;mask-size:100% 100%;-webkit-mask-size:100% 100%;pointer-events:none}
+.word-shine i{position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(105deg,transparent,rgb(255 248 224 / .95),transparent);animation:word-shine 900ms 1950ms cubic-bezier(.45,0,.25,1) both}
+@keyframes word-shine{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+/* Booking: the gold line between the steps flows like the line at the top of the page. */
+.booking-progress-track{height:3px;border-radius:3px}
+.booking-progress-track>span{position:relative;overflow:hidden;border-radius:3px}
+.booking-progress-track>span::before{content:'';position:absolute;top:0;bottom:0;left:0;width:200%;background:linear-gradient(90deg,var(--gold-deep),var(--gold) 9%,var(--gold-light) 15%,#fff6da 18%,var(--gold-light) 21%,var(--gold) 33%,var(--gold-deep) 50%,var(--gold) 59%,var(--gold-light) 65%,#fff6da 68%,var(--gold-light) 71%,var(--gold) 83%,var(--gold-deep));animation:line-flow 3400ms linear infinite}
+.booking-progress .steps .current span{animation:step-pop 600ms 450ms var(--ease-soft) backwards}
+@keyframes step-pop{from{scale:.78}}
+/* Booking: wide, so each step fits one screen. */
+.page-wrap.booking{padding-top:22px;padding-bottom:28px}
+.when-hint{text-align:center;align-self:center}
+@media(min-width:768px){
+.booking .booking-card .booking-title{font-size:26px;margin-bottom:14px}
+.booking .booking-card .booking-progress{margin-bottom:14px}
+.booking .summary-bar{position:sticky;bottom:0;z-index:20;flex-direction:row;justify-content:space-between;background:color-mix(in oklab,var(--white) 94%,transparent);backdrop-filter:blur(8px);border-radius:0 0 24px 24px;text-align:start;padding-block:12px}
+.booking .summary-bar .summary-actions{width:auto}.booking .summary-actions>*{flex:0 0 170px}
+.booking .booking-card.step-2{max-width:1040px}.booking .booking-card.step-3{max-width:860px}
+.booking .booking-card.plain .summary-bar{margin-inline:0}
+.booking .booking-card.step-3 #booking-form{max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;align-items:start;padding-bottom:12px}
+.booking .booking-card.step-3 #booking-form>:nth-child(n+5){grid-column:1/-1}
+.booking #booking-form textarea{min-height:52px;height:52px;resize:none;padding-block:10px;scrollbar-width:none}
+}
+@media(min-width:900px){
+.booking .booking-step>div.when{max-width:none}
+.when-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
+.when-grid .times{margin-top:0;max-height:max(250px,calc(100svh - 390px));overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--gold) transparent;border-inline-start:1px solid var(--hair);padding-inline-start:24px}
+.when-grid .time-group{margin-top:10px}.when-grid .time-grid{gap:8px}.booking .when-grid .time-grid button{width:74px;min-height:38px;padding-inline:8px}.when-grid .times h2{font-size:19px}.when-grid .time-group h3{margin-bottom:6px}
+}
+@media(min-width:1024px){
+.booking .booking-card.step-1 .booking-progress,.booking .booking-card.step-1 .service-cards.featured,.booking .booking-card.step-1 .service-cards.compact{max-width:1080px}
+.booking .booking-card.step-1 .booking-step>div{max-width:1080px}
+.booking .step-1 .service-cards.featured{margin-bottom:12px}
+.booking .step-1 .featured .service-card{padding:14px 12px 8px;gap:3px}
+.booking .step-1 .featured .circle-art,.booking .step-1 .featured .circle-art img{width:76px;height:80px}
+.booking .step-1 .featured .service-card h2{font-size:20px}
+.booking .step-1 .service-cards.compact{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.booking .step-1 .compact .service-card{width:auto;padding:12px 8px 6px}
+}
+@media(max-width:767px){
+/* Phones: the way to the next step stays in reach, just above the menu. */
+.booking .summary-bar{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:20;background:var(--white);flex-direction:row;justify-content:space-between;gap:8px;padding-block:10px;text-align:start;font-size:14px}
+.booking .summary-bar .summary-actions{width:auto;flex-shrink:0;gap:6px}.booking .summary-actions>*{flex:0 0 auto;padding-inline:14px}
+}
+/* The assistant button moves up so it never covers the continue bar. */
+@media(max-width:1199px){body:has(.booking .summary-bar) .bot{--bot-bottom:96px}}
+@media(max-width:767px){body:has(.booking .summary-bar) .bot{--bot-bottom:172px}}

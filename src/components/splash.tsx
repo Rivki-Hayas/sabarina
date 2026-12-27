@@ -19,12 +19,12 @@ const PIECES = [
   ...Array.from({ length: 8 }, (_, i) => ({
     key: `l${i}`,
     clip: `inset(0 ${100 - (LETTER_EDGES[i + 1] ?? 100)}% 36% ${LETTER_EDGES[i] ?? 0}%)`,
-    delay: 500 + i * 40,
+    delay: 900 + i * 70,
   })),
   ...Array.from({ length: 3 }, (_, i) => ({
     key: `w${i}`,
     clip: `inset(64% ${100 - (WORD_EDGES[i + 1] ?? 100)}% 0 ${WORD_EDGES[i] ?? 0}%)`,
-    delay: 850 + (2 - i) * 50,
+    delay: 1500 + (2 - i) * 110,
   })),
 ];
 
@@ -59,6 +59,8 @@ export function SplashLogo({ id = "splash" }: { id?: string }) {
     <div className="splash-logo" role="img" aria-label="סברינה, קוסמטיקה פרא רפואית">
       <div className="splash-cactus splash-anim">
         <span className="splash-glow" />
+        <span className="splash-ring splash-anim" />
+        <span className="splash-ring second splash-anim" />
         <svg className="splash-plug" viewBox="0 0 1920 1150" aria-hidden="true">
           <defs>
             <linearGradient
@@ -120,13 +122,20 @@ export function SplashLogo({ id = "splash" }: { id?: string }) {
             height="485"
           />
         ))}
+        {/* A band of light that crosses the letters once they are in place. */}
+        <span
+          className="word-shine"
+          style={{ maskImage: `url(${wordmark.url})`, WebkitMaskImage: `url(${wordmark.url})` }}
+        >
+          <i className="splash-anim" />
+        </span>
       </div>
     </div>
   );
 }
 
 /**
- * Opening screen shown on the first entry to the home page in a visit, about two seconds with its exit. The gold circle floats in with a glow,
+ * Opening screen shown on the first entry to the home page in a visit, about three and a half seconds with its exit. The gold circle floats in with a glow,
  * the cactus inside it is drawn line by line, the letters of the name arrive one by one and the
  * tagline word by word; CSS starts all of it at first paint, so it never waits for the app code.
  * Afterwards the logo settles onto the logo of the home screen while the site floats in beneath
@@ -156,13 +165,15 @@ export function Splash() {
         if (skip || !word || !from || !to || !to.width || !from.width) {
           await animate(el, { opacity: 0 }, { duration: 0.2, ease: "easeOut" });
         } else {
-          const fade = el.querySelectorAll(".splash-bg, .splash-skip, .splash-glow");
+          const fade = el.querySelectorAll(
+            ".splash-bg, .splash-skip, .splash-glow, .splash-ring, .splash-dust, .word-shine",
+          );
           await Promise.all([
-            animate(fade, { opacity: 0 }, { duration: 0.6, ease: "easeInOut" }),
+            animate(fade, { opacity: 0 }, { duration: 0.9, ease: "easeInOut" }),
             animate(
               word,
               { x: to.left - from.left, y: to.top - from.top, scale: to.width / from.width },
-              { duration: 0.6, ease: EASE },
+              { duration: 0.95, ease: EASE },
             ),
           ]);
         }
@@ -209,6 +220,19 @@ export function Splash() {
   return (
     <div ref={root} className="splash" onClick={() => void leave(true)}>
       <div className="splash-bg" />
+      <div className="splash-dust" aria-hidden="true">
+        {Array.from({ length: 18 }, (_, i) => (
+          <span
+            key={i}
+            style={{
+              left: `${(i * 37 + 7) % 100}%`,
+              top: `${(i * 53 + 30) % 90}%`,
+              animationDelay: `${(i % 6) * 180}ms`,
+              scale: `${0.5 + (i % 4) * 0.3}`,
+            }}
+          />
+        ))}
+      </div>
       <SplashLogo />
       <button type="button" className="splash-skip">
         דלגי

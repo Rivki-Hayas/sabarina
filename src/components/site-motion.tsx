@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
 /** Public cards that lean towards the mouse pointer. */
-const TILT = ".booking .service-card,.product-card,.treatment-circle,.visit-card";
+const TILT = ".booking .service-card,.product-card,.treatment-circle";
 
 /**
  * Site-wide motion that needs the scroll position: the header narrows once the page is scrolled

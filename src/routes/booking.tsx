@@ -626,13 +626,13 @@ function Booking() {
   const weekDays = days.slice(week * 7, week * 7 + 7);
   return (
     <div className="page-wrap booking">
-      <div className={`booking-card ${step === 1 ? "plain" : ""}`}>
+      <div className={`booking-card step-${step} ${step === 1 ? "plain" : ""}`}>
         <div className="booking-progress">
           <div className="booking-progress-track" aria-hidden="true">
             <motion.span
               initial={false}
               animate={{ scaleX: (step - 1) / 2 }}
-              transition={{ duration: reducedMotion ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: reducedMotion ? 0 : 0.9, ease: [0.65, 0, 0.35, 1] }}
             />
           </div>
           <ol className="steps" aria-label="שלבי קביעת התור">
@@ -725,7 +725,7 @@ function Booking() {
           )}
 
           {step === 2 && (
-            <div>
+            <div className="when">
               {laser && (
                 <button type="button" className="areas-line" onClick={openAreas}>
                   {chosenAreas.length ? (
@@ -761,98 +761,101 @@ function Booking() {
                   נסי שוב בעוד כמה ימים.
                 </StateCard>
               ) : (
-                <>
-                  <button
-                    className="nearest"
-                    onClick={() => {
-                      pickDate(nearest.date);
-                      setSlot(nearest.slots[0] ?? null);
-                      setNotice(null);
-                    }}
-                  >
-                    <Zap size={18} />
-                    <span>
-                      התור הפנוי הקרוב:{" "}
-                      <strong>
-                        {fmtDay(nearest.date)},{" "}
-                        <bdi>{nearest.slots[0] ? fmtTime(nearest.slots[0].iso) : ""}</bdi>
-                      </strong>
-                    </span>
-                  </button>
-                  <div className="strip-head">
-                    <h2>בחרי יום</h2>
+                <div className="when-grid">
+                  <div>
                     <button
-                      className="text-link"
-                      aria-expanded={showCal}
-                      onClick={() => setShowCal((v) => !v)}
+                      className="nearest"
+                      onClick={() => {
+                        pickDate(nearest.date);
+                        setSlot(nearest.slots[0] ?? null);
+                        setNotice(null);
+                      }}
                     >
-                      <CalendarDays size={18} />
-                      {showCal ? "תצוגת שבוע" : "לוח חודשי"}
-                    </button>
-                  </div>
-                  {showCal ? (
-                    <div className="cal-wrap">
-                      <Calendar
-                        mode="single"
-                        dir="rtl"
-                        locale={he}
-                        selected={date ? toLocal(date) : undefined}
-                        onSelect={(d) => {
-                          if (d) pickDate(fromLocal(d));
-                        }}
-                        disabled={(d) => !open.has(fromLocal(d))}
-                        startMonth={toLocal(days[0]?.date ?? "1970-01-01")}
-                        endMonth={toLocal(days[days.length - 1]?.date ?? "1970-01-01")}
-                      />
-                    </div>
-                  ) : (
-                    <div className="week-picker">
-                      <div className="week-nav">
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          aria-label="השבוע הקודם"
-                          disabled={week === 0}
-                          onClick={() => setPage(week - 1)}
-                        >
-                          <ChevronRight size={22} />
-                        </button>
-                        <strong aria-live="polite">
-                          {weekDays.length > 0 && (
-                            <bdi>
-                              {fmtDayShort(weekDays[0]!.date)} –{" "}
-                              {fmtDayShort(weekDays[weekDays.length - 1]!.date)}
-                            </bdi>
-                          )}
+                      <Zap size={18} />
+                      <span>
+                        התור הפנוי הקרוב:{" "}
+                        <strong>
+                          {fmtDay(nearest.date)},{" "}
+                          <bdi>{nearest.slots[0] ? fmtTime(nearest.slots[0].iso) : ""}</bdi>
                         </strong>
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          aria-label="השבוע הבא"
-                          disabled={week === lastPage}
-                          onClick={() => setPage(week + 1)}
-                        >
-                          <ChevronLeft size={22} />
-                        </button>
-                      </div>
-                      <div className="day-strip" role="group" aria-label="ימים זמינים">
-                        {weekDays.map((d) => (
-                          <button
-                            key={d.date}
-                            disabled={!d.slots.length}
-                            aria-pressed={d.date === date}
-                            aria-label={`${fmtDay(d.date)}${d.slots.length ? "" : ", אין תורים פנויים"}`}
-                            className={d.date === date ? "selected" : ""}
-                            onClick={() => pickDate(d.date)}
-                          >
-                            <Check className="selection-mark" size={12} aria-hidden="true" />
-                            <span>{fmtWeekday(d.date).replace("יום ", "")}</span>
-                            <strong>{fmtDayShort(d.date)}</strong>
-                          </button>
-                        ))}
-                      </div>
+                      </span>
+                    </button>
+                    <div className="strip-head">
+                      <h2>בחרי יום</h2>
+                      <button
+                        className="text-link"
+                        aria-expanded={showCal}
+                        onClick={() => setShowCal((v) => !v)}
+                      >
+                        <CalendarDays size={18} />
+                        {showCal ? "תצוגת שבוע" : "לוח חודשי"}
+                      </button>
                     </div>
-                  )}
+                    {showCal ? (
+                      <div className="cal-wrap">
+                        <Calendar
+                          mode="single"
+                          dir="rtl"
+                          locale={he}
+                          selected={date ? toLocal(date) : undefined}
+                          onSelect={(d) => {
+                            if (d) pickDate(fromLocal(d));
+                          }}
+                          disabled={(d) => !open.has(fromLocal(d))}
+                          startMonth={toLocal(days[0]?.date ?? "1970-01-01")}
+                          endMonth={toLocal(days[days.length - 1]?.date ?? "1970-01-01")}
+                        />
+                      </div>
+                    ) : (
+                      <div className="week-picker">
+                        <div className="week-nav">
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            aria-label="השבוע הקודם"
+                            disabled={week === 0}
+                            onClick={() => setPage(week - 1)}
+                          >
+                            <ChevronRight size={22} />
+                          </button>
+                          <strong aria-live="polite">
+                            {weekDays.length > 0 && (
+                              <bdi>
+                                {fmtDayShort(weekDays[0]!.date)} –{" "}
+                                {fmtDayShort(weekDays[weekDays.length - 1]!.date)}
+                              </bdi>
+                            )}
+                          </strong>
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            aria-label="השבוע הבא"
+                            disabled={week === lastPage}
+                            onClick={() => setPage(week + 1)}
+                          >
+                            <ChevronLeft size={22} />
+                          </button>
+                        </div>
+                        <div className="day-strip" role="group" aria-label="ימים זמינים">
+                          {weekDays.map((d) => (
+                            <button
+                              key={d.date}
+                              disabled={!d.slots.length}
+                              aria-pressed={d.date === date}
+                              aria-label={`${fmtDay(d.date)}${d.slots.length ? "" : ", אין תורים פנויים"}`}
+                              className={d.date === date ? "selected" : ""}
+                              onClick={() => pickDate(d.date)}
+                            >
+                              <Check className="selection-mark" size={12} aria-hidden="true" />
+                              <span>{fmtWeekday(d.date).replace("יום ", "")}</span>
+                              <strong>{fmtDayShort(d.date)}</strong>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  {!date && <p className="when-hint">בחרי יום, והשעות הפנויות יופיעו כאן.</p>}
                   {date && (
                     <div className="times" aria-live="polite">
                       <h2>{fmtDay(date)}</h2>
@@ -885,7 +888,7 @@ function Booking() {
                       )}
                     </div>
                   )}
-                </>
+                </div>
               )}
             </div>
           )}
