@@ -36,10 +36,12 @@ import { Turnstile } from "@/components/turnstile";
 import { useClinic } from "@/hooks/use-clinic";
 import { bookAppointment, getBookingConfig } from "@/lib/booking.functions";
 import { isLaser, laserInstructions, pageHead } from "@/lib/clinic-config";
-import { hoursQuery, servicesQuery } from "@/lib/queries";
+import { areasQuery, hoursQuery, servicesQuery } from "@/lib/queries";
+import { areasMinutes, defaultAreas } from "@/lib/laser";
 import { manageUrl } from "@/lib/manage-url";
 import {
   addDays,
+  dayGreeting,
   downloadIcs,
   googleCalendarUrl,
   fmtDate,
@@ -116,7 +118,7 @@ function Booking() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const qc = useQueryClient();
-  const { user } = useAuth();
+  const { user, ready } = useAuth();
   const clinicConfig = useClinic();
   const book = useServerFn(bookAppointment);
   const loadConfig = useServerFn(getBookingConfig);
@@ -185,7 +187,19 @@ function Booking() {
   const lastT = useRef(search.t);
   if (search.t) lastT.current = search.t;
   const service = services.find((s) => s.id === serviceId) ?? null;
-  const duration = service?.duration_minutes ?? 0;
+  // Laser areas: the manager's list with a time for each, or the known list until there is one.
+  const [areas, setAreas] = useState<string[]>([]);
+  const areasQ = useQuery(areasQuery);
+  const areasOf = (id: string) => {
+    if (!areasQ.data) return null;
+    const own = areasQ.data.areas.filter((a) => a.service_id === id);
+    return own.length ? own : defaultAreas(id);
+  };
+  const laser = !!service && isLaser(service.name);
+  const chosenAreas = laser
+    ? (areasOf(service.id) ?? []).filter((a) => areas.includes(a.name))
+    : [];
+  const duration = areasMinutes(service?.duration_minutes ?? 0, chosenAreas);
   const today = now ? todayIl(now) : null;
 
   const busyQ = useQuery({
@@ -271,9 +285,6 @@ function Booking() {
     if (slot && date && dayQ.data && !daySlots.some((s) => s.iso === slot.iso)) setSlot(null);
   }, [daySlots, dayQ.data, slot, date]);
 
-  // Laser areas travel to the clinic inside the appointment notes.
-  const [areas, setAreas] = useState<string[]>([]);
-  const laser = !!service && isLaser(service.name);
   const pickService = (id: string, replace = false) => {
     if (id !== serviceId) {
       setSlot(null);
@@ -304,7 +315,9 @@ function Booking() {
     serviceId &&
     void navigate({ to: ".", search: (p) => ({ ...p, a: serviceId }), resetScroll: false });
   const closeAreas = () => {
-    if (router.history.location.state.__TSR_index > entry.current) router.history.back();
+    // Without any area a laser appointment cannot go on: back to the treatments.
+    if (laser && !chosenAreas.length) void navigate({ to: ".", search: {}, replace: true });
+    else if (router.history.location.state.__TSR_index > entry.current) router.history.back();
     else
       void navigate({
         to: ".",
@@ -328,6 +341,13 @@ function Booking() {
         resetScroll: false,
       });
   };
+  // A link or a reload straight into a laser booking first passes the window: sign in, then areas.
+  const needsWindow =
+    ready && laser && step > 1 && !done && !search.a && (!user || !chosenAreas.length);
+  useEffect(() => {
+    if (needsWindow && serviceId && areasQ.data)
+      void navigate({ to: ".", search: { a: serviceId }, replace: true, resetScroll: false });
+  }, [needsWindow, serviceId, areasQ.data, navigate]);
   // Going back from the confirmation must not reopen the form of an appointment that is already saved.
   useEffect(() => {
     if (done && search.step !== 3) void navigate({ to: "/", replace: true });
@@ -368,7 +388,9 @@ function Booking() {
       return;
     }
     setPending(true);
-    const areaLine = laser && areas.length ? `אזורים לטיפול בלייזר: ${areas.join(", ")}` : "";
+    const areaLine = chosenAreas.length
+      ? `אזורים לטיפול בלייזר: ${chosenAreas.map((a) => a.name).join(", ")}`
+      : "";
     const notes = [areaLine, form.notes.trim()].filter(Boolean).join("\n").slice(0, 1000);
     const failed = "לא הצלחנו לשמור את התור. בדקי את החיבור לאינטרנט ונסי שוב.";
     // The server checks the visitor and then books; the database accepts bookings from the server only.
@@ -381,6 +403,9 @@ function Booking() {
         ...(notes ? { notes } : {}),
         ...(email ? { email } : {}),
         ...(token ? { token } : {}),
+        ...(chosenAreas.some((a) => a.id)
+          ? { areaIds: chosenAreas.filter((a) => a.id).map((a) => a.id) }
+          : {}),
       },
     }).catch(() => ({ ok: false as const, code: "failed" as const }));
     setPending(false);
@@ -393,7 +418,9 @@ function Booking() {
         goStep(2, true);
         void qc.invalidateQueries({ queryKey: ["busy"] });
         void qc.invalidateQueries({ queryKey: ["busy-day"] });
-      } else
+      } else if (res.code === "login")
+        setErrors({ form: "קביעת תור ללייזר פתוחה ללקוחות רשומות. התחברי ונסי שוב." });
+      else
         setErrors({
           form:
             res.code === "invalid" && "message" in res && res.message
@@ -556,6 +583,8 @@ function Booking() {
       </div>
     );
 
+  const fullName = profileQ.data?.display_name || String(user?.user_metadata["display_name"] ?? "");
+  const firstName = fullName.trim().split(/\s+/)[0];
   const groups = ["בוקר", "צהריים", "אחר הצהריים"]
     .map((g) => ({ g, items: daySlots.filter((s) => groupOf(s.minutes) === g) }))
     .filter((x) => x.items.length);
@@ -630,7 +659,9 @@ function Booking() {
                           <div className="meta-row">
                             <span>
                               <Clock3 size={14} />
-                              {s.duration_minutes} דקות
+                              {isLaser(s.name) && areasOf(s.id)?.some((a) => a.minutes)
+                                ? "לפי האזורים"
+                                : `${s.duration_minutes} דקות`}
                             </span>
                             {!!s.price && (
                               <span>
@@ -666,9 +697,9 @@ function Booking() {
             <div>
               {laser && (
                 <button type="button" className="areas-line" onClick={openAreas}>
-                  {areas.length ? (
+                  {chosenAreas.length ? (
                     <>
-                      <span>אזורים: {areas.join(", ")}</span>
+                      <span>אזורים: {chosenAreas.map((a) => a.name).join(", ")}</span>
                       <strong>שינוי</strong>
                     </>
                   ) : (
@@ -900,7 +931,7 @@ function Booking() {
             <div className="summary-text">
               <strong>{service.name}</strong>
               <span>
-                {service.duration_minutes} דקות
+                {duration} דקות
                 {!!service.price && (
                   <>
                     {" "}
@@ -926,7 +957,7 @@ function Booking() {
                 <button
                   className="primary"
                   disabled={!slot}
-                  onClick={() => (laser && !areas.length ? openAreas() : goStep(3))}
+                  onClick={() => (laser && !chosenAreas.length ? openAreas() : goStep(3))}
                 >
                   המשך
                   <ArrowLeft size={17} />
@@ -949,8 +980,11 @@ function Booking() {
       </div>
       <LaserAreas
         open={!!search.a}
-        title={services.find((s) => s.id === search.a)?.name ?? ""}
+        greeting={`היי${firstName ? ` ${firstName}` : ""}, ${dayGreeting()} :)`}
+        service={services.find((s) => s.id === search.a) ?? null}
+        areas={search.a ? areasOf(search.a) : null}
         chosen={areas}
+        signedIn={ready ? !!user : null}
         onChange={setAreas}
         onClose={closeAreas}
         onDone={confirmAreas}

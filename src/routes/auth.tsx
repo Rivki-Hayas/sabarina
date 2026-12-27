@@ -67,7 +67,7 @@ function AuthPage() {
         email,
         password: f.password,
         options: {
-          emailRedirectTo: window.location.origin,
+          emailRedirectTo: window.location.origin + (search.redirect ?? ""),
           data: { display_name: f.name.trim(), phone: normPhone(f.phone) },
         },
       });

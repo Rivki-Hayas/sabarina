@@ -1,4 +1,7 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { isLaser } from "./clinic-config";
+import { isMissingTable } from "./laser";
 import { manageKey } from "./manage-link.server";
 import { notifyClinic, sendConfirmation } from "./notify.server";
 import { syncReminder } from "./reminders.server";
@@ -12,6 +15,7 @@ export type BookInput = {
   notes?: string | undefined;
   email?: string | undefined;
   token?: string | undefined;
+  areaIds?: string[] | undefined;
 };
 export type BookResult =
   | {
@@ -28,7 +32,7 @@ export type BookResult =
     }
   | {
       ok: false;
-      code: "taken" | "invalid" | "captcha" | "session" | "busy" | "failed";
+      code: "taken" | "invalid" | "captcha" | "session" | "login" | "busy" | "failed";
       message?: string;
     };
 
@@ -39,6 +43,30 @@ async function callerId(authorization: string | undefined): Promise<string | nul
   if (token.split(".").length !== 3) return "invalid";
   const { data, error } = await supabaseAdmin.auth.getUser(token);
   return error || !data.user ? "invalid" : data.user.id;
+}
+
+/** Laser is for signed-in customers, and once its areas have a list, at least one must be named. */
+async function laserProblem(
+  serviceId: string,
+  userId: string | null,
+  areaIds: string[] | undefined,
+): Promise<BookResult | null> {
+  const service = await supabaseAdmin
+    .from("services")
+    .select("name")
+    .eq("id", serviceId)
+    .maybeSingle();
+  if (service.error) return { ok: false, code: "failed" };
+  if (!service.data || !isLaser(service.data.name)) return null;
+  if (!userId) return { ok: false, code: "login" };
+  if (areaIds?.length) return null;
+  const areas = await (supabaseAdmin as unknown as SupabaseClient)
+    .from("service_areas")
+    .select("id")
+    .eq("service_id", serviceId)
+    .limit(1);
+  if (areas.error) return isMissingTable(areas.error) ? null : { ok: false, code: "failed" };
+  return areas.data.length ? { ok: false, code: "invalid", message: "בחרי את אזורי הטיפול" } : null;
 }
 
 /**
@@ -54,6 +82,8 @@ export async function runBooking(
   if (human === "missing" || human === "rejected") return { ok: false, code: "captcha" };
   const userId = await callerId(req.authorization);
   if (userId === "invalid") return { ok: false, code: "session" };
+  const problem = await laserProblem(input.serviceId, userId, input.areaIds);
+  if (problem) return problem;
   const { data, error } = await supabaseAdmin.rpc("book_appointment_verified", {
     p_service_id: input.serviceId,
     p_start: input.start,
@@ -62,6 +92,8 @@ export async function runBooking(
     p_notes: (input.notes || null) as string,
     p_email: (input.email || null) as string,
     p_user_id: userId as string,
+    // Only sent once the areas table (and with it this parameter) exists.
+    ...(input.areaIds?.length ? { p_area_ids: input.areaIds } : {}),
   });
   if (error) {
     if (error.code === "23P01") return { ok: false, code: "taken" };

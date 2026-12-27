@@ -1,67 +1,103 @@
-import { Check } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Check, LogIn } from "lucide-react";
+import { Loading } from "@/components/clinic";
 import { Modal } from "@/components/modal";
-import { laserAreas } from "@/lib/clinic-config";
+import { areasMinutes, toggleArea, type ServiceArea } from "@/lib/laser";
 
-/** A whole-group choice replaces the single areas of its group, and the other way round. */
-function toggle(chosen: string[], area: string): string[] {
-  if (chosen.includes(area)) return chosen.filter((a) => a !== area);
-  const group = laserAreas.find((g) => g.areas.includes(area));
-  if (!group) return chosen;
-  const drop = area === group.all ? group.areas : [group.all ?? ""];
-  return [...chosen.filter((a) => !drop.includes(a)), area];
-}
-
-/** Choosing the areas of a laser treatment: face and body, as many as wanted. */
+/**
+ * Booking a laser treatment: signed-in customers choose its areas, face and body, as many as
+ * wanted. A guest is invited to sign in first and comes back to this window.
+ */
 export function LaserAreas({
   open,
-  title,
+  greeting,
+  service,
+  areas,
   chosen,
+  signedIn,
   onChange,
   onClose,
   onDone,
 }: {
   open: boolean;
-  title: string;
+  greeting: string;
+  service: { id: string; name: string; duration_minutes: number | null } | null;
+  /** null while the list is loading. */
+  areas: ServiceArea[] | null;
   chosen: string[];
+  /** null while the sign-in state is still unknown. */
+  signedIn: boolean | null;
   onChange: (areas: string[]) => void;
   onClose: () => void;
   onDone: () => void;
 }) {
+  const picked = areas?.filter((a) => chosen.includes(a.name)) ?? [];
+  const groups = [...new Set((areas ?? []).map((a) => a.group_name))];
+  const timed = picked.length > 0 && picked.every((a) => a.minutes);
+  const minutes = areasMinutes(service?.duration_minutes ?? 0, picked);
   return (
     <Modal
       open={open}
       onOpenChange={(o) => {
         if (!o) onClose();
       }}
-      title={title}
-      description="אילו אזורים לטפל? אפשר לבחור כמה."
+      title={signedIn ? greeting : (service?.name ?? "")}
+      description={
+        signedIn
+          ? `אילו אזורים לטפל ב${service?.name ?? "טיפול"}? אפשר לבחור כמה.`
+          : "קביעת תור לטיפול לייזר פתוחה ללקוחות רשומות."
+      }
       footer={
-        <div className="areas-footer">
-          <button className="primary" disabled={!chosen.length} onClick={onDone}>
-            {chosen.length ? `המשך (${chosen.length})` : "בחרי אזור אחד לפחות"}
-          </button>
-        </div>
+        signedIn && areas ? (
+          <div className="areas-footer">
+            <button className="primary" disabled={!picked.length} onClick={onDone}>
+              {!picked.length
+                ? "בחרי אזור אחד לפחות"
+                : timed
+                  ? `המשך · ${minutes} דקות`
+                  : `המשך (${picked.length})`}
+            </button>
+          </div>
+        ) : undefined
       }
     >
-      {laserAreas.map((group) => (
-        <div key={group.name} className="area-group" role="group" aria-label={group.name}>
-          <h3>{group.name}</h3>
-          <div className="area-grid">
-            {group.areas.map((area) => (
-              <button
-                key={area}
-                type="button"
-                className="area"
-                aria-pressed={chosen.includes(area)}
-                onClick={() => onChange(toggle(chosen, area))}
-              >
-                <Check size={14} aria-hidden="true" />
-                {area}
-              </button>
-            ))}
-          </div>
+      {signedIn === false ? (
+        <div className="areas-login">
+          <p>נכנסים לחשבון או פותחים אחד בדקה, ומיד חוזרים לכאן לבחור אזורים ושעה.</p>
+          <Link
+            to="/auth"
+            search={{ redirect: `/booking?a=${service?.id ?? ""}` }}
+            className="primary"
+          >
+            <LogIn size={18} />
+            כניסה או הרשמה
+          </Link>
         </div>
-      ))}
+      ) : signedIn === null || !areas ? (
+        <Loading rows={3} />
+      ) : (
+        groups.map((group) => (
+          <div key={group} className="area-group" role="group" aria-label={group}>
+            <h3>{group}</h3>
+            <div className="area-grid">
+              {areas
+                .filter((a) => a.group_name === group)
+                .map((a) => (
+                  <button
+                    key={a.name}
+                    type="button"
+                    className="area"
+                    aria-pressed={chosen.includes(a.name)}
+                    onClick={() => onChange(toggleArea(areas, chosen, a.name))}
+                  >
+                    <Check size={14} aria-hidden="true" />
+                    {a.name}
+                  </button>
+                ))}
+            </div>
+          </div>
+        ))
+      )}
     </Modal>
   );
 }

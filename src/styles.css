@@ -560,3 +560,10 @@ html[data-motion] .treatment-circle:hover .circle-art{transform:perspective(500p
 html[data-motion] .booking .service-card:active{transform:perspective(800px) rotateX(5deg) scale(.98)}
 html[data-motion]:not([data-splash=on],[data-splash=out]) .hero-logo-wrap{animation:logo-turn 9s ease-in-out infinite}
 @keyframes logo-turn{0%,50%,100%{transform:perspective(900px) rotateY(0deg) translateY(0)}25%{transform:perspective(900px) rotateY(9deg) translateY(-7px)}75%{transform:perspective(900px) rotateY(-9deg) translateY(-7px)}}
+/* ---- Laser: sign-in invitation, and the manager's time for every area. ---- */
+.areas-login{display:grid;justify-items:center;gap:16px;padding:6px 0 10px;text-align:center}
+.areas-open{display:inline-flex;align-items:center;gap:6px;width:fit-content;min-height:36px;margin-top:4px;padding:3px 14px;border:1px solid var(--button);border-radius:99px;color:var(--button);font-size:14px;font-weight:600}
+.areas-setup,.areas-note{text-align:center}.areas-setup{display:grid;gap:12px}.areas-note{font-size:15px;color:var(--muted-foreground);margin-bottom:12px}
+.area-edit-group{display:grid;gap:8px;min-width:0;border:0;padding:0;margin:0 0 16px}.area-edit-group legend{width:100%;margin-bottom:8px;text-align:center;font-weight:700;color:var(--gold-deep)}
+.area-edit-row{display:grid;grid-template-columns:minmax(0,1fr) 92px 44px;gap:8px;align-items:center}
+.area-edit-group .text-link{justify-self:center;font-size:15px}

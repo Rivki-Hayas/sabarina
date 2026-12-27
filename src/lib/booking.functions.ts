@@ -17,9 +17,10 @@ const input = z.object({
     .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
     .optional(),
   token: z.string().max(2048).optional(),
+  areaIds: z.array(z.string().uuid()).max(60).optional(),
 });
 
-/** Public on purpose: guests book without an account. The handler checks the visitor itself (Turnstile, and the session when there is one). */
+/** Public on purpose: guests book without an account, except laser. The handler checks the visitor itself (Turnstile, and the session when there is one). */
 export const bookAppointment = createServerFn({ method: "POST" })
   .inputValidator((d) => input.parse(d))
   .handler(async ({ data }) =>

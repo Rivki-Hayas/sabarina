@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { ArrowDown, ArrowUp, Leaf, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Leaf, Pencil, Plus, Timer, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Field, Loading, StateCard, TreatmentModal } from "@/components/clinic";
 import { AffectedList } from "@/components/admin-shared";
+import { AreasDialog } from "@/components/admin-areas";
 import { Modal } from "@/components/modal";
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,6 +16,7 @@ import {
   type AdminAppt,
   type AdminService,
 } from "@/lib/admin";
+import { isLaser } from "@/lib/clinic-config";
 import { fmtPrice } from "@/lib/time";
 
 export const Route = createFileRoute("/_authenticated/admin/services")({ component: Services });
@@ -56,6 +58,7 @@ function Services() {
   const q = useQuery({ queryKey: ["admin", "services"], queryFn: fetchServices });
   const [draft, setDraft] = useState<Draft | null>(null);
   const [remove, setRemove] = useState<AdminService | null>(null);
+  const [areasFor, setAreasFor] = useState<AdminService | null>(null);
   const [hidden, setHidden] = useState<{ name: string; future: AdminAppt[] } | null>(null);
   const [busy, setBusy] = useState(false);
   const refresh = () => {
@@ -173,6 +176,12 @@ function Services() {
                   {s.duration_minutes} דקות · <bdi>{fmtPrice(s.price)}</bdi>
                   {s.is_active ? "" : " · מוסתר"}
                 </span>
+                {isLaser(s.name) && (
+                  <button type="button" className="areas-open" onClick={() => setAreasFor(s)}>
+                    <Timer size={15} />
+                    אזורים ומשך
+                  </button>
+                )}
               </div>
               <div className="manage-actions">
                 <label className="switch-label">
@@ -220,6 +229,7 @@ function Services() {
           ))}
         </ul>
       )}
+      {areasFor && <AreasDialog service={areasFor} onClose={() => setAreasFor(null)} />}
       {draft && (
         <ServiceForm
           initial={draft}

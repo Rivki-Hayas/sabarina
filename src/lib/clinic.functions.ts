@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { publicClient } from "./clinic.server";
+import { isMissingTable, type ServiceArea } from "./laser";
 import type { ClosedRow, HoursRow, SpecialRow } from "./time";
 
 export type Service = {
@@ -33,6 +35,24 @@ export const getServices = createServerFn({ method: "GET" }).handler(
       throw new Error("services_unavailable");
     }
     return (data ?? []) as Service[];
+  },
+);
+
+/** The areas and their times, as the manager set them; `ready` is false before the table exists. */
+export const getServiceAreas = createServerFn({ method: "GET" }).handler(
+  async (): Promise<{ ready: boolean; areas: ServiceArea[] }> => {
+    const { data, error } = await (publicClient() as unknown as SupabaseClient)
+      .from("service_areas")
+      .select("id,service_id,group_name,name,minutes,covers_group,sort_order")
+      .order("sort_order")
+      .order("name")
+      .limit(500);
+    if (error) {
+      if (isMissingTable(error)) return { ready: false, areas: [] };
+      console.error(error);
+      throw new Error("areas_unavailable");
+    }
+    return { ready: true, areas: data as ServiceArea[] };
   },
 );
 

@@ -41,6 +41,6 @@ use the editor.
 - Clinic details shown on the site come from public.clinic_details through the root loader and useClinic(); clinic-config.ts keeps only the phone and static copy, so the manager edits details without a code change.
 - Animation uses the `motion` package and CSS keyframes, on transform, opacity and SVG properties only, gated by prefers-reduced-motion; anything that must start before the app code loads (the opening screen) is CSS switched on by the head script in src/components/splash.tsx.
 - The booking treatment and step are URL search state (`service`, `step`) so the phone back button goes back one step; keep new booking steps in the address too.
-- Laser areas (laserAreas in clinic-config) are picked in a window (search state `a`) and saved in the appointment notes; there is no database column for them.
+- Laser is booked only by signed-in customers (enforced in runBooking). Its areas are picked in a window (search state `a`) and written into the appointment notes; their times live in public.service_areas (manager: treatments screen), laserAreas in clinic-config is the fallback list, and src/lib/laser.ts mirrors the database duration rule.
 - The CSS class `.reveal` belongs to the scroll animation (site-motion.tsx): never reuse it for anything else.
 - Dates and times are picked with DatePicker/TimePicker (src/components/pickers.tsx), never native inputs; Field renders them for type date and time.

@@ -1,9 +1,14 @@
 import { queryOptions } from "@tanstack/react-query";
-import { getHours, getProducts, getServices } from "./clinic.functions";
+import { getHours, getProducts, getServiceAreas, getServices } from "./clinic.functions";
 
 export const servicesQuery = queryOptions({
   queryKey: ["services"],
   queryFn: () => getServices(),
+  staleTime: 30_000,
+});
+export const areasQuery = queryOptions({
+  queryKey: ["areas"],
+  queryFn: () => getServiceAreas(),
   staleTime: 30_000,
 });
 export const hoursQuery = queryOptions({

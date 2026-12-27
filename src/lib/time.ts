@@ -208,3 +208,13 @@ export const toLocal = (date: string) => {
 };
 export const fromLocal = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** "Good morning" and its sisters, by the hour in Israel. */
+export function dayGreeting(now: number | Date = Date.now()) {
+  const hour = ilParts(now).minutes / 60;
+  if (hour >= 5 && hour < 12) return "בוקר טוב";
+  if (hour >= 12 && hour < 16) return "צהריים טובים";
+  if (hour >= 16 && hour < 18) return "אחר צהריים טובים";
+  if (hour >= 18 && hour < 22) return "ערב טוב";
+  return "לילה טוב";
+}
