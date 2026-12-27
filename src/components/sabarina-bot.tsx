@@ -1,0 +1,219 @@
+import { Link, useRouterState } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { Send, X } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { cactus } from "@/components/clinic";
+import { useAuth } from "@/hooks/use-auth";
+import { useClinic } from "@/hooks/use-clinic";
+import { supabase } from "@/integrations/supabase/client";
+import { reply, startChips, type BotLink, type BotMemory, type BotReply } from "@/lib/bot";
+import { hoursQuery, productsQuery, servicesQuery } from "@/lib/queries";
+import { addDays, dayGreeting, todayIl } from "@/lib/time";
+
+type Line = { id: number; mine: boolean } & Pick<BotReply, "text" | "links" | "chips">;
+
+/** The floating assistant at the side of the site. The conversation is kept only while the page is open. */
+export function SabarinaBot() {
+  const [open, setOpen] = useState(false);
+  const [lines, setLines] = useState<Line[]>([]);
+  const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
+  const memory = useRef<BotMemory>({});
+  const nextId = useRef(0);
+  const log = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const qc = useQueryClient();
+  const clinic = useClinic();
+  const { user } = useAuth();
+  const href = useRouterState({ select: (s) => s.location.href });
+
+  const add = (line: Omit<Line, "id">) => {
+    const id = nextId.current++;
+    setLines((all) => [...all, { id, ...line }]);
+  };
+  const start = () => {
+    setOpen(true);
+    if (lines.length || nextId.current) return;
+    const name = String(user?.user_metadata["display_name"] ?? "")
+      .trim()
+      .split(/\s+/)[0];
+    add({
+      mine: false,
+      text: `היי${name ? ` ${name}` : ""}, ${dayGreeting()} :)\nאני SABARINA, העוזרת הדיגיטלית של הקליניקה. איך אפשר לעזור היום?`,
+      chips: startChips,
+    });
+  };
+  const close = () => {
+    setOpen(false);
+    toggle.current?.focus();
+  };
+  useEffect(() => {
+    // Only with a mouse: on a phone the keyboard would cover the greeting.
+    if (open && window.matchMedia("(pointer: fine)").matches) input.current?.focus();
+  }, [open]);
+  useEffect(() => {
+    const el = log.current;
+    if (!el) return;
+    // Show a new answer from its first line, also when it is taller than the window.
+    const last = el.querySelector<HTMLElement>(".bot-line:last-of-type");
+    el.scrollTop = last ? last.offsetTop - 12 : el.scrollHeight;
+  }, [lines, open]);
+  // On a phone the window covers the page, so it steps aside once a page is opened from it.
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 767px)").matches) setOpen(false);
+  }, [href]);
+
+  async function load() {
+    const now = Date.now();
+    const today = todayIl(now);
+    const [services, hours, products, taken] = await Promise.all([
+      qc.fetchQuery(servicesQuery),
+      qc.fetchQuery(hoursQuery),
+      qc.fetchQuery(productsQuery).catch(() => []),
+      qc
+        .fetchQuery({
+          queryKey: ["busy", today],
+          staleTime: 20_000,
+          queryFn: async () => {
+            const { data, error } = await supabase.rpc("get_busy_range", {
+              from_date: today,
+              to_date: addDays(today, 61),
+            });
+            if (error) throw error;
+            return data.map((b) => ({
+              start: Date.parse(b.slot_start),
+              end: Date.parse(b.slot_end),
+            }));
+          },
+        })
+        .catch(() => null),
+    ]);
+    return { services, hours, products, busy: taken, clinic, now };
+  }
+
+  async function ask(text: string) {
+    const message = text.trim();
+    if (!message || busy) return;
+    setDraft("");
+    add({ mine: true, text: message });
+    setBusy(true);
+    try {
+      const answer = reply(message, await load(), memory.current);
+      memory.current = answer.memory;
+      add({ mine: false, ...answer });
+    } catch (e) {
+      console.error(e);
+      add({
+        mine: false,
+        text: "לא הצלחתי לטעון את המידע כרגע. אפשר לנסות שוב בעוד רגע, או להתקשר לקליניקה.",
+        links: [{ label: "חיוג לקליניקה", href: `tel:${clinic.phone}` }],
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    void ask(draft);
+  };
+
+  const link = (l: BotLink) =>
+    "href" in l ? (
+      <a
+        key={l.label}
+        className="bot-link"
+        href={l.href}
+        {...(l.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
+      >
+        {l.label}
+      </a>
+    ) : (
+      <Link
+        key={l.label}
+        className="bot-link"
+        to={l.to}
+        search={"search" in l ? l.search : {}}
+        {...("hash" in l ? { hash: l.hash } : {})}
+      >
+        {l.label}
+      </Link>
+    );
+
+  return (
+    <div className="bot">
+      {open && (
+        <section
+          className="bot-panel"
+          role="dialog"
+          aria-label="שיחה עם SABARINA"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") close();
+          }}
+        >
+          <header className="bot-head">
+            <span className="bot-face" aria-hidden="true">
+              <img src={cactus.url} alt="" width="30" height="31" />
+            </span>
+            <span>
+              <strong dir="ltr">SABARINA</strong>
+              <small>העוזרת הדיגיטלית</small>
+            </span>
+            <button type="button" className="bot-close" aria-label="סגירת השיחה" onClick={close}>
+              <X size={20} />
+            </button>
+          </header>
+          <div className="bot-log" ref={log} aria-live="polite">
+            {lines.map((l, i) => (
+              <div key={l.id} className={`bot-line ${l.mine ? "mine" : ""}`}>
+                <p>{l.text}</p>
+                {l.links && <div className="bot-links">{l.links.map(link)}</div>}
+                {l.chips && i === lines.length - 1 && (
+                  <div className="bot-chips">
+                    {l.chips.map((c) => (
+                      <button key={c} type="button" onClick={() => void ask(c)}>
+                        {c}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+            {busy && (
+              <div className="bot-typing" role="status" aria-label="SABARINA כותבת">
+                <span />
+                <span />
+                <span />
+              </div>
+            )}
+          </div>
+          <form className="bot-form" onSubmit={submit}>
+            <input
+              ref={input}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder="כתבי כאן, למשל: מתי תור?"
+              aria-label="ההודעה שלך"
+              maxLength={200}
+              enterKeyHint="send"
+            />
+            <button type="submit" aria-label="שליחה" disabled={!draft.trim() || busy}>
+              <Send size={18} />
+            </button>
+          </form>
+        </section>
+      )}
+      <button
+        ref={toggle}
+        type="button"
+        className={`bot-toggle ${open ? "is-open" : ""}`}
+        aria-expanded={open}
+        aria-label={open ? "סגירת השיחה" : "שאלות? SABARINA כאן"}
+        onClick={() => (open ? close() : start())}
+      >
+        <img src={cactus.url} alt="" width="40" height="42" />
+        <span aria-hidden="true">היי!</span>
+      </button>
+    </div>
+  );
+}

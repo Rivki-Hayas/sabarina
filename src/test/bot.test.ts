@@ -1,0 +1,94 @@
+import { describe, expect, it } from "vitest";
+import { reply, type BotData } from "@/lib/bot";
+import type { Service } from "@/lib/clinic.functions";
+import { zonedToUtc } from "@/lib/time";
+
+const service = (id: string, name: string, extra: Partial<Service> = {}): Service => ({
+  id,
+  name,
+  description: null,
+  duration_minutes: 30,
+  price: 100,
+  is_active: true,
+  suitable_for: null,
+  preparation: null,
+  aftercare: null,
+  important_info: null,
+  sort_order: 0,
+  ...extra,
+});
+// Sunday 27 December 2026, 08:00 in Israel. Open Sunday to Thursday, 09:00-19:00.
+const now = zonedToUtc("2026-12-27", 8 * 60).getTime();
+const data: BotData = {
+  services: [
+    service("face", "שעווה פנים"),
+    service("brows", "עיצוב גבות", { price: 60, preparation: "להגיע בלי איפור" }),
+    service("laser", "לייזר"),
+  ],
+  products: [
+    { id: "p", name: "קרם לחות", description: null, price: 90, category: null, image: null },
+  ],
+  hours: {
+    hours: [0, 1, 2, 3, 4].map((d) => ({
+      day_of_week: d,
+      start_time: "09:00",
+      end_time: "19:00",
+      is_working: true,
+    })),
+    special: [],
+    closed: [],
+  },
+  clinic: { phone: "0548499731", address: "", email: "", ownerName: "", accessibilityContact: "" },
+  busy: [],
+  now,
+};
+const at = (date: string, minutes: number) => zonedToUtc(date, minutes).toISOString();
+const slotOf = (r: ReturnType<typeof reply>) => {
+  const l = r.links?.[0];
+  return l && "search" in l && "at" in l.search ? l.search.at : undefined;
+};
+
+describe("site assistant", () => {
+  it("asks which treatment, then offers the nearest free time", () => {
+    const first = reply("מתי תור?", data);
+    expect(first.chips).toEqual(["שעווה פנים", "עיצוב גבות", "לייזר"]);
+    const second = reply("עיצוב גבות", data, first.memory);
+    expect(slotOf(second)).toBe(at("2026-12-27", 9 * 60));
+  });
+  it("skips taken times and follows the day and part of day asked for", () => {
+    const busy = [
+      {
+        start: Date.parse(at("2026-12-27", 9 * 60)),
+        end: Date.parse(at("2026-12-27", 10 * 60)),
+      },
+    ];
+    expect(slotOf(reply("מתי תור לגבות", { ...data, busy }))).toBe(at("2026-12-27", 10 * 60));
+    expect(slotOf(reply("יש תור לגבות מחר בערב?", data))).toBe(at("2026-12-28", 17 * 60 + 30));
+    expect(slotOf(reply("תור לגבות ביום שלישי אחר הצהריים", data))).toBe(at("2026-12-29", 16 * 60));
+  });
+  it("says so when the asked day is closed", () => {
+    const r = reply("יש תור לגבות בשבת?", data);
+    expect(r.text).toContain("לא מצאתי שעה פנויה במועד שביקשת");
+  });
+  it("never claims a time it could not check", () => {
+    expect(reply("מתי תור לגבות", { ...data, busy: null }).text).toContain("לא הצלחתי לבדוק");
+  });
+  it("sends laser to the areas window", () => {
+    const l = reply("מתי תור ללייזר", data).links?.[0];
+    expect(l && "search" in l && l.search).toEqual({ a: "laser", at: "next" });
+  });
+  it("answers from the site only", () => {
+    expect(reply("כמה עולה עיצוב גבות?", data).text).toBe("עיצוב גבות: ₪60");
+    expect(reply("כמה עולה קרם לחות", data).text).toContain("₪90");
+    expect(reply("איך להתכונן לגבות", data).text).toContain("להגיע בלי איפור");
+    expect(reply("שעות פתיחה", data).text).toContain("09:00–19:00");
+    expect(reply("איפה אתן?", data).text).toContain("עוד לא מופיעה באתר");
+    expect(reply("יש לכם חניה?", data).text).toContain("אין לי מידע");
+  });
+  it("leaves health questions to a doctor and the clinic", () => {
+    expect(reply("אפשר לעשות לייזר בהריון?", data).text).toContain("רופא");
+  });
+  it("explains cancelling instead of offering a new time", () => {
+    expect(reply("אני רוצה לבטל תור", data).text).toContain("24 שעות");
+  });
+});

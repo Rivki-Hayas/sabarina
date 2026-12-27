@@ -15,6 +15,7 @@ import { Header, Footer } from "../components/clinic";
 import { animate } from "motion";
 import { Splash, splashBootScript, REDUCED_MOTION } from "../components/splash";
 import { SiteMotion } from "../components/site-motion";
+import { SabarinaBot } from "../components/sabarina-bot";
 import { AuthProvider } from "../hooks/use-auth";
 import { Toaster } from "../components/ui/sonner";
 import appCss from "../styles.css?url";
@@ -171,6 +172,7 @@ function RootComponent() {
           <Outlet />
         </main>
         {!admin && <Footer />}
+        {!admin && <SabarinaBot />}
         <Toaster position="top-center" dir="rtl" />
       </AuthProvider>
     </QueryClientProvider>

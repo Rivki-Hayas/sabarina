@@ -66,13 +66,15 @@ import type { Service } from "@/lib/clinic.functions";
 export const Route = createFileRoute("/booking")({
   validateSearch: (
     s: Record<string, unknown>,
-  ): { service?: string; step?: 2 | 3; t?: string; a?: string } => ({
+  ): { service?: string; step?: 2 | 3; t?: string; a?: string; at?: string } => ({
     ...(typeof s["service"] === "string" ? { service: s["service"] } : {}),
     ...(Number(s["step"]) === 2 || Number(s["step"]) === 3
       ? { step: Number(s["step"]) as 2 | 3 }
       : {}),
     ...(typeof s["t"] === "string" ? { t: s["t"] } : {}),
     ...(typeof s["a"] === "string" ? { a: s["a"] } : {}),
+    // A time to mark on arrival (an instant, or "next" for the nearest one), sent by the site assistant.
+    ...(typeof s["at"] === "string" ? { at: s["at"] } : {}),
   }),
   head: () =>
     pageHead("קביעת תור | סברינה", "בחרי טיפול, יום ושעה וקבעי תור בקליניקת סברינה בפחות מדקה."),
@@ -336,7 +338,7 @@ function Booking() {
     else
       void navigate({
         to: ".",
-        search: () => ({ service: id, step: 2 as const }),
+        search: (p) => ({ service: id, step: 2 as const, ...(p.at ? { at: p.at } : {}) }),
         replace: true,
         resetScroll: false,
       });
@@ -346,12 +348,41 @@ function Booking() {
     ready && laser && step > 1 && !done && !search.a && (!user || !chosenAreas.length);
   useEffect(() => {
     if (needsWindow && serviceId && areasQ.data)
-      void navigate({ to: ".", search: { a: serviceId }, replace: true, resetScroll: false });
+      void navigate({
+        to: ".",
+        search: (p) => ({ a: serviceId, ...(p.at ? { at: p.at } : {}) }),
+        replace: true,
+        resetScroll: false,
+      });
   }, [needsWindow, serviceId, areasQ.data, navigate]);
   // Going back from the confirmation must not reopen the form of an appointment that is already saved.
   useEffect(() => {
-    if (done && search.step !== 3) void navigate({ to: "/", replace: true });
-  }, [done, search.step, navigate]);
+    if (!done || search.step === 3) return;
+    if (search.at)
+      setDone(null); // another appointment, asked from the assistant
+    else void navigate({ to: "/", replace: true });
+  }, [done, search.step, search.at, navigate]);
+  // Arriving with a time: mark it, or the nearest one if it has just been taken. Nothing is booked.
+  const ready2 = step === 2 && !search.a && days.length > 0 && (!laser || chosenAreas.length > 0);
+  useEffect(() => {
+    const at = search.at;
+    if (!at || !ready2) return;
+    const wanted = days.find((d) => d.slots.some((s) => s.iso === at));
+    const day = wanted ?? days.find((d) => d.slots.length);
+    setDate(day?.date ?? null);
+    setPage(null);
+    setSlot(wanted?.slots.find((s) => s.iso === at) ?? day?.slots[0] ?? null);
+    setNotice(!wanted && at !== "next" ? "השעה שהוצעה כבר נתפסה. סימנתי את הקרובה הבאה" : null);
+    void navigate({
+      to: ".",
+      search: (p) => {
+        const { at: _at, ...rest } = p;
+        return rest;
+      },
+      replace: true,
+      resetScroll: false,
+    });
+  }, [search.at, ready2, days, navigate]);
   const pickDate = (d: string) => {
     setDate(d);
     setPage(null);
