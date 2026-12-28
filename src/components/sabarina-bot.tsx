@@ -2,7 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckCheck, Send, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { cactus } from "@/components/clinic";
+import { cactus, wordmark } from "@/components/clinic";
 import { useAuth } from "@/hooks/use-auth";
 import { useClinic } from "@/hooks/use-clinic";
 import { supabase } from "@/integrations/supabase/client";
@@ -172,11 +172,11 @@ export function SabarinaBot() {
           }}
         >
           <header className="bot-head">
-            <span className="bot-face" aria-hidden="true">
-              <img src={cactus.url} alt="" width="42" height="44" />
-            </span>
-            <span>
-              <strong dir="ltr">SABARINA</strong>
+            <span className="bot-title">
+              {/* The name as the logo draws it: the letters only, without the tagline under them. */}
+              <span className="bot-name" role="img" aria-label="SABARINA">
+                <img src={wordmark.url} alt="" width="1920" height="485" />
+              </span>
               <small>{busy ? "מקלידה…" : "מחוברת"}</small>
             </span>
             <button type="button" className="bot-close" aria-label="סגירת השיחה" onClick={close}>
