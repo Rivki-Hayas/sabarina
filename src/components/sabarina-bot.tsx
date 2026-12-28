@@ -48,12 +48,14 @@ export function SabarinaBot() {
     greeted.current = true;
     const name = String(user?.user_metadata["display_name"] ?? "")
       .trim()
-      .split(/\s+/)[0];
+      .split(/\s+/)[0]!;
+    // An account named after its role (the manager) is not greeted by that word.
+    const known = /^(מנהלת?|admin)$/i.test(name) ? "" : name;
     setBusy(true);
     await wait(TYPING_MS);
     add({
       mine: false,
-      text: `היי${name ? ` ${name}` : ""}, ${dayGreeting()} 🌸\nאני SABARINA, העוזרת הדיגיטלית של הקליניקה. כיף שבאת! איך אפשר לעזור היום?`,
+      text: `היי${known ? ` ${known}` : ""}, ${dayGreeting()} 🌸\nאני SABARINA, העוזרת הדיגיטלית של הקליניקה. כיף שבאת! איך אפשר לעזור היום?`,
       chips: startChips,
     });
     setBusy(false);
