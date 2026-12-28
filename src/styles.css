@@ -870,3 +870,26 @@ body>main{flex:1 0 auto}
 .booking .times .time-grid{gap:10px}
 .booking .times .time-grid button{min-height:40px}
 }
+/* ---- More air between the rows, the same on every booking step. ---- */
+.booking .booking-progress{margin-bottom:22px}
+.booking .booking-card .booking-title{margin-bottom:18px}
+.booking .strip-head{margin-top:28px;margin-bottom:14px}
+.booking .day-strip{padding-top:12px}
+.booking .part-tabs{margin:20px 0 22px}
+.booking .times .time-grid{row-gap:16px}
+.booking .times{padding-bottom:20px}
+.booking #booking-form{row-gap:20px}
+.booking .booking-card.step-1{padding-bottom:28px}
+.booking .step-1 .service-cards{row-gap:16px}
+.booking .step-1 .service-cards.compact{margin-top:16px}
+@media(max-width:767px){
+.booking .booking-progress{margin-bottom:18px}
+.booking .booking-card .booking-title{margin-bottom:16px}
+.booking .part-tabs{margin:18px 0}
+.booking .times .time-grid{row-gap:14px}
+.booking .step-1 .service-cards{row-gap:12px}
+}
+@media(min-width:768px) and (max-height:760px){
+.booking .part-tabs{margin:18px 0 20px}
+.booking .times .time-grid{row-gap:14px}
+}
