@@ -751,3 +751,11 @@ button.day-stat{transition:translate 320ms var(--ease-soft),box-shadow 320ms var
 /* Tablet and computer: everything at 80%, like zooming the browser out. Phones keep their size.
    Screen-height units are zoomed too, so they are written as calc(.../var(--z)). */
 @media screen and (min-width:768px){:root{--z:.8}html{zoom:.8}}
+/* Menus and pickers measure the screen to place themselves. Their positioning box is kept at the screen's own
+   scale and the 80% is applied inside it, so they open under their field whatever the positioning library knows about zoom. */
+@media screen and (min-width:768px){
+[data-radix-popper-content-wrapper]{zoom:calc(1 / var(--z))}
+[data-radix-popper-content-wrapper]>*{zoom:var(--z)}
+.dd-content{min-width:calc(var(--radix-select-trigger-width) / var(--z));max-height:min(320px,calc(var(--radix-select-content-available-height) / var(--z)))}
+.dd-content.dd-cal{max-height:none}
+}
