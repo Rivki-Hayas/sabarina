@@ -699,7 +699,7 @@ html[data-motion]:not([data-splash=on],[data-splash=out]) .hero-logo-wrap{animat
 .booking .booking-card .booking-progress{margin-bottom:14px}
 .booking .summary-bar{position:sticky;bottom:0;z-index:20;flex-direction:row;justify-content:space-between;background:color-mix(in oklab,var(--white) 94%,transparent);backdrop-filter:blur(8px);border-radius:0 0 24px 24px;text-align:start;padding-block:12px}
 .booking .summary-bar .summary-actions{width:auto}.booking .summary-actions>*{flex:0 0 170px}
-.booking .booking-card.step-3{max-width:860px}
+.booking .booking-card.step-3{max-width:800px}
 .booking .booking-card.plain .summary-bar{margin-inline:0}
 .booking .booking-card.step-3 #booking-form{max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;align-items:start;padding-bottom:12px}
 .booking .booking-card.step-3 #booking-form>:nth-child(n+5){grid-column:1/-1}
@@ -778,8 +778,82 @@ body>main{flex:1 0 auto}
 .confirm-wrap{margin-bottom:28px}
 @media(min-width:768px){
 .page-wrap.booking{padding-top:40px;padding-bottom:48px}
-.booking .booking-card.step-2{max-width:880px}
+.booking .booking-card.step-2{max-width:800px}
 .booking .booking-card.step-2 .booking-step>div.when{max-width:none}.booking .when-days,.booking .when>.areas-line{max-width:640px;margin-inline:auto}
 .booking .times{position:relative}.booking .back-to-days{position:absolute;inset-inline-start:0;top:0;margin:0}
 .confirm-wrap{margin-bottom:44px}
 }
+/* ---- 28 Dec: booking alignment. One content column per step, and everything meets its two edges. ---- */
+/* Each step square sits on an edge (or the middle) of the column; its name may be wider than the square. */
+.booking .booking-progress .steps li{width:44px;white-space:nowrap}
+.booking .booking-progress-track{inset-inline:56px}
+.booking .booking-card{max-width:800px}
+.booking .booking-card .booking-step>div,.booking .booking-card #booking-form,.booking .when-days,.booking .when>.areas-line{max-width:none;margin-inline:0}
+.booking .week-picker,.booking .day-strip{padding-inline:0}
+/* The day heading stays in the middle whatever sits beside it. */
+.booking .strip-head{display:grid;grid-template-columns:1fr auto 1fr;gap:8px}
+.booking .strip-head h2{grid-column:2}
+.booking .strip-head .text-link{grid-column:3;justify-self:end}
+.booking .times h2{line-height:28px}
+.booking .back-to-days{height:28px;min-height:0}
+/* Hours in straight columns; a short last row starts where the full rows start. */
+.booking .times .time-group h3{text-align:start}
+.booking .times .time-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr))}
+.booking .times .time-grid button{width:auto}
+/* Day cards: the date sits on one line across the week, whether the day's name takes one row or two. */
+.booking .day-strip button{justify-content:space-between;padding-bottom:12px}
+.booking .day-strip button span{flex:1;display:grid;place-items:center;line-height:1.3;text-align:center}
+.booking #booking-form{align-items:start}
+.booking #booking-form textarea{min-height:49px;height:49px}
+/* Treatment cards: names take the same room, so times and prices line up. */
+.booking .featured .service-card{justify-content:flex-start}
+.booking .featured .service-card h2{min-height:2.6em;display:grid;place-items:center}
+/* Step 1 sits in the same card, with the two groups of treatments on the same three columns. */
+.booking .booking-card.step-1{padding-bottom:22px}
+.booking .step-1 .service-cards{max-width:none;margin-inline:0;gap:12px}
+.booking .step-1 .service-cards.compact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr}
+@media(max-width:767px){
+.booking .step-1 .service-cards{gap:8px}
+.booking .step-1 .service-cards.compact{grid-template-columns:repeat(2,minmax(0,1fr))}
+.booking .step-1 .compact .service-card{width:auto}
+.booking .booking-card.step-1{padding-bottom:16px}
+.booking .booking-progress{padding-inline:6px}
+.booking .booking-progress-track{inset-inline:62px}
+.booking .times .time-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.booking .summary-bar{flex-direction:column;align-items:stretch;text-align:center}
+.booking .summary-bar .summary-actions{width:100%}
+.booking .summary-actions>*{flex:1 1 0}
+}
+/* Step row: small and quiet, with no white ring cutting the line. */
+.booking .booking-progress{margin-bottom:12px}
+.booking .booking-progress .steps{font-size:12.5px}
+.booking .booking-progress .steps li{width:30px;gap:4px;font-weight:500}
+.booking .booking-progress .steps .current{font-weight:600}
+.booking .booking-progress .steps li span{width:30px;height:30px;border-radius:8px;font-size:14px;box-shadow:none}
+.booking .booking-progress .steps .current span{box-shadow:0 2px 8px color-mix(in oklab,var(--gold) 28%,transparent)}
+.booking .booking-progress-track{top:14.5px;height:1px;inset-inline:40px}
+/* Step 1: shorter cards, so the two rows below the three large ones still fit on a laptop. */
+.booking .step-1 .featured .service-card{padding:12px 10px 4px;gap:2px}
+.booking .step-1 .featured .circle-art,.booking .step-1 .featured .circle-art img{width:58px;height:61px}
+.booking .step-1 .featured .service-card h2{font-size:18px;min-height:0}
+.booking .step-1 .compact .service-card{padding:8px 8px 2px;gap:0}
+.booking .step-1 .service-card .card-actions .text-link{min-height:28px}
+@media(min-width:768px){
+.page-wrap.booking{padding-top:76px;padding-bottom:96px}
+}
+@media(min-width:768px) and (max-height:760px){
+.page-wrap.booking{padding-top:58px;padding-bottom:88px}
+.booking .times .time-grid button{min-height:33px}
+.booking .times .time-grid{gap:6px}.booking .times .time-group{margin-top:5px}.booking .times .time-group h3{margin-bottom:2px}
+.booking .booking-card .booking-title{margin-bottom:8px}
+}
+@media(max-width:767px){
+.page-wrap.booking{padding-top:34px;padding-bottom:44px}
+.booking .booking-progress-track{inset-inline:46px}
+.booking .step-1 .featured .service-card h2{font-size:15.5px;min-height:2.6em}
+.booking .step-1 .featured .circle-art,.booking .step-1 .featured .circle-art img{width:56px;height:60px}
+}
+.booking .step-1 .compact .service-card{width:auto}
+/* The confirmation: centred on phones like the rest of the booking, and more air above and below. */
+@media(max-width:767px){.confirm-details div{align-items:center;text-align:center}.confirm-wrap{padding-block:34px 48px}}
+@media(min-width:768px){.confirm-wrap{padding-block:72px 104px}}

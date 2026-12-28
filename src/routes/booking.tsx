@@ -631,7 +631,7 @@ function Booking() {
   const weekDays = days.slice(week * 7, week * 7 + 7);
   return (
     <div className="page-wrap booking">
-      <div className={`booking-card step-${step} ${step === 1 ? "plain" : ""}`}>
+      <div className={`booking-card step-${step}`}>
         <div className="booking-progress">
           <div className="booking-progress-track" aria-hidden="true">
             <motion.span
