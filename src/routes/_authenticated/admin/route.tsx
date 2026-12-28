@@ -1,6 +1,7 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { Building2, CalendarDays, Clock3, Leaf, ShoppingBag, Home, Mail } from "lucide-react";
-import { StateCard, wordmark } from "@/components/clinic";
+import { Logo, selectableLink } from "@/components/logo";
+import { StateCard } from "@/components/clinic";
 import { supabase } from "@/integrations/supabase/client";
 
 // The menu is only a convenience: every management read and write is checked again by the database.
@@ -43,8 +44,8 @@ function AdminLayout() {
         דלגי לתוכן
       </a>
       <aside className="admin-nav">
-        <Link to="/" className="admin-logo" aria-label="חזרה לאתר">
-          <img src={wordmark.url} width="150" height="39" alt="סברינה" />
+        <Link to="/" className="admin-logo" aria-label="חזרה לאתר" {...selectableLink}>
+          <Logo label="סברינה" width={150} height={39} />
         </Link>
         <nav aria-label="ניהול">
           {links.map((l) => (

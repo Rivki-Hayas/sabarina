@@ -1,9 +1,8 @@
 import { uiScale } from "@/lib/ui-scale";
 import { animate } from "motion";
 import { useCallback, useEffect, useRef, useState } from "react";
-import logo from "@/assets/clinic-logo.png.asset.json";
 import marble from "@/assets/clinic-marble.webp.asset.json";
-import wordmark from "@/assets/wordmark-full.png.asset.json";
+import { Logo } from "@/components/logo";
 
 export const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
@@ -108,20 +107,19 @@ export function SplashLogo({ id = "splash" }: { id?: string }) {
             mask={`url(#${id}-draw)`}
           />
         </svg>
-        <img src={logo.url} alt="" width="1920" height="1635" fetchPriority="high" />
+        <Logo part="symbol" label="" />
       </div>
       <div className="splash-word">
         {PIECES.map((p) => (
-          <img
+          <span
             key={p.key}
             className="splash-anim word-piece"
             style={{ clipPath: p.clip, animationDelay: `${p.delay}ms` }}
-            src={wordmark.url}
-            alt=""
-            width="1920"
-            height="485"
-          />
+          >
+            <Logo label="" text={false} />
+          </span>
         ))}
+        <Logo className="word-text" label="" paint={false} />
       </div>
     </div>
   );

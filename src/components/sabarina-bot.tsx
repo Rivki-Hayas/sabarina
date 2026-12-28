@@ -2,7 +2,8 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckCheck, Send, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { cactus, wordmark } from "@/components/clinic";
+import { cactus } from "@/components/clinic";
+import { Logo } from "@/components/logo";
 import { useAuth } from "@/hooks/use-auth";
 import { useClinic } from "@/hooks/use-clinic";
 import { supabase } from "@/integrations/supabase/client";
@@ -178,8 +179,8 @@ export function SabarinaBot() {
           <header className="bot-head">
             <span className="bot-title">
               {/* The name as the logo draws it: the letters only, without the tagline under them. */}
-              <span className="bot-name" role="img" aria-label="SABARINA">
-                <img src={wordmark.url} alt="" width="1920" height="485" />
+              <span className="bot-name">
+                <Logo part="name" label="SABARINA" />
               </span>
               <small>{busy ? "מקלידה…" : "מחוברת"}</small>
             </span>

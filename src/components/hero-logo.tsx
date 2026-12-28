@@ -1,7 +1,7 @@
 // The home-screen logo: a glow that follows the mouse, and the cactus lines draw themselves again on hover.
 import { uiScale } from "@/lib/ui-scale";
 import { useRef, useState, type PointerEvent } from "react";
-import { logo } from "@/components/clinic";
+import { Logo } from "@/components/logo";
 import { REDUCED_MOTION, STROKES } from "@/components/splash";
 
 export function HeroLogo() {
@@ -30,13 +30,7 @@ export function HeroLogo() {
   return (
     <span ref={wrap} className="hero-logo-wrap" onPointerEnter={enter} onPointerMove={follow}>
       <span className="logo-glow" />
-      <img
-        className="hero-logo"
-        src={logo.url}
-        alt="סברינה, קוסמטיקה פרא רפואית"
-        width="370"
-        height="315"
-      />
+      <Logo part="full" className="hero-logo" width={370} height={315} />
       {drawing > 0 && (
         // Gold covers the cactus lines only, and the pen strokes erase it, so the lines appear drawn.
         <svg key={drawing} className="hero-redraw" viewBox="0 0 1920 1635" aria-hidden="true">

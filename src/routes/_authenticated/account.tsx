@@ -1,11 +1,12 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Logo } from "@/components/logo";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { reportMyCancellation } from "@/lib/manage.functions";
 import { useEffect, useState, type FormEvent } from "react";
 import { CalendarPlus, Clock3, LayoutDashboard, MapPin, RotateCcw, X } from "lucide-react";
 import { toast } from "sonner";
-import { ContactButton, Field, Loading, StateCard, wordmark } from "@/components/clinic";
+import { ContactButton, Field, Loading, StateCard } from "@/components/clinic";
 import { Modal } from "@/components/modal";
 import { supabase } from "@/integrations/supabase/client";
 import { deleteMyAccount } from "@/lib/clinic.functions";
@@ -267,14 +268,7 @@ function Account() {
                   </a>
                 )}
               </div>
-              <img
-                className="card-logo"
-                src={wordmark.url}
-                width="120"
-                height="30"
-                alt="סברינה"
-                loading="lazy"
-              />
+              <Logo className="card-logo" label="סברינה" width={120} height={30} />
             </div>
           ) : (
             <StateCard

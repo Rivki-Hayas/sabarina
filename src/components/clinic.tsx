@@ -1,4 +1,5 @@
 import { Link, useRouter, useRouterState, type ErrorComponentProps } from "@tanstack/react-router";
+import { Logo, selectableLink } from "@/components/logo";
 import {
   CalendarDays,
   Home,
@@ -16,7 +17,6 @@ import {
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { DatePicker, TimePicker } from "@/components/pickers";
 import logo from "@/assets/clinic-logo.png.asset.json";
-import wordmark from "@/assets/wordmark-full.png.asset.json";
 import cactus from "@/assets/cactus-full.png.asset.json";
 import marble from "@/assets/clinic-marble.webp.asset.json";
 import { contactHref, isLaser, laserInstructions } from "@/lib/clinic-config";
@@ -25,7 +25,7 @@ import type { Service } from "@/lib/clinic.functions";
 import { fmtPrice } from "@/lib/time";
 import { Modal } from "@/components/modal";
 import { NavLine, FrameLine } from "@/components/site-motion";
-export { logo, wordmark, cactus, marble };
+export { logo, cactus, marble };
 
 const nav = [
   { to: "/", label: "בית", icon: Home },
@@ -50,14 +50,8 @@ export function Header() {
       <header className="site-header">
         <span className="bsd">בס״ד</span>
         <div className="header-inner">
-          <Link to="/" aria-label="סברינה — דף הבית">
-            <img
-              className="brand-mark"
-              src={wordmark.url}
-              width="185"
-              height="48"
-              alt="סברינה, קוסמטיקה פרא רפואית"
-            />
+          <Link to="/" aria-label="סברינה — דף הבית" {...selectableLink}>
+            <Logo className="brand-mark" width={185} height={48} />
           </Link>
           <nav className="desktop-nav" aria-label="ניווט ראשי">
             {nav
@@ -476,14 +470,7 @@ export function LaserCard() {
           <li key={t}>{t}</li>
         ))}
       </ol>
-      <img
-        className="frame-logo"
-        src={wordmark.url}
-        width="175"
-        height="45"
-        alt="סברינה"
-        loading="lazy"
-      />
+      <Logo className="frame-logo" label="סברינה" width={175} height={45} />
     </div>
   );
 }
@@ -501,13 +488,7 @@ export function Footer() {
       />
       <div className="footer-inner reveal">
         <div className="footer-brand">
-          <img
-            src={logo.url}
-            alt="סברינה, קוסמטיקה פרא רפואית"
-            width="160"
-            height="136"
-            loading="lazy"
-          />
+          <Logo part="full" width={160} height={136} />
         </div>
         <div className="footer-col">
           <h3>נשמח לפגוש אותך</h3>
