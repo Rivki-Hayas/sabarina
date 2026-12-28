@@ -1,12 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { CalendarCheck, CalendarRange } from "lucide-react";
 import { fetchAppts } from "@/lib/admin";
 import { summarize, weekStartOf } from "@/lib/admin-summary";
 import { addDays, fmtTime, todayIl, zonedToUtc } from "@/lib/time";
 
-const count = (n: number) => (n === 1 ? "תור אחד" : `${n} תורים`);
-
-/** One quiet line for today and this week above the calendar. Read-only; shares the appointments cache. */
+/** Two counters, today and this week, above the calendar. Read-only; shares the appointments cache. */
 export function AdminSummary({ onDay }: { onDay: (date: string) => void }) {
   const today = todayIl();
   const start = weekStartOf(today);
@@ -27,23 +24,31 @@ export function AdminSummary({ onDay }: { onDay: (date: string) => void }) {
       </p>
     );
   return (
-    <div className="day-brief" aria-busy={q.isPending}>
+    <div className="day-stats" aria-busy={q.isPending}>
       {s ? (
         <>
-          <button onClick={() => onDay(today)}>
-            <CalendarCheck size={18} aria-hidden="true" />
-            <strong>היום: {count(s.todayCount)}</strong>
-            {s.next && (
-              <span>
-                הבא ב־<bdi>{fmtTime(s.next.start_time)}</bdi>, {s.next.customer_name}
-              </span>
-            )}
+          <button type="button" className="day-stat" onClick={() => onDay(today)}>
+            <b>{s.todayCount}</b>
+            <span>
+              <strong>{s.todayCount === 1 ? "תור היום" : "תורים היום"}</strong>
+              <small>
+                {s.next ? (
+                  <>
+                    הבא ב־<bdi>{fmtTime(s.next.start_time)}</bdi>, {s.next.customer_name}
+                  </>
+                ) : (
+                  "אין עוד תורים היום"
+                )}
+              </small>
+            </span>
           </button>
-          <p>
-            <CalendarRange size={18} aria-hidden="true" />
-            <strong>השבוע: {count(s.weekCount)}</strong>
-            {s.weekLeft > 0 && <span>עוד {s.weekLeft} לפנינו</span>}
-          </p>
+          <div className="day-stat">
+            <b>{s.weekCount}</b>
+            <span>
+              <strong>{s.weekCount === 1 ? "תור השבוע" : "תורים השבוע"}</strong>
+              <small>{s.weekLeft > 0 ? `עוד ${s.weekLeft} לפנינו` : "אין עוד תורים השבוע"}</small>
+            </span>
+          </div>
         </>
       ) : (
         <span className="sk sk-line" />

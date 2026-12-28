@@ -10,7 +10,7 @@ export function AdminSetup() {
   const noPrice = (q.data ?? []).filter((s) => s.is_active && !Number(s.price)).length;
   if (!noPrice && clinic.email && clinic.address) return null;
   return (
-    <section className="affected" aria-label="להשלמה">
+    <section className="affected setup-note" aria-label="להשלמה">
       <strong>כדי שהאתר יהיה מוכן ללקוחות:</strong>
       <ul>
         {noPrice > 0 && (

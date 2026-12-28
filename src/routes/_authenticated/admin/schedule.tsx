@@ -267,7 +267,18 @@ function Schedule() {
       <AdminSummary onDay={pickDay} />
       <ClosedDayAlerts />
 
-      <div className="cal-toolbar">
+      <div className="cal-toolbar diary-bar">
+        <div className="seg" role="group" aria-label="תצוגה">
+          <button aria-pressed={view === "week"} onClick={() => setView("week")}>
+            שבוע
+          </button>
+          <button aria-pressed={view === "day"} onClick={() => setView("day")}>
+            יום
+          </button>
+          <button aria-pressed={view === "list"} onClick={() => setView("list")}>
+            רשימה
+          </button>
+        </div>
         {view !== "list" && (
           <div className="cal-period">
             <button
@@ -287,30 +298,17 @@ function Schedule() {
             </button>
           </div>
         )}
-        <div className="cal-controls">
-          <div className="seg" role="group" aria-label="תצוגה">
-            <button aria-pressed={view === "week"} onClick={() => setView("week")}>
-              שבוע
+        {view !== "list" && (
+          <div className="cal-tools">
+            <button className="secondary" onClick={() => setDate(todayIl())}>
+              היום
             </button>
-            <button aria-pressed={view === "day"} onClick={() => setView("day")}>
-              יום
-            </button>
-            <button aria-pressed={view === "list"} onClick={() => setView("list")}>
-              רשימה
-            </button>
+            <label className="sr-only" htmlFor="jump">
+              מעבר לתאריך
+            </label>
+            <DatePicker id="jump" className="date-jump" value={date} onChange={setDate} />
           </div>
-          {view !== "list" && (
-            <>
-              <button className="secondary" onClick={() => setDate(todayIl())}>
-                היום
-              </button>
-              <label className="sr-only" htmlFor="jump">
-                מעבר לתאריך
-              </label>
-              <DatePicker id="jump" className="date-jump" value={date} onChange={setDate} />
-            </>
-          )}
-        </div>
+        )}
         {view === "day" && closedReason(date) && (
           <span className="closed-badge">סגור לתורים באתר: {closedReason(date)}</span>
         )}
