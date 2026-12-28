@@ -905,3 +905,10 @@ body>main{flex:1 0 auto}
 @media(max-width:767px){.ticker-ghost{width:164px}}
 @media(prefers-reduced-motion:reduce){.ticker-track,.ticker-run li{animation:none}}
 .ticker.coming:hover .ticker-track{animation-play-state:running}
+/* ---- Footer entrance, every time it comes into view: the content floats up, the gold lines arrive from the right. ---- */
+html[data-motion] .site-footer :is(.footer-brand,.footer-col){opacity:0;translate:0 22px}
+html[data-motion] .site-footer .footer-col h3::after{opacity:0;translate:90px 0}
+html[data-motion] .site-footer[data-in] :is(.footer-brand,.footer-col){opacity:1;translate:0 0;transition:opacity 800ms var(--ease-soft),translate 800ms var(--ease-soft);transition-delay:var(--in-delay,0ms)}
+html[data-motion] .site-footer[data-in] .footer-col h3::after{opacity:1;translate:0 0;transition:opacity 700ms var(--ease-soft),translate 900ms var(--ease-soft);transition-delay:calc(var(--in-delay,0ms) + 250ms)}
+.site-footer .footer-col:nth-child(2){--in-delay:120ms}
+.site-footer .footer-col:nth-child(3){--in-delay:240ms}

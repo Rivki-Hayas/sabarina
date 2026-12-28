@@ -14,7 +14,7 @@ import {
   Eye,
   EyeOff,
 } from "lucide-react";
-import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { DatePicker, TimePicker } from "@/components/pickers";
 import logo from "@/assets/clinic-logo.png.asset.json";
 import cactus from "@/assets/cactus-full.png.asset.json";
@@ -474,10 +474,39 @@ export function LaserCard() {
     </div>
   );
 }
+/**
+ * Plays the footer entrance every time the footer scrolls into view. The footer itself is watched and
+ * never moves, so a pointer or scroll at its edge cannot set it off again and again.
+ */
+function useFooterEntrance() {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (!("IntersectionObserver" in window)) {
+      el.setAttribute("data-in", "");
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e) return;
+        // In at 15% showing, reset only once it is completely out of sight.
+        if (e.intersectionRatio >= 0.15) el.setAttribute("data-in", "");
+        else if (!e.isIntersecting) el.removeAttribute("data-in");
+      },
+      { threshold: [0, 0.15] },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return ref;
+}
+
 export function Footer() {
   const clinicConfig = useClinic();
+  const ref = useFooterEntrance();
   return (
-    <footer className="site-footer">
+    <footer ref={ref} className="site-footer">
       <img
         className="marble-bg"
         src={marble.url}
@@ -486,7 +515,7 @@ export function Footer() {
         height="1152"
         loading="lazy"
       />
-      <div className="footer-inner reveal">
+      <div className="footer-inner">
         <div className="footer-brand">
           <Logo part="full" width={160} height={136} />
         </div>
