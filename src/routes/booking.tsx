@@ -568,6 +568,11 @@ function Booking() {
             </Link>
           </div>
           {done.emailed && <p className="field-hint">אישור עם קישור לביטול נשלח למייל שלך.</p>}
+          {form.email.trim() && !done.emailed && (
+            <p role="alert" className="notice-warn">
+              התור נשמר, אבל המייל עם האישור לא נשלח. שמרי את הקישור שלמטה.
+            </p>
+          )}
           {form.email.trim() && Date.parse(done.start) - Date.now() > 86400000 && (
             <p className="field-hint">נשלח לך תזכורת במייל 24 שעות לפני התור.</p>
           )}
