@@ -1,13 +1,18 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { CheckCheck, Send, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { cactus } from "@/components/clinic";
 import { Logo } from "@/components/logo";
 import { useAuth } from "@/hooks/use-auth";
 import { useClinic } from "@/hooks/use-clinic";
 import { supabase } from "@/integrations/supabase/client";
-import { reply, startChips, type BotLink, type BotMemory, type BotReply } from "@/lib/bot";
+import {
+  reply,
+  splitReply,
+  startChips,
+  type BotLink,
+  type BotMemory,
+  type BotReply,
+} from "@/lib/bot";
 import { hoursQuery, productsQuery, servicesQuery } from "@/lib/queries";
 import { addDays, dayGreeting, fmtTime, todayIl } from "@/lib/time";
 
@@ -21,6 +26,18 @@ const TYPING_MS = 900;
 // A longer answer takes a little longer to "type".
 const typingTime = (text: string) => Math.min(1700, 500 + text.length * 7);
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+/** The assistant's face: a wink and a smile. */
+const WinkFace = () => (
+  <svg viewBox="0 0 64 64" aria-hidden="true">
+    <circle cx="32" cy="32" r="31" fill="var(--gold-deep)" />
+    <circle cx="22" cy="25" r="4" fill="var(--white)" />
+    <g fill="none" stroke="var(--white)" strokeWidth="4" strokeLinecap="round">
+      <path d="M36 26q6-6 12 0" />
+      <path d="M18 39q14 14 28 0" />
+    </g>
+  </svg>
+);
 
 /** The floating assistant at the side of the site. The conversation is kept only while the page is open. */
 export function SabarinaBot() {
@@ -56,7 +73,7 @@ export function SabarinaBot() {
     await wait(TYPING_MS);
     add({
       mine: false,
-      text: `היי${known ? ` ${known}` : ""}, ${dayGreeting()} 🌸\nאני SABARINA, העוזרת הדיגיטלית של הקליניקה. כיף שבאת! איך אפשר לעזור היום?`,
+      text: `היי${known ? ` ${known}` : ""}, ${dayGreeting()}!\nאני SABARINA, העוזרת הדיגיטלית של הקליניקה. כיף שבאת! איך אפשר לעזור היום?`,
       chips: startChips,
     });
     setBusy(false);
@@ -123,9 +140,17 @@ export function SabarinaBot() {
       await wait(READ_MS);
       read();
       const answer = reply(message, await data, memory.current);
-      await wait(typingTime(answer.text));
       memory.current = answer.memory;
-      add({ mine: false, ...answer });
+      const parts = splitReply(answer.text);
+      for (const [i, part] of parts.entries()) {
+        await wait(typingTime(part));
+        // The buttons come with the last message.
+        add(
+          i < parts.length - 1
+            ? { mine: false, text: part }
+            : { mine: false, ...answer, text: part },
+        );
+      }
     } catch (e) {
       console.error(e);
       read();
@@ -185,7 +210,7 @@ export function SabarinaBot() {
               <small>{busy ? "מקלידה…" : "מחוברת"}</small>
             </span>
             <button type="button" className="bot-close" aria-label="סגירת השיחה" onClick={close}>
-              <X size={20} />
+              סגירה
             </button>
           </header>
           <div className="bot-stripe" aria-hidden="true">
@@ -199,11 +224,7 @@ export function SabarinaBot() {
                   <span className="bot-meta">
                     <bdi>{l.time}</bdi>
                     {l.mine && (
-                      <CheckCheck
-                        size={15}
-                        className={l.read ? "read" : ""}
-                        aria-label={l.read ? "נקרא" : "נשלח"}
-                      />
+                      <span className={l.read ? "read" : ""}>{l.read ? "נקרא" : "נשלח"}</span>
                     )}
                   </span>
                 </p>
@@ -237,8 +258,8 @@ export function SabarinaBot() {
               maxLength={200}
               enterKeyHint="send"
             />
-            <button type="submit" aria-label="שליחה" disabled={!draft.trim() || busy}>
-              <Send size={18} />
+            <button type="submit" disabled={!draft.trim() || busy}>
+              שליחה
             </button>
           </form>
         </section>
@@ -251,7 +272,7 @@ export function SabarinaBot() {
         aria-label={open ? "סגירת השיחה" : "שאלות? SABARINA כאן"}
         onClick={() => (open ? close() : void start())}
       >
-        <img src={cactus.url} alt="" width="60" height="63" />
+        <WinkFace />
         <span aria-hidden="true">היי!</span>
       </button>
     </div>

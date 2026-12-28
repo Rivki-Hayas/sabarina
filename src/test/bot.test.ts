@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { reply, type BotData } from "@/lib/bot";
+import { correct, reply, splitReply, type BotData } from "@/lib/bot";
 import type { Service } from "@/lib/clinic.functions";
 import { zonedToUtc } from "@/lib/time";
 
@@ -99,6 +99,32 @@ describe("site assistant", () => {
     expect(reply("את אמיתית?", data).text).toContain("לא אדם אמיתי");
     expect(reply("תודה רבה", data).chips).toBeUndefined();
     expect(reply("להיות או לא", data).text).not.toContain("איזה כיף שבאת");
+  });
+  it("forgives small slips", () => {
+    expect(correct("שעוה לזר גבת כתובט")).toBe("שעווה לייזר גבות כתובת");
+    expect(reply("כמה עולה עיצוב גבת", data).text).toBe("עיצוב גבות: ₪60");
+    const l = reply("תור ללזר", data).links?.[0];
+    expect(l && "search" in l && l.search).toEqual({ a: "laser", at: "next" });
+  });
+  it("answers two questions in one message", () => {
+    const r = reply("כמה עולה עיצוב גבות ומתי יש תור?", data);
+    expect(r.text).toContain("₪60");
+    expect(slotOf(r)).toBe(at("2026-12-27", 9 * 60));
+    const both = reply("איפה אתן ומה שעות הפתיחה?", data).text;
+    expect(both).toContain("09:00–19:00");
+    expect(both).toContain("הכתובת");
+  });
+  it("sends a long answer as two messages", () => {
+    expect(splitReply("היי")).toEqual(["היי"]);
+    const parts = splitReply(reply("מתי תור לגבות", data).text);
+    expect(parts).toHaveLength(2);
+    expect(splitReply(reply("שעות פתיחה", data).text)[0]).toContain("09:00–19:00");
+  });
+  it("shares in a happy occasion, without emojis", () => {
+    const r = reply("יש לי חתונה, מתי תור?", data);
+    expect(r.text).toContain("מזל טוב");
+    for (const m of ["היי", "תודה", "את אמיתית?", "מתי תור לגבות", "ביי", "מה שלומך"])
+      expect(reply(m, data).text).not.toMatch(/\p{Extended_Pictographic}/u);
   });
   it("leaves health questions to a doctor and the clinic", () => {
     expect(reply("אפשר לעשות לייזר בהריון?", data).text).toContain("רופא");

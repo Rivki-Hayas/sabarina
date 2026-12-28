@@ -78,6 +78,66 @@ function forms(word: string) {
   return out;
 }
 
+/** Words worth recognising also when they are misspelled. */
+const KNOWN = (
+  "מחיר מחירים כתובת טלפון שעות פתיחה פתוחה פתוחים לקבוע קביעת טיפול טיפולי טיפולים " +
+  "מוצר מוצרים לייזר שעווה גבות צהריים ביטול לבטל להתכונן וואטסאפ מחרתיים"
+).split(" ");
+const VARIANTS: Record<string, string> = {
+  לזר: "לייזר",
+  שאווה: "שעווה",
+  גבת: "גבות",
+  גבה: "גבות",
+};
+const squash = (w: string) => w.replace(/ו+/g, "ו").replace(/י+/g, "י");
+/** At most one letter missing, added or replaced. */
+function near(a: string, b: string) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  const skipA = a.length >= b.length ? 1 : 0;
+  const skipB = b.length >= a.length ? 1 : 0;
+  return a.slice(i + skipA) === b.slice(i + skipB);
+}
+/** Forgives small slips: the message with misspelled known words put right. */
+export function correct(message: string, names: string[] = []) {
+  const vocab = [...new Set([...KNOWN, ...names.flatMap((n) => clean(n).split(" "))])];
+  const known = new Set(vocab);
+  const fix = (word: string) => {
+    const bodies = forms(word);
+    if (bodies.some((b) => known.has(b))) return word;
+    for (const body of bodies) {
+      const head = word.slice(0, word.length - body.length);
+      const right =
+        VARIANTS[body] ??
+        vocab.find((v) => v.length > 2 && squash(v) === squash(body)) ??
+        (body.length >= 5 ? vocab.find((v) => v.length >= 5 && near(body, v)) : undefined);
+      if (right) return head + right;
+    }
+    return word;
+  };
+  return clean(message).split(" ").map(fix).join(" ");
+}
+
+/** A long answer is sent as two shorter messages, the way people write. */
+export function splitReply(text: string): string[] {
+  const at = (i: number, skip: number) => [text.slice(0, i).trim(), text.slice(i + skip).trim()];
+  const paragraph = text.indexOf("\n\n");
+  if (paragraph > 0) return at(paragraph, 2);
+  if (text.length <= 90) return [text];
+  const line = text.lastIndexOf("\n");
+  if (line > 0) {
+    // A list stays whole; only a closing sentence after it moves on.
+    const list = text.slice(0, text.indexOf("\n")).endsWith(":");
+    const last = text.slice(line + 1);
+    return list && (last.startsWith("•") || !last.endsWith(".")) ? [text] : at(line, 1);
+  }
+  const ends = [...text.matchAll(/[.!?] /g)].map((m) => m.index + 1);
+  const middle = text.length / 2;
+  const cut = ends.sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle))[0];
+  return cut ? at(cut, 1) : [text];
+}
+
 /** The items whose names share the most words with the message. */
 export function matchByName<T extends { name: string }>(text: string, items: T[]): T[] {
   const said = new Set(clean(text).split(" ").flatMap(forms));
@@ -224,7 +284,7 @@ function slotReply(
     ? `לא מצאתי שעה פנויה במועד שביקשת, אבל יש ל${service.name} ${when}.`
     : after
       ? `בטח, הנה עוד אפשרויות. הקרובה שבהן ${when}.`
-      : `${pick(["בשמחה!", "בכיף!", "יש לי בשבילך!"], memory.turn)} התור הקרוב${part} ל${service.name} הוא ${when} 🌸`;
+      : `${pick(["בשמחה!", "בכיף!", "יש לי בשבילך!"], memory.turn)} התור הקרוב${part} ל${service.name} הוא ${when}.`;
   return {
     text: `${lead}\nלחצי על השעה שנוחה לך ואפתח אותה. התור נקבע רק אחרי שתאשרי.`,
     links,
@@ -246,16 +306,36 @@ function serviceLine(s: Service) {
     .join(" · ");
 }
 
+const EVENT = /חתונה|מתחתנת|אירוסין|שבע ברכות|בר מצווה|בת מצווה|אירוע|שמחה במשפחה/;
 export function reply(message: string, data: BotData, memory: BotMemory = {}): BotReply {
   const answer = respond(message, data, memory);
-  return { ...answer, memory: { ...answer.memory, turn: (memory.turn ?? 0) + 1 } };
+  const t = clean(message);
+  const cheer = EVENT.test(t) && !/בטל|ביטול|לדחות|נדחה/.test(t) ? "מזל טוב, איזו שמחה! " : "";
+  return {
+    ...answer,
+    text: cheer + answer.text,
+    memory: { ...answer.memory, turn: (memory.turn ?? 0) + 1 },
+  };
+}
+
+const PRICE = /מחיר|עולה|עולים|עלות|תשלום|כמה זה|^כמה (?!זמן|דקות)/;
+const DURATION = /כמה זמן|משך|אורך|לוקח|נמשך|דקות/;
+const HOURS = /שעות (ה)?(פתיחה|פעילות|עבודה)|^שעות$|פתוח|סגור|עד איזה שעה|מאיזה שעה|עובד/;
+const ADDRESS = /איפה|כתובת|מיקום|להגיע|ניווט|נמצא(ת)? הקליניקה|איך מגיעים/;
+const BOOKING = /(^| )(ו)?(ל)?תור(ים)?( |$)|פנוי|לקבוע|קביעת|מועד|מתי אפשר|יש מקום|יש שעה|להזמין/;
+function hoursText(data: BotData) {
+  const lines = weeklyHours(data.hours.hours).map((l) => `${l.days}: ${l.hours}`);
+  return `שעות הפעילות:\n${lines.join("\n")}\nבחגים השעות משתנות. בקביעת תור מופיעים רק מועדים פתוחים.`;
 }
 
 function respond(message: string, data: BotData, memory: BotMemory): BotReply {
-  const t = clean(message);
-  const has = (re: RegExp) => re.test(t);
   const services = data.services.filter((s) => s.is_active);
-  const found = matchByName(message, services);
+  const t = correct(
+    message,
+    [...services, ...data.products].map((x) => x.name),
+  );
+  const has = (re: RegExp) => re.test(t);
+  const found = matchByName(t, services);
   const { turn = 0, offer } = memory;
   const keep: BotMemory = {
     turn,
@@ -309,7 +389,7 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
       },
     );
 
-  const wish = parseWish(message, data.now);
+  const wish = parseWish(t, data.now);
   // The answer to "for which treatment?"
   if (memory.waitingForService && named && !has(/כמה|מחיר|עולה/))
     return slotReply(named, { ...memory.waitingForService, ...wish }, data, keep);
@@ -339,17 +419,58 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
     }
   }
 
-  if (has(/כמה זמן|משך|אורך|לוקח|נמשך|דקות/)) {
+  // Two or more questions in one message are answered together.
+  const asks = [PRICE, DURATION, HOURS, ADDRESS, BOOKING].filter(has).length;
+  if (asks > 1) {
+    const parts: string[] = [];
+    const about = found.length ? found : service ? [service] : [];
+    if (has(PRICE)) {
+      const priced = (about.length ? about : services).filter((s) => s.price);
+      if (priced.length)
+        parts.push(priced.map((s) => `${s.name}: ${fmtPrice(s.price!)}`).join("\n"));
+    }
+    if (has(DURATION)) {
+      const timed = about.filter((s) => s.duration_minutes && !isLaser(s.name));
+      if (timed.length)
+        parts.push(timed.map((s) => `${s.name} אורך ${s.duration_minutes} דקות.`).join("\n"));
+    }
+    if (has(HOURS)) parts.push(hoursText(data));
+    if (has(ADDRESS))
+      parts.push(
+        data.clinic.address
+          ? `הכתובת: ${data.clinic.address}`
+          : "הכתובת עוד לא מופיעה באתר, אפשר לקבל אותה מהקליניקה.",
+      );
+    const info = parts.join("\n");
+    if (has(BOOKING) && services.length) {
+      const chosen = named ?? (found.length ? null : service);
+      const next = chosen
+        ? slotReply(chosen, wish, data, keep)
+        : which("ולתור, לאיזה טיפול לבדוק לך?", wish);
+      return { ...next, text: info ? `${info}\n\n${next.text}` : next.text };
+    }
+    if (info) return say(info, { chips: ["מתי תור?"] }, service);
+  }
+
+  if (has(DURATION)) {
     if (!service) return which("על איזה טיפול את שואלת?");
     if (isLaser(service.name))
-      return say("בלייזר אורך התור תלוי באזורים שבוחרים, והוא מוצג בקביעת התור.", {}, service);
+      return say(
+        "בלייזר אורך התור תלוי באזורים שבוחרים, והוא מוצג בקביעת התור.",
+        { chips: ["מתי תור?"] },
+        service,
+      );
     return service.duration_minutes
-      ? say(`${service.name}: ${service.duration_minutes} דקות.`, {}, service)
+      ? say(
+          `${service.name} אורך ${service.duration_minutes} דקות.`,
+          { chips: ["כמה זה עולה?", "מתי תור?"] },
+          service,
+        )
       : unknown();
   }
 
-  const productHits = matchByName(message, data.products);
-  if (has(/מחיר|עולה|עולים|עלות|תשלום|כמה זה|^כמה /)) {
+  const productHits = matchByName(t, data.products);
+  if (has(PRICE)) {
     if (!found.length && productHits.length)
       return say(productHits.map((p) => `${p.name}: ${fmtPrice(p.price)}`).join("\n"), {
         links: [{ label: "למוצרים המומלצים", to: "/", hash: "products" }],
@@ -358,7 +479,11 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
     const priced = list.filter((s) => s.price);
     if (!priced.length) return unknown();
     const prices = priced.map((s) => `${s.name}: ${fmtPrice(s.price!)}`).join("\n");
-    return say(prices, priced.length === 1 ? { chips: ["מתי תור?"] } : {}, service);
+    return say(
+      prices,
+      { chips: priced.length === 1 ? ["מתי תור?", "כמה זמן זה לוקח?"] : ["מתי תור?"] },
+      service,
+    );
   }
 
   if (has(/לייזר/) && has(/הנחיות|הוראות|להתכונן|הכנה|לפני|אחרי/) && !has(/תור/))
@@ -378,21 +503,20 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
   if (section) {
     if (!service) return which("על איזה טיפול את שואלת?");
     const value = service[section[0]]?.trim();
-    if (value) return say(`${service.name}, ${section[1]}:\n${value}`, {}, service);
+    if (value)
+      return say(
+        `${service.name}, ${section[1]}:\n${value}`,
+        { chips: section[0] === "preparation" ? ["אחרי הטיפול", "מתי תור?"] : ["מתי תור?"] },
+        service,
+      );
     if (isLaser(service.name) && section[0] !== "suitable_for")
       return say(laserInstructions.map((x) => `• ${x}`).join("\n"), {}, service);
     return unknown();
   }
 
-  if (has(/שעות (ה)?(פתיחה|פעילות|עבודה)|^שעות$|פתוח|סגור|עד איזה שעה|מאיזה שעה|עובד/)) {
-    const lines = weeklyHours(data.hours.hours).map((l) => `${l.days}: ${l.hours}`);
-    return say(
-      `שעות הפעילות:\n${lines.join("\n")}\nבחגים השעות משתנות. בקביעת תור מופיעים רק מועדים פתוחים.`,
-      { chips: ["מתי תור?"] },
-    );
-  }
+  if (has(HOURS)) return say(hoursText(data), { chips: ["מתי תור?", "איפה הקליניקה?"] });
 
-  if (has(/איפה|כתובת|מיקום|להגיע|ניווט|נמצא(ת)? הקליניקה|איך מגיעים/))
+  if (has(ADDRESS))
     return data.clinic.address
       ? say(`הכתובת: ${data.clinic.address}`, {
           links: [
@@ -433,7 +557,7 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
       : say("רשימת המוצרים תתעדכן באתר בקרוב.");
   }
 
-  if (has(/(^| )(ל)?תור(ים)?( |$)|פנוי|לקבוע|קביעת|מועד|מתי אפשר|יש מקום|יש שעה|להזמין/)) {
+  if (has(BOOKING)) {
     if (!services.length)
       return say("קביעת תורים אונליין תיפתח בקרוב. בינתיים אפשר לדבר עם הקליניקה.", {
         links: contactLinks(data.clinic),
@@ -443,7 +567,7 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
       named ?? (found.length ? null : service) ?? (services.length === 1 ? services[0]! : null);
     return chosen
       ? slotReply(chosen, wish, data, keep)
-      : which(pick(["בשמחה! לאיזה טיפול?", "בכיף 🌸 לאיזה טיפול לבדוק לך?"], turn), wish);
+      : which(pick(["בשמחה! לאיזה טיפול?", "בכיף! לאיזה טיפול לבדוק לך?"], turn), wish);
   }
 
   if (has(/להירשם|הרשמה|חשבון/))
@@ -456,7 +580,7 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
     const s = found[0]!;
     return say([serviceLine(s), s.description?.trim()].filter(Boolean).join("\n"), {
       links: [{ label: "לכל הפרטים", to: "/treatments", search: { t: s.id } }],
-      chips: ["מתי תור?"],
+      chips: ["כמה זה עולה?", "איך להתכונן?", "מתי תור?"],
     });
   }
   if (found.length > 1) return which("יש כמה טיפולים כאלה. על איזה מהם?");
@@ -471,7 +595,7 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
 
   if (has(/מי את|את (אמיתית|רובוט|בוט|בן ?אדם|אנושית)|איך קוראים לך|מה שמך/))
     return say(
-      "אני SABARINA, העוזרת הדיגיטלית של הקליניקה. אני לא אדם אמיתי, אבל אשמח מאוד לעזור 🌸",
+      "אני SABARINA, העוזרת הדיגיטלית של הקליניקה. אני לא אדם אמיתי, אבל אשמח מאוד לעזור.",
       { chips: startChips },
     );
   if (has(/עזרה|תעזרי|לעזור|מה את (יכולה|יודעת)|אפשרויות|לא יודעת/))
@@ -484,26 +608,32 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
       chips: startChips,
     });
   if (has(/מה שלומך|מה נשמע|מה קורה|איך את( |$)/))
-    return say("ברוך ה׳, מצוין! תודה ששאלת 🌸 ומה איתך? במה אוכל לעזור?", {
+    return say("ברוך ה׳, מצוין! תודה ששאלת. ומה איתך? במה אוכל לעזור?", {
       chips: startChips,
     });
   if (has(/^(ברוך השם|ברוך ה|בסדר גמור|הכל טוב|טוב ברוך)/))
     return say("שמחה לשמוע! במה אוכל לעזור?", { chips: startChips });
   if (has(/תודה|תודות/))
-    return say(
-      pick(["בשמחה רבה! אני כאן אם תרצי עוד משהו 🌸", "בכיף! שיהיה לך יום נעים 🌸"], turn),
-    );
+    return say(pick(["בשמחה רבה! אני כאן אם תרצי עוד משהו.", "בכיף! שיהיה לך יום נעים."], turn));
   if (has(/להתראות|ביי|יום טוב|לילה טוב|שבוע טוב|שבת שלום/))
-    return say("להתראות, נשמח לראות אותך 🌸");
+    return say("להתראות, נשמח לראות אותך!");
   if (has(/^(מעולה|אחלה|יופי|מושלם|סבבה|אוקי|בסדר)( |$)/))
     return say("שמחה לעזור! יש עוד משהו שתרצי לדעת?", { chips: startChips });
   if (has(/(^| )(היי|הי|הלו|שלום)( |$)|בוקר טוב|צהריים טובים|ערב טוב/))
+    return say(pick(["היי, איזה כיף שבאת! איך אפשר לעזור?", "שלום וברכה! במה אוכל לעזור?"], turn), {
+      chips: startChips,
+    });
+  if (has(/כואב|כאב|מכאיב/))
     return say(
-      pick(["היי, איזה כיף שבאת! איך אפשר לעזור?", "שלום וברכה 🌸 במה אוכל לעזור?"], turn),
-      {
-        chips: startChips,
-      },
+      "מובן שרוצים לדעת. התחושה משתנה מאשה לאשה ואני לא רוצה להבטיח, אז שווה לשאול בקליניקה. שם יסבירו לך בדיוק מה צפוי.",
+      { links: contactLinks(data.clinic), chips: ["מתי תור?"] },
     );
+  if (has(/פעם ראשונה|חוששת|מתרגשת|לחוצה|מפחדת/))
+    return say(
+      "לגמרי מובן, ואין שום לחץ. אפשר לקרוא בנחת על הטיפולים, ולשאול בקליניקה כל שאלה לפני שקובעים. על איזה טיפול חשבת?",
+      { chips: services.map((s) => s.name) },
+    );
+  if (EVENT.test(t) && services.length) return which("איזה טיפול תרצי לקראת זה?", {});
   if (memory.waitingForService)
     return {
       ...which("לא בטוחה שהבנתי לאיזה טיפול התכוונת. אפשר לבחור מכאן:", memory.waitingForService),
