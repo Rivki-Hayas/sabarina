@@ -143,6 +143,14 @@ describe("site assistant", () => {
     expect(reply("אתן פתוחות מחר?", data).text).toBe("מחר הקליניקה פתוחה 09:00–19:00.");
     expect(reply("פתוח בשבת?", data).text).toContain("סגורה");
   });
+  it("asks when to book, and understands the question back", () => {
+    const chip = "למתי תרצי לקבוע תור?";
+    expect(reply("היי", data).chips?.[0]).toBe(chip);
+    for (const said of [chip, "מתי תור"])
+      expect(reply(said, data).chips).toEqual(["שעווה פנים", "עיצוב גבות", "לייזר"]);
+    const price = reply("כמה עולה עיצוב גבות?", data);
+    expect(slotOf(reply(chip, data, price.memory))).toBe(at("2026-12-27", 9 * 60));
+  });
   it("leaves health questions to a doctor and the clinic", () => {
     expect(reply("אפשר לעשות לייזר בהריון?", data).text).toContain("רופא");
   });

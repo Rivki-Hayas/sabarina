@@ -73,7 +73,8 @@ export type BotReply = {
   memory: BotMemory;
 };
 
-export const startChips = ["מתי תור?", "אילו טיפולים יש?", "שעות פתיחה", "איפה הקליניקה?"];
+const BOOK_CHIP = "למתי תרצי לקבוע תור?";
+export const startChips = [BOOK_CHIP, "אילו טיפולים יש?", "שעות פתיחה", "איפה הקליניקה?"];
 
 const clean = (s: string) =>
   s
@@ -486,12 +487,12 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
     const answer = isLaser(s.name)
       ? say(
           "בלייזר אורך התור תלוי באזורים שבוחרים, והוא מוצג בקביעת התור.",
-          { chips: ["מתי תור?"] },
+          { chips: [BOOK_CHIP] },
           s,
         )
       : say(
           `${s.name} אורך ${s.duration_minutes} דקות.`,
-          { chips: ["כמה זה עולה?", "מתי תור?"] },
+          { chips: ["כמה זה עולה?", BOOK_CHIP] },
           s,
         );
     return { ...answer, memory: { ...answer.memory, topic: "duration" } };
@@ -501,7 +502,7 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
     if (!priced.length) return unknown();
     const answer = say(
       priced.map((s) => `${s.name}: ${fmtPrice(s.price!)}`).join("\n"),
-      { chips: priced.length === 1 ? ["מתי תור?", "כמה זמן זה לוקח?"] : ["מתי תור?"] },
+      { chips: priced.length === 1 ? [BOOK_CHIP, "כמה זמן זה לוקח?"] : [BOOK_CHIP] },
       about,
     );
     return { ...answer, memory: { ...answer.memory, topic: "price" } };
@@ -542,7 +543,7 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
         : which("ולתור, לאיזה טיפול לבדוק לך?", wish);
       return { ...next, text: info ? `${info}\n\n${next.text}` : next.text };
     }
-    if (info) return say(info, { chips: ["מתי תור?"] }, service);
+    if (info) return say(info, { chips: [BOOK_CHIP] }, service);
   }
 
   if (has(DURATION)) return service ? durationOf(service) : which("על איזה טיפול את שואלת?");
@@ -585,7 +586,7 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
     if (value)
       return say(
         `${service.name}, ${section[1]}:\n${value}`,
-        { chips: section[0] === "preparation" ? ["אחרי הטיפול", "מתי תור?"] : ["מתי תור?"] },
+        { chips: section[0] === "preparation" ? ["אחרי הטיפול", BOOK_CHIP] : [BOOK_CHIP] },
         service,
       );
     if (isLaser(service.name) && section[0] !== "suitable_for")
@@ -601,14 +602,14 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
       (wish.weekday === undefined
         ? undefined
         : addDays(today, (wish.weekday - dayOfWeek(today) + 7) % 7));
-    if (!day) return say(hoursText(data), { chips: ["מתי תור?", "איפה הקליניקה?"] });
+    if (!day) return say(hoursText(data), { chips: [BOOK_CHIP, "איפה הקליניקה?"] });
     const { hours, special, closed } = data.hours;
     const open = windowsFor(day, hours, special, closed)
       .map((w) => `${fmtMin(w.start)}–${fmtMin(w.end)}`)
       .join(", ");
     const label = dayLabel(day, data.now);
     return say(open ? `${label} הקליניקה פתוחה ${open}.` : `${label} הקליניקה סגורה.`, {
-      chips: ["מתי תור?", "שעות פתיחה"],
+      chips: [BOOK_CHIP, "שעות פתיחה"],
     });
   }
 
@@ -684,7 +685,7 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
     const s = found[0]!;
     return say([serviceLine(s), s.description?.trim()].filter(Boolean).join("\n"), {
       links: [{ label: "לכל הפרטים", to: "/treatments", search: { t: s.id } }],
-      chips: ["כמה זה עולה?", "איך להתכונן?", "מתי תור?"],
+      chips: ["כמה זה עולה?", "איך להתכונן?", BOOK_CHIP],
     });
   }
   if (found.length > 1) return which("יש כמה טיפולים כאלה. על איזה מהם?");
@@ -693,7 +694,7 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
     return services.length
       ? say(`הטיפולים בקליניקה:\n${services.map((s) => `• ${serviceLine(s)}`).join("\n")}`, {
           links: [{ label: "לעמוד הטיפולים", to: "/treatments", search: {} }],
-          chips: ["מתי תור?"],
+          chips: [BOOK_CHIP],
         })
       : say("רשימת הטיפולים תתעדכן באתר בקרוב.");
 
@@ -732,7 +733,7 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
   if (has(/כואב|כאב|מכאיב/))
     return say(
       "מובן שרוצים לדעת. התחושה משתנה מאשה לאשה ואני לא רוצה להבטיח, אז שווה לשאול בקליניקה. שם יסבירו לך בדיוק מה צפוי.",
-      { links: contactLinks(data.clinic), chips: ["מתי תור?"] },
+      { links: contactLinks(data.clinic), chips: [BOOK_CHIP] },
     );
   if (has(/פעם ראשונה|חוששת|מתרגשת|לחוצה|מפחדת/))
     return say(

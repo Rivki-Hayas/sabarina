@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { cactus } from "@/components/clinic";
 import { Logo } from "@/components/logo";
 import { useAuth } from "@/hooks/use-auth";
 import { useClinic } from "@/hooks/use-clinic";
@@ -26,18 +27,6 @@ const TYPING_MS = 900;
 // A longer answer takes a little longer to "type".
 const typingTime = (text: string) => Math.min(1700, 500 + text.length * 7);
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
-
-/** The assistant's face: a wink and a smile. */
-const WinkFace = () => (
-  <svg viewBox="0 0 64 64" aria-hidden="true">
-    <circle cx="32" cy="32" r="31" fill="var(--gold-deep)" />
-    <circle cx="22" cy="25" r="4" fill="var(--white)" />
-    <g fill="none" stroke="var(--white)" strokeWidth="4" strokeLinecap="round">
-      <path d="M36 26q6-6 12 0" />
-      <path d="M18 39q14 14 28 0" />
-    </g>
-  </svg>
-);
 
 /** The floating assistant at the side of the site. The conversation is kept only while the page is open. */
 export function SabarinaBot() {
@@ -69,13 +58,17 @@ export function SabarinaBot() {
       .split(/\s+/)[0]!;
     // An account named after its role (the manager) is not greeted by that word.
     const known = /^(מנהלת?|admin)$/i.test(name) ? "" : name;
+    const hello = [
+      `היי${known ? ` ${known}` : ""}, ${dayGreeting()}!`,
+      "אני SABARINA, העוזרת הדיגיטלית של הקליניקה. כיף שבאת!",
+      "אפשר לשאול אותי על תורים, טיפולים, מחירים ושעות. איך אפשר לעזור היום?",
+    ];
+    // Busy until the last one arrives, so nothing typed meanwhile lands between them.
     setBusy(true);
-    await wait(TYPING_MS);
-    add({
-      mine: false,
-      text: `היי${known ? ` ${known}` : ""}, ${dayGreeting()}!\nאני SABARINA, העוזרת הדיגיטלית של הקליניקה. כיף שבאת! איך אפשר לעזור היום?`,
-      chips: startChips,
-    });
+    for (const [i, text] of hello.entries()) {
+      await wait(i ? typingTime(text) : TYPING_MS);
+      add({ mine: false, text, ...(i === hello.length - 1 ? { chips: startChips } : {}) });
+    }
     setBusy(false);
   }
   const close = () => {
@@ -89,10 +82,10 @@ export function SabarinaBot() {
   useEffect(() => {
     const el = log.current;
     if (!el) return;
-    // Show a new answer from its first line, also when it is taller than the window.
-    const last = el.querySelector<HTMLElement>(".bot-line:last-of-type");
-    el.scrollTop = last ? last.offsetTop - 12 : el.scrollHeight;
-  }, [lines, open]);
+    // After a question, keep it at the top so the answer is read from its first line.
+    const asked = [...el.querySelectorAll<HTMLElement>(".bot-line.mine")].at(-1);
+    el.scrollTop = asked ? asked.offsetTop - 12 : el.scrollHeight;
+  }, [lines, busy, open]);
   // On a phone the window covers the page, so it steps aside once a page is opened from it.
   useEffect(() => {
     if (window.matchMedia("(max-width: 767px)").matches) setOpen(false);
@@ -253,7 +246,7 @@ export function SabarinaBot() {
               ref={input}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="כתבי כאן, למשל: מתי תור?"
+              placeholder="למתי תרצי לקבוע תור?"
               aria-label="ההודעה שלך"
               maxLength={200}
               enterKeyHint="send"
@@ -272,7 +265,7 @@ export function SabarinaBot() {
         aria-label={open ? "סגירת השיחה" : "שאלות? SABARINA כאן"}
         onClick={() => (open ? close() : void start())}
       >
-        <WinkFace />
+        <img src={cactus.url} alt="" width="60" height="63" />
         <span aria-hidden="true">היי!</span>
       </button>
     </div>
