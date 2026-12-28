@@ -7,6 +7,42 @@ import { useClinic } from "@/hooks/use-clinic";
 import { productsQuery } from "@/lib/queries";
 import { fmtPrice } from "@/lib/time";
 
+// Cards in one run of the strip: wider than any screen, so the loop never shows a gap.
+const RUN = 20;
+
+function Heading() {
+  return (
+    <div className="section-heading reveal">
+      <h2 id="products-title">הסודות הקטנים שלי לעור זוהר</h2>
+      <p>המוצרים שאני הכי אוהבת וממליצה עליהם, מחכים לך בקליניקה</p>
+    </div>
+  );
+}
+
+/** Until the clinic adds products: soft shapes in their place, moving the same way. Nothing to read or press. */
+function ComingProducts() {
+  return (
+    <section className="ticker-section" id="products" aria-labelledby="products-title">
+      <Heading />
+      <div className="ticker coming" aria-hidden="true">
+        <div className="ticker-track" style={{ "--run": `${RUN * 5}s` } as CSSProperties}>
+          {[0, 1].map((copy) => (
+            <ul key={copy} className="ticker-run" aria-hidden={copy === 1 || undefined}>
+              {Array.from({ length: RUN }, (_, i) => (
+                <li key={i}>
+                  <span className="ticker-ghost">
+                    <i />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function ProductsTicker({
   openId,
   onOpen,
@@ -18,20 +54,16 @@ export function ProductsTicker({
 }) {
   const clinic = useClinic();
   const { data: products = [] } = useQuery(productsQuery);
-  if (!products.length) return null;
+  if (!products.length) return <ComingProducts />;
   // One run of the strip has to be wider than any screen, so a short catalogue repeats.
   const run = Array.from(
-    { length: Math.ceil(10 / products.length) * products.length },
+    { length: Math.ceil(RUN / products.length) * products.length },
     (_, i) => products[i % products.length]!,
   );
   const open = products.find((p) => p.id === openId) ?? null;
   return (
     <section className="ticker-section" id="products" aria-labelledby="products-title">
-      <div className="section-heading reveal">
-        <span className="eyebrow">נמכרים בקליניקה</span>
-        <h2 id="products-title">המומלצים שלי</h2>
-        <p>המוצרים שאני ממליצה עליהם, ואפשר לקנות אצלי בקליניקה.</p>
-      </div>
+      <Heading />
       <div className="ticker">
         <div className="ticker-track" style={{ "--run": `${run.length * 5}s` } as CSSProperties}>
           {[0, 1].map((copy) => (

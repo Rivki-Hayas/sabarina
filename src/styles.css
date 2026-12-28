@@ -893,3 +893,15 @@ body>main{flex:1 0 auto}
 .booking .part-tabs{margin:18px 0 20px}
 .booking .times .time-grid{row-gap:14px}
 }
+/* ---- Products: each card floats gently as the strip glides; soft shapes stand in until there are products. ---- */
+.ticker{padding-top:18px}
+.ticker-run li{animation:ticker-float 4.6s ease-in-out infinite alternate}
+.ticker-run li:nth-child(3n+2){animation-delay:-1.7s}.ticker-run li:nth-child(3n){animation-delay:-3.2s}
+@keyframes ticker-float{to{transform:translateY(-9px)}}
+.ticker-ghost{display:grid;place-items:center;width:228px;aspect-ratio:3/4;border-radius:22px;border:1px solid color-mix(in oklab,var(--gold) 26%,transparent);background:linear-gradient(160deg,color-mix(in oklab,var(--gold-light) 30%,transparent),color-mix(in oklab,var(--gold-light) 8%,transparent));box-shadow:var(--float)}
+.ticker-ghost i{width:52%;height:64%;background:color-mix(in oklab,var(--gold) 17%,transparent);border-radius:999px 999px 24px 24px}
+.ticker-run li:nth-child(3n+2) .ticker-ghost i{width:62%;height:50%;border-radius:46% 54% 58% 42%/52% 44% 56% 48%}
+.ticker-run li:nth-child(3n) .ticker-ghost i{width:40%;height:70%;border-radius:18px 18px 30px 30px}
+@media(max-width:767px){.ticker-ghost{width:164px}}
+@media(prefers-reduced-motion:reduce){.ticker-track,.ticker-run li{animation:none}}
+.ticker.coming:hover .ticker-track{animation-play-state:running}
