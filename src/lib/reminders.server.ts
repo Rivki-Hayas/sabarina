@@ -2,7 +2,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { cancelTemplateEmail, sendTemplateEmail } from "@/lib/email-templates/send-email";
 import { listEmailLogs } from "@lovable.dev/email-js";
 import { clinicConfig } from "./clinic-config";
-import { reminderPlan } from "./reminder-plan";
+import { isOldDesign, REDESIGN_LEAD, reminderPlan } from "./reminder-plan";
 import { fmtDate, fmtTime } from "./time";
 
 const DAY = 86_400_000;
@@ -30,9 +30,13 @@ export async function syncReminder(
   const plan = reminderPlan(a, Date.now());
   const wanted = plan?.key ?? null;
   if (a.reminder_key === wanted) return wanted ? "scheduled" : "none";
+  const redesign = !!plan && isOldDesign(a, a.reminder_key);
+  if (redesign && Date.parse(a.start_time) <= Date.now() + REDESIGN_LEAD) return "scheduled";
   try {
     if (a.reminder_key) {
-      await cancelTemplateEmail(a.reminder_key);
+      const { cancelled } = await cancelTemplateEmail(a.reminder_key);
+      // Nothing was taken back (it already left, or is leaving): a second one would be a duplicate.
+      if (redesign && !cancelled) return "scheduled";
       await supabaseAdmin.from("appointments").update({ reminder_key: null }).eq("id", a.id);
     }
     if (!plan) return "none";
@@ -61,10 +65,19 @@ export async function syncReminder(
     const upd = await supabaseAdmin
       .from("appointments")
       .update({ reminder_key: plan.key })
-      .eq("id", a.id);
+      .eq("id", a.id)
+      .eq("status", "confirmed")
+      .eq("start_time", a.start_time)
+      .eq("service_id", a.service_id)
+      .select("id");
     if (upd.error) {
       console.error(upd.error);
       return "failed";
+    }
+    // Cancelled or moved while we were sending: take this one back.
+    if (!upd.data.length) {
+      await cancelTemplateEmail(plan.key);
+      return "none";
     }
     return "scheduled";
   } catch (e) {
@@ -78,28 +91,33 @@ export async function syncReminder(
   }
 }
 
-/** Appointments that should have a held reminder and do not (too far ahead when booked, added by the manager, or a failed attempt). */
+/**
+ * Appointments whose held reminder is not what it should be: missing (too far ahead when booked, added by
+ * the manager, a failed attempt), in the old design, or left over after a cancel or move that did not go through.
+ */
 export async function syncPendingReminders() {
   const now = Date.now();
   const { data, error } = await supabaseAdmin
     .from("appointments")
-    .select("id")
-    .eq("status", "confirmed")
-    .not("customer_email", "is", null)
-    .is("reminder_key", null)
+    .select("id,service_id,customer_email,start_time,status,reminder_key")
     .gt("start_time", new Date(now + DAY).toISOString())
-    .lt("start_time", new Date(now + DAY + HOLD_LIMIT).toISOString())
     .order("start_time")
-    .limit(200);
+    .limit(1000);
   if (error) throw error;
+  const due = data.filter((a) => {
+    const plan = reminderPlan(a, now);
+    if (a.reminder_key === (plan?.key ?? null)) return false;
+    if (!a.reminder_key) return !!plan && plan.sendAt <= now + HOLD_LIMIT;
+    return !plan || !isOldDesign(a, a.reminder_key) || Date.parse(a.start_time) > now + REDESIGN_LEAD;
+  });
   let scheduled = 0,
     failed = 0;
-  for (const row of data) {
+  for (const row of due) {
     const r = await syncReminder(row.id);
     if (r === "scheduled") scheduled++;
     else if (r === "failed") failed++;
   }
-  return { checked: data.length, scheduled, failed };
+  return { checked: due.length, scheduled, failed };
 }
 
 /** The daily job: runs the catch-up and writes down that it ran, so the manager can see it is alive. */

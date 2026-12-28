@@ -1,4 +1,8 @@
 const DAY = 86_400_000;
+/** Raised when the reminder's design changes, so that reminders already held are rendered again. */
+const DESIGN = "v2";
+/** An old-design reminder is replaced only this far ahead, so a failed send still has another daily run. */
+export const REDESIGN_LEAD = 50 * 3_600_000;
 export type ReminderSource = {
   id: string;
   service_id: string;
@@ -15,8 +19,13 @@ export function reminderPlan(
   const sendAt = start - DAY;
   if (a.status !== "confirmed" || !a.customer_email || !(sendAt > now)) return null;
   return {
-    key: `appointment-reminder-${a.id}-${start}-${a.service_id}`,
+    key: `appointment-reminder-${DESIGN}-${a.id}-${start}-${a.service_id}`,
     sendAt,
     email: a.customer_email,
   };
+}
+
+/** True when the held reminder is for exactly this appointment and only its design is old. */
+export function isOldDesign(a: ReminderSource, heldKey: string | null): boolean {
+  return heldKey === `appointment-reminder-${a.id}-${Date.parse(a.start_time)}-${a.service_id}`;
 }
