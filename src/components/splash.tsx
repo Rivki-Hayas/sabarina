@@ -1,6 +1,7 @@
 import { animate } from "motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import logo from "@/assets/clinic-logo.png.asset.json";
+import marble from "@/assets/clinic-marble.webp.asset.json";
 import wordmark from "@/assets/wordmark-full.png.asset.json";
 
 export const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
@@ -59,8 +60,6 @@ export function SplashLogo({ id = "splash" }: { id?: string }) {
     <div className="splash-logo" role="img" aria-label="סברינה, קוסמטיקה פרא רפואית">
       <div className="splash-cactus splash-anim">
         <span className="splash-glow" />
-        <span className="splash-ring splash-anim" />
-        <span className="splash-ring second splash-anim" />
         <svg className="splash-plug" viewBox="0 0 1920 1150" aria-hidden="true">
           <defs>
             <linearGradient
@@ -122,20 +121,13 @@ export function SplashLogo({ id = "splash" }: { id?: string }) {
             height="485"
           />
         ))}
-        {/* A band of light that crosses the letters once they are in place. */}
-        <span
-          className="word-shine"
-          style={{ maskImage: `url(${wordmark.url})`, WebkitMaskImage: `url(${wordmark.url})` }}
-        >
-          <i className="splash-anim" />
-        </span>
       </div>
     </div>
   );
 }
 
 /**
- * Opening screen shown on the first entry to the home page in a visit, about three and a half seconds with its exit. The gold circle floats in with a glow,
+ * Opening screen shown on the first entry to the home page in a visit, about three and a half seconds with its exit. The gold circle floats in,
  * the cactus inside it is drawn line by line, the letters of the name arrive one by one and the
  * tagline word by word; CSS starts all of it at first paint, so it never waits for the app code.
  * Afterwards the logo settles onto the logo of the home screen while the site floats in beneath
@@ -165,9 +157,7 @@ export function Splash() {
         if (skip || !word || !from || !to || !to.width || !from.width) {
           await animate(el, { opacity: 0 }, { duration: 0.2, ease: "easeOut" });
         } else {
-          const fade = el.querySelectorAll(
-            ".splash-bg, .splash-skip, .splash-glow, .splash-ring, .splash-dust, .word-shine",
-          );
+          const fade = el.querySelectorAll(".splash-bg, .splash-skip");
           await Promise.all([
             animate(fade, { opacity: 0 }, { duration: 0.9, ease: "easeInOut" }),
             animate(
@@ -219,19 +209,8 @@ export function Splash() {
   if (gone) return null;
   return (
     <div ref={root} className="splash" onClick={() => void leave(true)}>
-      <div className="splash-bg" />
-      <div className="splash-dust" aria-hidden="true">
-        {Array.from({ length: 18 }, (_, i) => (
-          <span
-            key={i}
-            style={{
-              left: `${(i * 37 + 7) % 100}%`,
-              top: `${(i * 53 + 30) % 90}%`,
-              animationDelay: `${(i % 6) * 180}ms`,
-              scale: `${0.5 + (i % 4) * 0.3}`,
-            }}
-          />
-        ))}
+      <div className="splash-bg">
+        <img className="marble-bg" src={marble.url} alt="" width="1440" height="1152" />
       </div>
       <SplashLogo />
       <button type="button" className="splash-skip">

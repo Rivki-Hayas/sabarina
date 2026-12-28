@@ -669,20 +669,12 @@ html[data-motion]:not([data-splash=on],[data-splash=out]) .hero-logo-wrap{animat
 .late-box{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 14px;padding:10px 14px;border-radius:14px;background:color-mix(in oklab,var(--gold-light) 16%,var(--white));text-align:start}
 .late-box>svg{color:var(--button);flex-shrink:0}
 .late-box p{display:grid;margin:0;line-height:1.4}.late-box strong{font-size:15px;color:var(--ink)}.late-box p span{font-size:13px}
-/* Opening screen: larger, slower, with rings, gold dust and a light over the name. */
-.splash .splash-logo{width:min(84vw,520px,78svh)}
+/* Opening screen: the logo alone on the site background. */
+.splash .splash-logo{width:min(64vw,320px)}
+.splash .splash-glow{display:none}
+.splash .splash-bg{isolation:isolate}
 .splash .splash-cactus{animation-duration:900ms}
 .splash .word-piece{animation-duration:750ms}
-.splash-ring{position:absolute;left:19%;right:19%;top:-7%;aspect-ratio:1;border:1.5px solid var(--gold);border-radius:50%;pointer-events:none;animation:splash-ring 1600ms 500ms cubic-bezier(.22,1,.36,1) both}
-.splash-ring.second{animation-delay:850ms}
-.confirm-logo .splash-ring,.confirm-logo .word-shine{display:none}
-@keyframes splash-ring{0%{opacity:0;transform:scale(.85)}25%{opacity:.8}100%{opacity:0;transform:scale(1.7)}}
-.splash-dust{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.splash-dust span{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(closest-side,var(--gold),transparent);opacity:0;animation:splash-dust 2600ms ease-out both}
-@keyframes splash-dust{30%{opacity:.75}100%{opacity:0;transform:translateY(-90px)}}
-.word-shine{position:absolute;inset:0;overflow:hidden;direction:ltr;mask-size:100% 100%;-webkit-mask-size:100% 100%;pointer-events:none}
-.word-shine i{position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(105deg,transparent,rgb(255 248 224 / .95),transparent);animation:word-shine 900ms 1950ms cubic-bezier(.45,0,.25,1) both}
-@keyframes word-shine{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
 /* Booking: the gold line between the steps flows like the line at the top of the page. */
 .booking-progress-track{height:3px;border-radius:3px}
 .booking-progress-track>span{position:relative;overflow:hidden;border-radius:3px}
