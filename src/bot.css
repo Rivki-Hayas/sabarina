@@ -10,7 +10,7 @@
 .bot-panel::after{content:'';position:absolute;left:-9px;bottom:calc(var(--bot-size) / 2 - 9px);width:10px;height:18px;background:var(--gold);clip-path:polygon(100% 0,0 50%,100% 100%)}
 .bot-head{display:flex;align-items:center;gap:10px;padding:12px 18px 10px;background:var(--white);border-radius:26px 26px 0 0}
 .bot-title{flex:1;display:grid;justify-items:start;gap:3px;line-height:1.2}
-.bot-name{display:block;width:148px;aspect-ratio:1920/310;overflow:hidden}
+.bot-name{display:block;width:108px;aspect-ratio:1920/310;overflow:hidden}
 .bot-name img{display:block;width:100%;height:auto}
 .bot-head small{font-size:12px;color:var(--muted-foreground)}
 .bot-close{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--gold-deep);background:var(--muted)}

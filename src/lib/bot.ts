@@ -13,6 +13,7 @@ import {
   slotsFor,
   todayIl,
   windowsFor,
+  zonedToUtc,
   type Busy,
   type ClosedRow,
   type HoursRow,
@@ -41,8 +42,15 @@ export type BotLink =
   | { label: string; to: "/account" };
 type Part = "morning" | "noon" | "afternoon" | "evening";
 type Wish = { date?: string; weekday?: number; part?: Part };
+/** The times last suggested, so "later", "another day" or "yes" make sense afterwards. */
+type Offer = { serviceId: string; wish: Wish; times: string[]; links: BotLink[] };
 /** What the conversation remembers between messages. */
-export type BotMemory = { serviceId?: string; waitingForService?: Wish };
+export type BotMemory = {
+  serviceId?: string;
+  waitingForService?: Wish;
+  offer?: Offer;
+  turn?: number;
+};
 export type BotReply = {
   text: string;
   links?: BotLink[];
@@ -124,28 +132,38 @@ export function parseWish(text: string, now: number): Wish {
   return wish;
 }
 
-function findSlot(
-  data: BotData,
-  duration: number,
-  wish: Wish,
-): { date: string; slot: Slot } | null {
+type Found = { date: string; slot: Slot };
+/** Up to three choices, the nearest first: two on the first open day if they are far apart, then the next days. */
+function findSlots(data: BotData, duration: number, wish: Wish, after = 0): Found[] {
   const today = todayIl(data.now);
-  for (let i = 0; i <= 60; i++) {
+  const out: Found[] = [];
+  for (let i = 0; i <= 60 && out.length < 3; i++) {
     const date = addDays(today, i);
     if (wish.date && date !== wish.date) continue;
     if (wish.weekday !== undefined && dayOfWeek(date) !== wish.weekday) continue;
     const { hours, special, closed } = data.hours;
-    const slot = slotsFor(
+    const free = slotsFor(
       date,
       duration,
       windowsFor(date, hours, special, closed),
       data.busy ?? [],
       data.now,
-    ).find((s) => !wish.part || inPart(s.minutes, wish.part));
-    if (slot) return { date, slot };
+    ).filter((s) => (!wish.part || inPart(s.minutes, wish.part)) && Date.parse(s.iso) > after);
+    const first = free[0];
+    if (!first) continue;
+    out.push({ date, slot: first });
+    const later = out.length === 1 && free.find((s) => s.minutes >= first.minutes + 120);
+    if (later) out.push({ date, slot: later });
   }
-  return null;
+  return out;
 }
+
+/** "Today" and "tomorrow" as people say them; other days by name. */
+function dayLabel(date: string, now: number) {
+  const today = todayIl(now);
+  return date === today ? "היום" : date === addDays(today, 1) ? "מחר" : fmtDay(date);
+}
+const pick = (options: string[], turn = 0) => options[turn % options.length]!;
 
 const phoneText = (p: string) => `${p.slice(0, 3)}-${p.slice(3)}`;
 function contactLinks(clinic: BotData["clinic"]): BotLink[] {
@@ -161,12 +179,12 @@ function slotReply(
   wish: Wish,
   data: BotData,
   memory: BotMemory,
-): Omit<BotReply, "memory"> & { memory: BotMemory } {
-  const next: BotMemory = { ...memory, serviceId: service.id };
-  delete next.waitingForService;
+  after = 0,
+): BotReply {
+  const next: BotMemory = { serviceId: service.id, turn: memory.turn ?? 0 };
   if (isLaser(service.name))
     return {
-      text: "בלייזר אורך התור תלוי באזורים שבוחרים. אפתח לך את בחירת האזורים (צריך להיות מחוברת לחשבון), ואז תסומן לך השעה הפנויה הקרובה.",
+      text: "איזה כיף! בלייזר אורך התור תלוי באזורים שבוחרים. אפתח לך את בחירת האזורים (צריך להיות מחוברת לחשבון), ואז תסומן לך השעה הפנויה הקרובה.",
       links: [
         { label: "לבחירת אזורים ושעה", to: "/booking", search: { a: service.id, at: "next" } },
       ],
@@ -175,33 +193,46 @@ function slotReply(
   const duration = service.duration_minutes ?? 0;
   if (!data.busy || !duration)
     return {
-      text: "לא הצלחתי לבדוק כרגע את השעות הפנויות. אפשר לראות אותן בעמוד קביעת התור.",
+      text: "אוי, לא הצלחתי לבדוק כרגע את השעות הפנויות. אפשר לראות אותן בעמוד קביעת התור.",
       links: [{ label: "לקביעת תור", to: "/booking", search: { service: service.id, step: 2 } }],
       memory: next,
     };
-  let found = findSlot(data, duration, wish);
-  let lead = "התור הפנוי הקרוב";
   const asked = wish.date !== undefined || wish.weekday !== undefined || wish.part !== undefined;
-  if (!found && asked) {
-    found = findSlot(data, duration, {});
-    lead = "לא מצאתי שעה פנויה במועד שביקשת. הקרוב ביותר שיש";
-  } else if (asked && wish.part) lead = `התור הפנוי הקרוב ${PART_TEXT[wish.part]}`;
-  if (!found)
+  let found = findSlots(data, duration, wish, after);
+  let missed = false;
+  if (!found.length && asked) {
+    found = findSlots(data, duration, {}, after);
+    missed = true;
+  }
+  const first = found[0];
+  if (!first)
     return {
-      text: `כרגע אין תורים פנויים ל${service.name} ב-60 הימים הקרובים. כדאי לדבר עם הקליניקה.`,
+      text: after
+        ? `אלה היו כל המועדים שמצאתי ל${service.name}. אפשר לדבר עם הקליניקה, אולי יתפנה משהו.`
+        : `מצטערת, כרגע אין תורים פנויים ל${service.name} ב-60 הימים הקרובים. כדאי לדבר עם הקליניקה.`,
       links: contactLinks(data.clinic),
       memory: next,
     };
+  const links: BotLink[] = found.map((f) => ({
+    label: `${dayLabel(f.date, data.now)} ב-${fmtTime(f.slot.iso)}`,
+    to: "/booking",
+    search: { service: service.id, step: 2, at: f.slot.iso },
+  }));
+  const when = `${dayLabel(first.date, data.now)} בשעה ${fmtTime(first.slot.iso)}`;
+  const part = wish.part ? ` ${PART_TEXT[wish.part]}` : "";
+  const lead = missed
+    ? `לא מצאתי שעה פנויה במועד שביקשת, אבל יש ל${service.name} ${when}.`
+    : after
+      ? `בטח, הנה עוד אפשרויות. הקרובה שבהן ${when}.`
+      : `${pick(["בשמחה!", "בכיף!", "יש לי בשבילך!"], memory.turn)} התור הקרוב${part} ל${service.name} הוא ${when} 🌸`;
   return {
-    text: `${lead} ל${service.name}:\n${fmtDay(found.date)}, בשעה ${fmtTime(found.slot.iso)}.\nאפתח לך את העמוד עם השעה מסומנת. התור נקבע רק אחרי שתאשרי.`,
-    links: [
-      {
-        label: "לפתוח עם השעה הזו",
-        to: "/booking",
-        search: { service: service.id, step: 2, at: found.slot.iso },
-      },
-    ],
-    memory: next,
+    text: `${lead}\nלחצי על השעה שנוחה לך ואפתח אותה. התור נקבע רק אחרי שתאשרי.`,
+    links,
+    chips: ["יש מאוחר יותר?", "יום אחר"],
+    memory: {
+      ...next,
+      offer: { serviceId: service.id, wish, times: found.map((f) => f.slot.iso), links },
+    },
   };
 }
 
@@ -216,22 +247,43 @@ function serviceLine(s: Service) {
 }
 
 export function reply(message: string, data: BotData, memory: BotMemory = {}): BotReply {
+  const answer = respond(message, data, memory);
+  return { ...answer, memory: { ...answer.memory, turn: (memory.turn ?? 0) + 1 } };
+}
+
+function respond(message: string, data: BotData, memory: BotMemory): BotReply {
   const t = clean(message);
   const has = (re: RegExp) => re.test(t);
   const services = data.services.filter((s) => s.is_active);
   const found = matchByName(message, services);
-  const keep: BotMemory = memory.serviceId ? { serviceId: memory.serviceId } : {};
+  const { turn = 0, offer } = memory;
+  const keep: BotMemory = {
+    turn,
+    ...(memory.serviceId ? { serviceId: memory.serviceId } : {}),
+    ...(offer ? { offer } : {}),
+  };
   const named = found.length === 1 ? found[0]! : null;
   const service = named ?? services.find((s) => s.id === memory.serviceId) ?? null;
   const say = (
     text: string,
     extra: Partial<Pick<BotReply, "links" | "chips">> = {},
     about: Service | null = named,
-  ): BotReply => ({ text, ...extra, memory: about ? { serviceId: about.id } : keep });
+  ): BotReply => ({
+    text,
+    ...extra,
+    memory: about ? { ...keep, serviceId: about.id } : keep,
+  });
   const unknown = () =>
-    say("על זה אין לי מידע באתר, ואני לא רוצה לנחש. הכי טוב לשאול ישירות בקליניקה.", {
-      links: contactLinks(data.clinic),
-    });
+    say(
+      pick(
+        [
+          "שאלה טובה! על זה אין לי מידע באתר, ואני לא רוצה לנחש. בקליניקה ישמחו לענות לך.",
+          "את זה אני עוד לא יודעת, ועדיף שלא אמציא. שווה לשאול ישירות בקליניקה.",
+        ],
+        turn,
+      ),
+      { links: contactLinks(data.clinic), chips: startChips },
+    );
   const which = (question: string, wish?: Wish): BotReply => ({
     text: question,
     chips: (found.length > 1 ? found : services).map((s) => s.name),
@@ -245,7 +297,7 @@ export function reply(message: string, data: BotData, memory: BotMemory = {}): B
     )
   )
     return say(
-      "בשאלות רפואיות או של התאמה אישית אני לא יכולה לייעץ. כדאי לפנות לרופא ולדבר ישירות עם הקליניקה לפני הטיפול.",
+      "חשוב ששאלת. בשאלות רפואיות או של התאמה אישית אני לא יכולה לייעץ, אז כדאי לפנות לרופא ולדבר ישירות עם הקליניקה לפני הטיפול.",
       { links: contactLinks(data.clinic) },
     );
 
@@ -261,6 +313,31 @@ export function reply(message: string, data: BotData, memory: BotMemory = {}): B
   // The answer to "for which treatment?"
   if (memory.waitingForService && named && !has(/כמה|מחיר|עולה/))
     return slotReply(named, { ...memory.waitingForService, ...wish }, data, keep);
+
+  // Carrying on from the times just suggested.
+  if (offer && !has(/כמה|מחיר|עולה|פתוח|פתיחה|כתובת|איפה|טלפון/)) {
+    const last = services.find((s) => s.id === offer.serviceId);
+    if (last && (!named || named.id === last.id)) {
+      const lastTime = Math.max(...offer.times.map((x) => Date.parse(x)));
+      if (has(/יום אחר|תאריך אחר|ביום אחר/)) {
+        const day = todayIl(lastTime);
+        const endOfDay = zonedToUtc(day, 24 * 60).getTime();
+        return slotReply(last, { ...(wish.part ? { part: wish.part } : {}) }, data, keep, endOfDay);
+      }
+      if (has(/מאוחר|עוד (אפשרויות|שעות|שעה|מועד)|יש עוד|שעה אחרת|משהו אחר|לא מתאים|לא נוח/))
+        return slotReply(last, offer.wish, data, keep, lastTime);
+      if (has(/^(כן|בטח|סבבה|אוקי|בסדר|מושלם|מתאים|זה מתאים|יאללה)( |$)/))
+        return say("יופי! לחצי על השעה שבחרת, ואפתח לך את העמוד כשהיא מסומנת.", {
+          links: offer.links,
+        });
+      if (/^לא( תודה)?$/.test(t))
+        return say("בסדר גמור, בלי לחץ. אם תרצי מועד אחר, רק תגידי לי יום או שעה.", {
+          chips: ["יום אחר", "שעות פתיחה"],
+        });
+      if ((wish.date || wish.weekday !== undefined || wish.part) && t.split(" ").length <= 4)
+        return slotReply(last, wish, data, keep);
+    }
+  }
 
   if (has(/כמה זמן|משך|אורך|לוקח|נמשך|דקות/)) {
     if (!service) return which("על איזה טיפול את שואלת?");
@@ -280,7 +357,8 @@ export function reply(message: string, data: BotData, memory: BotMemory = {}): B
     const list = found.length ? found : service ? [service] : services;
     const priced = list.filter((s) => s.price);
     if (!priced.length) return unknown();
-    return say(priced.map((s) => `${s.name}: ${fmtPrice(s.price!)}`).join("\n"), {}, service);
+    const prices = priced.map((s) => `${s.name}: ${fmtPrice(s.price!)}`).join("\n");
+    return say(prices, priced.length === 1 ? { chips: ["מתי תור?"] } : {}, service);
   }
 
   if (has(/לייזר/) && has(/הנחיות|הוראות|להתכונן|הכנה|לפני|אחרי/) && !has(/תור/))
@@ -363,7 +441,9 @@ export function reply(message: string, data: BotData, memory: BotMemory = {}): B
     // A treatment spoken about a moment ago counts, unless this message names others.
     const chosen =
       named ?? (found.length ? null : service) ?? (services.length === 1 ? services[0]! : null);
-    return chosen ? slotReply(chosen, wish, data, keep) : which("בשמחה. לאיזה טיפול?", wish);
+    return chosen
+      ? slotReply(chosen, wish, data, keep)
+      : which(pick(["בשמחה! לאיזה טיפול?", "בכיף 🌸 לאיזה טיפול לבדוק לך?"], turn), wish);
   }
 
   if (has(/להירשם|הרשמה|חשבון/))
@@ -389,10 +469,45 @@ export function reply(message: string, data: BotData, memory: BotMemory = {}): B
         })
       : say("רשימת הטיפולים תתעדכן באתר בקרוב.");
 
-  if (has(/תודה|תודות|מעולה|אחלה/)) return say("בשמחה רבה! אני כאן אם תרצי עוד משהו.");
-  if (has(/להתראות|ביי|יום טוב|לילה טוב/)) return say("להתראות, נשמח לראות אותך.");
-  if (has(/היי|הי|שלום|בוקר טוב|צהריים טובים|ערב טוב|מה נשמע|מה שלומך/))
-    return say("היי, נעים מאוד! איך אפשר לעזור היום?", { chips: startChips });
+  if (has(/מי את|את (אמיתית|רובוט|בוט|בן ?אדם|אנושית)|איך קוראים לך|מה שמך/))
+    return say(
+      "אני SABARINA, העוזרת הדיגיטלית של הקליניקה. אני לא אדם אמיתי, אבל אשמח מאוד לעזור 🌸",
+      { chips: startChips },
+    );
+  if (has(/עזרה|תעזרי|לעזור|מה את (יכולה|יודעת)|אפשרויות|לא יודעת/))
+    return say(
+      "בשמחה! אני יכולה למצוא לך תור פנוי, לספר על הטיפולים והמוצרים, ולתת מחירים, שעות פתיחה וכתובת. מה יעזור לך?",
+      { chips: startChips },
+    );
+  if (has(/לא הבנת|לא הבנתי|לא נכון|לא עונה/))
+    return say("סליחה, אולי לא הבנתי נכון. אפשר לנסח שוב, או לבחור כאן:", {
+      chips: startChips,
+    });
+  if (has(/מה שלומך|מה נשמע|מה קורה|איך את( |$)/))
+    return say("ברוך ה׳, מצוין! תודה ששאלת 🌸 ומה איתך? במה אוכל לעזור?", {
+      chips: startChips,
+    });
+  if (has(/^(ברוך השם|ברוך ה|בסדר גמור|הכל טוב|טוב ברוך)/))
+    return say("שמחה לשמוע! במה אוכל לעזור?", { chips: startChips });
+  if (has(/תודה|תודות/))
+    return say(
+      pick(["בשמחה רבה! אני כאן אם תרצי עוד משהו 🌸", "בכיף! שיהיה לך יום נעים 🌸"], turn),
+    );
+  if (has(/להתראות|ביי|יום טוב|לילה טוב|שבוע טוב|שבת שלום/))
+    return say("להתראות, נשמח לראות אותך 🌸");
+  if (has(/^(מעולה|אחלה|יופי|מושלם|סבבה|אוקי|בסדר)( |$)/))
+    return say("שמחה לעזור! יש עוד משהו שתרצי לדעת?", { chips: startChips });
+  if (has(/(^| )(היי|הי|הלו|שלום)( |$)|בוקר טוב|צהריים טובים|ערב טוב/))
+    return say(
+      pick(["היי, איזה כיף שבאת! איך אפשר לעזור?", "שלום וברכה 🌸 במה אוכל לעזור?"], turn),
+      {
+        chips: startChips,
+      },
+    );
+  if (memory.waitingForService)
+    return {
+      ...which("לא בטוחה שהבנתי לאיזה טיפול התכוונת. אפשר לבחור מכאן:", memory.waitingForService),
+    };
 
   return unknown();
 }

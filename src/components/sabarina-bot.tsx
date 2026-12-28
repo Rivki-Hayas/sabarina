@@ -17,6 +17,8 @@ type Line = { id: number; mine: boolean; time: string; read?: boolean } & Pick<
 // Short pauses, so reading and typing can be seen as in a messaging app.
 const READ_MS = 350;
 const TYPING_MS = 900;
+// A longer answer takes a little longer to "type".
+const typingTime = (text: string) => Math.min(1700, 500 + text.length * 7);
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 /** The floating assistant at the side of the site. The conversation is kept only while the page is open. */
@@ -51,7 +53,7 @@ export function SabarinaBot() {
     await wait(TYPING_MS);
     add({
       mine: false,
-      text: `היי${name ? ` ${name}` : ""}, ${dayGreeting()} :)\nאני SABARINA, העוזרת הדיגיטלית של הקליניקה. איך אפשר לעזור היום?`,
+      text: `היי${name ? ` ${name}` : ""}, ${dayGreeting()} 🌸\nאני SABARINA, העוזרת הדיגיטלית של הקליניקה. כיף שבאת! איך אפשר לעזור היום?`,
       chips: startChips,
     });
     setBusy(false);
@@ -117,8 +119,8 @@ export function SabarinaBot() {
       data.catch(() => {}); // handled by the await below
       await wait(READ_MS);
       read();
-      await wait(TYPING_MS);
       const answer = reply(message, await data, memory.current);
+      await wait(typingTime(answer.text));
       memory.current = answer.memory;
       add({ mine: false, ...answer });
     } catch (e) {

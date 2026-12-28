@@ -85,6 +85,21 @@ describe("site assistant", () => {
     expect(reply("איפה אתן?", data).text).toContain("עוד לא מופיעה באתר");
     expect(reply("יש לכם חניה?", data).text).toContain("אין לי מידע");
   });
+  it("carries on from the times it suggested", () => {
+    const offer = reply("מתי תור לגבות", data);
+    expect(offer.links).toHaveLength(3);
+    const later = reply("יש מאוחר יותר?", data, offer.memory);
+    expect(slotOf(later)! > slotOf(offer)!).toBe(true);
+    expect(slotOf(reply("יום אחר", data, offer.memory))! >= at("2026-12-29", 0)).toBe(true);
+    expect(slotOf(reply("ומה עם מחר בבוקר?", data, offer.memory))).toBe(at("2026-12-28", 9 * 60));
+    expect(reply("כן", data, offer.memory).links).toEqual(offer.links);
+  });
+  it("chats warmly and stays honest about what it is", () => {
+    expect(reply("היי מה שלומך", data).text).toContain("ברוך ה׳");
+    expect(reply("את אמיתית?", data).text).toContain("לא אדם אמיתי");
+    expect(reply("תודה רבה", data).chips).toBeUndefined();
+    expect(reply("להיות או לא", data).text).not.toContain("איזה כיף שבאת");
+  });
   it("leaves health questions to a doctor and the clinic", () => {
     expect(reply("אפשר לעשות לייזר בהריון?", data).text).toContain("רופא");
   });
