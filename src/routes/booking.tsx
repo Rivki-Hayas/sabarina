@@ -134,6 +134,8 @@ function Booking() {
   const [round, setRound] = useState(0);
   const [date, setDate] = useState<string | null>(null);
   const [slot, setSlot] = useState<Slot | null>(null);
+  // The part of the day whose hours are shown; null follows the chosen hour, else the first free one.
+  const [part, setPart] = useState<string | null>(null);
   // Treatment and step live in the address, so the phone back button goes one step back and keeps the choices.
   const router = useRouter();
   const serviceId = services.find((s) => s.id === search.service)?.id ?? null;
@@ -371,6 +373,7 @@ function Booking() {
     const day = wanted ?? days.find((d) => d.slots.length);
     setDate(day?.date ?? null);
     setPage(null);
+    setPart(null);
     setSlot(wanted?.slots.find((s) => s.iso === at) ?? day?.slots[0] ?? null);
     setNotice(!wanted && at !== "next" ? "השעה שהוצעה כבר נתפסה. סימנתי את הקרובה הבאה" : null);
     void navigate({
@@ -386,6 +389,7 @@ function Booking() {
   const pickDate = (d: string) => {
     setDate(d);
     setPage(null);
+    setPart(null);
     setSlot(null);
     setNotice(null);
   };
@@ -621,9 +625,13 @@ function Booking() {
 
   const fullName = profileQ.data?.display_name || String(user?.user_metadata["display_name"] ?? "");
   const firstName = fullName.trim().split(/\s+/)[0];
-  const groups = ["בוקר", "צהריים", "אחר הצהריים"]
-    .map((g) => ({ g, items: daySlots.filter((s) => groupOf(s.minutes) === g) }))
-    .filter((x) => x.items.length);
+  const groups = ["בוקר", "צהריים", "אחר הצהריים"].map((g) => ({
+    g,
+    items: daySlots.filter((s) => groupOf(s.minutes) === g),
+  }));
+  const has = (g: string | null | undefined) => groups.some((x) => x.g === g && x.items.length);
+  const chosenPart = slot ? groupOf(slot.minutes) : null;
+  const shownPart = [part, chosenPart].find(has) ?? groups.find((x) => x.items.length)?.g ?? null;
   const loadingSlots = step === 2 && (busyQ.isPending || !now);
   const lastPage = Math.max(0, Math.ceil(days.length / 7) - 1);
   const shownDay = days.findIndex((d) => d.date === (date ?? nearest?.date));
@@ -879,30 +887,48 @@ function Booking() {
                       <h2>{fmtDay(date)}</h2>
                       {dayQ.isPending ? (
                         <Loading rows={2} />
-                      ) : !groups.length ? (
+                      ) : !shownPart ? (
                         <p>אין שעות פנויות ביום הזה. בחרי יום אחר.</p>
                       ) : (
-                        groups.map(({ g, items }) => (
-                          <div key={g} className="time-group" role="group" aria-label={g}>
-                            <h3>{g}</h3>
-                            <div className="time-grid">
-                              {items.map((s) => (
+                        <>
+                          <div className="part-tabs" role="group" aria-label="חלק היום">
+                            {groups.map(({ g, items }) => (
+                              <button
+                                key={g}
+                                type="button"
+                                disabled={!items.length}
+                                aria-pressed={g === shownPart}
+                                onClick={() => setPart(g)}
+                              >
+                                <span>{g}</span>
+                                {slot && g === chosenPart && (
+                                  <small>
+                                    נבחרה <bdi>{fmtTime(slot.iso)}</bdi>
+                                  </small>
+                                )}
+                              </button>
+                            ))}
+                          </div>
+                          <div className="time-grid" role="group" aria-label={shownPart}>
+                            {groups
+                              .find((x) => x.g === shownPart)
+                              ?.items.map((s) => (
                                 <button
                                   key={s.iso}
                                   aria-pressed={slot?.iso === s.iso}
                                   className={slot?.iso === s.iso ? "selected" : ""}
                                   onClick={() => {
                                     setSlot(s);
+                                    setPart(shownPart);
                                     setNotice(null);
                                   }}
                                 >
-                                  <Check className="selection-mark" size={12} aria-hidden="true" />
+                                  <Check className="selection-mark" size={14} aria-hidden="true" />
                                   <bdi>{fmtTime(s.iso)}</bdi>
                                 </button>
                               ))}
-                            </div>
                           </div>
-                        ))
+                        </>
                       )}
                     </div>
                   )}
