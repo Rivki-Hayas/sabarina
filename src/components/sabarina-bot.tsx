@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Send, X } from "lucide-react";
+import { CheckCheck, Send, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { cactus } from "@/components/clinic";
 import { useAuth } from "@/hooks/use-auth";
@@ -8,9 +8,16 @@ import { useClinic } from "@/hooks/use-clinic";
 import { supabase } from "@/integrations/supabase/client";
 import { reply, startChips, type BotLink, type BotMemory, type BotReply } from "@/lib/bot";
 import { hoursQuery, productsQuery, servicesQuery } from "@/lib/queries";
-import { addDays, dayGreeting, todayIl } from "@/lib/time";
+import { addDays, dayGreeting, fmtTime, todayIl } from "@/lib/time";
 
-type Line = { id: number; mine: boolean } & Pick<BotReply, "text" | "links" | "chips">;
+type Line = { id: number; mine: boolean; time: string; read?: boolean } & Pick<
+  BotReply,
+  "text" | "links" | "chips"
+>;
+// Short pauses, so reading and typing can be seen as in a messaging app.
+const READ_MS = 350;
+const TYPING_MS = 900;
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 /** The floating assistant at the side of the site. The conversation is kept only while the page is open. */
 export function SabarinaBot() {
@@ -20,6 +27,7 @@ export function SabarinaBot() {
   const [busy, setBusy] = useState(false);
   const memory = useRef<BotMemory>({});
   const nextId = useRef(0);
+  const greeted = useRef(false);
   const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -28,22 +36,26 @@ export function SabarinaBot() {
   const { user } = useAuth();
   const href = useRouterState({ select: (s) => s.location.href });
 
-  const add = (line: Omit<Line, "id">) => {
+  const add = (line: Omit<Line, "id" | "time">) => {
     const id = nextId.current++;
-    setLines((all) => [...all, { id, ...line }]);
+    setLines((all) => [...all, { id, time: fmtTime(Date.now()), ...line }]);
   };
-  const start = () => {
+  async function start() {
     setOpen(true);
-    if (lines.length || nextId.current) return;
+    if (greeted.current) return;
+    greeted.current = true;
     const name = String(user?.user_metadata["display_name"] ?? "")
       .trim()
       .split(/\s+/)[0];
+    setBusy(true);
+    await wait(TYPING_MS);
     add({
       mine: false,
       text: `היי${name ? ` ${name}` : ""}, ${dayGreeting()} :)\nאני SABARINA, העוזרת הדיגיטלית של הקליניקה. איך אפשר לעזור היום?`,
       chips: startChips,
     });
-  };
+    setBusy(false);
+  }
   const close = () => {
     setOpen(false);
     toggle.current?.focus();
@@ -98,12 +110,20 @@ export function SabarinaBot() {
     setDraft("");
     add({ mine: true, text: message });
     setBusy(true);
+    const read = () =>
+      setLines((all) => all.map((l) => (l.mine && !l.read ? { ...l, read: true } : l)));
     try {
-      const answer = reply(message, await load(), memory.current);
+      const data = load();
+      data.catch(() => {}); // handled by the await below
+      await wait(READ_MS);
+      read();
+      await wait(TYPING_MS);
+      const answer = reply(message, await data, memory.current);
       memory.current = answer.memory;
       add({ mine: false, ...answer });
     } catch (e) {
       console.error(e);
+      read();
       add({
         mine: false,
         text: "לא הצלחתי לטעון את המידע כרגע. אפשר לנסות שוב בעוד רגע, או להתקשר לקליניקה.",
@@ -153,20 +173,35 @@ export function SabarinaBot() {
         >
           <header className="bot-head">
             <span className="bot-face" aria-hidden="true">
-              <img src={cactus.url} alt="" width="30" height="31" />
+              <img src={cactus.url} alt="" width="42" height="44" />
             </span>
             <span>
               <strong dir="ltr">SABARINA</strong>
-              <small>העוזרת הדיגיטלית</small>
+              <small>{busy ? "מקלידה…" : "מחוברת"}</small>
             </span>
             <button type="button" className="bot-close" aria-label="סגירת השיחה" onClick={close}>
               <X size={20} />
             </button>
           </header>
+          <div className="bot-stripe" aria-hidden="true">
+            <span />
+          </div>
           <div className="bot-log" ref={log} aria-live="polite">
             {lines.map((l, i) => (
               <div key={l.id} className={`bot-line ${l.mine ? "mine" : ""}`}>
-                <p>{l.text}</p>
+                <p>
+                  {l.text}
+                  <span className="bot-meta">
+                    <bdi>{l.time}</bdi>
+                    {l.mine && (
+                      <CheckCheck
+                        size={15}
+                        className={l.read ? "read" : ""}
+                        aria-label={l.read ? "נקרא" : "נשלח"}
+                      />
+                    )}
+                  </span>
+                </p>
                 {l.links && <div className="bot-links">{l.links.map(link)}</div>}
                 {l.chips && i === lines.length - 1 && (
                   <div className="bot-chips">
@@ -209,9 +244,9 @@ export function SabarinaBot() {
         className={`bot-toggle ${open ? "is-open" : ""}`}
         aria-expanded={open}
         aria-label={open ? "סגירת השיחה" : "שאלות? SABARINA כאן"}
-        onClick={() => (open ? close() : start())}
+        onClick={() => (open ? close() : void start())}
       >
-        <img src={cactus.url} alt="" width="40" height="42" />
+        <img src={cactus.url} alt="" width="60" height="63" />
         <span aria-hidden="true">היי!</span>
       </button>
     </div>

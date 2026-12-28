@@ -1,38 +1,50 @@
-/* SABARINA, the floating assistant. Sits at the left side, above the phone navigation. */
-.bot{--bot-bottom:22px;position:fixed;left:18px;bottom:var(--bot-bottom);z-index:45;direction:rtl}
-.bot-toggle{position:relative;width:66px;height:66px;border-radius:50%;background:var(--white);border:2px solid var(--gold);box-shadow:0 10px 28px oklch(0.45 0.06 80 / 28%);display:grid;place-items:center;animation:bot-float 2.4s ease-in-out 1s 4}
-.bot-toggle img{width:40px;height:42px;object-fit:contain}
-.bot-toggle:hover{transform:scale(1.06)}
-.bot-toggle span{position:absolute;top:-8px;left:-6px;background:var(--gold-deep);color:var(--white);font-size:13px;font-weight:700;line-height:1;padding:6px 9px;border-radius:12px 12px 12px 2px}
+/* SABARINA, the floating assistant: a messaging-app window that pops out of its icon. */
+.bot{--bot-bottom:22px;--bot-size:64px;position:fixed;left:18px;bottom:var(--bot-bottom);z-index:45;direction:rtl}
+.bot-toggle{position:relative;width:var(--bot-size);height:var(--bot-size);border-radius:50%;display:grid;place-items:center;filter:drop-shadow(0 8px 14px oklch(0.45 0.08 80 / 38%));animation:bot-float 2.4s ease-in-out 1s 4}
+.bot-toggle img{width:100%;height:100%;object-fit:contain;transform:scale(1.04)}
+.bot-toggle:hover{transform:scale(1.07)}
+.bot-toggle span{position:absolute;top:-10px;left:-6px;background:var(--white);color:var(--gold-deep);border:1px solid var(--gold);font-size:13px;font-weight:800;line-height:1;padding:5px 9px;border-radius:12px 12px 12px 2px}
 .bot-toggle.is-open{animation:none}.bot-toggle.is-open span{display:none}
-.bot-panel{position:absolute;left:0;bottom:80px;width:min(370px,calc(100vw - 36px));height:min(540px,calc(100dvh - var(--bot-bottom) - 100px));display:flex;flex-direction:column;background:var(--white);border:1px solid var(--gold);border-radius:20px;overflow:hidden;box-shadow:0 24px 60px oklch(0.4 0.04 80 / 24%);animation:bot-in 280ms ease-out}
-.bot-head{display:flex;align-items:center;gap:11px;padding:12px 14px;background:var(--cream);border-bottom:1px solid var(--border)}
+/* Beside the icon and level with it; as tall as the conversation needs, up to a limit. */
+.bot-panel{position:absolute;left:calc(var(--bot-size) + 14px);bottom:0;width:min(350px,calc(100vw - var(--bot-size) - 50px));max-height:min(430px,calc(100dvh - var(--bot-bottom) - 20px));display:flex;flex-direction:column;background:var(--white);border-radius:18px;box-shadow:0 22px 55px oklch(0.35 0.05 80 / 30%),0 0 0 1px var(--gold);transform-origin:bottom left;animation:bot-pop 420ms cubic-bezier(.34,1.56,.64,1)}
+.bot-panel::after{content:'';position:absolute;left:-9px;bottom:calc(var(--bot-size) / 2 - 9px);width:10px;height:18px;background:var(--gold);clip-path:polygon(100% 0,0 50%,100% 100%)}
+.bot-head{display:flex;align-items:center;gap:10px;padding:8px 10px;background:linear-gradient(120deg,var(--gold-deep),var(--gold));border-radius:18px 18px 0 0;color:var(--white)}
 .bot-head>span:nth-child(2){display:grid;line-height:1.2;flex:1;text-align:start}
-.bot-head strong{font-size:17px;letter-spacing:2px;color:var(--gold-deep);text-align:right}
-.bot-head small{font-size:13px;color:var(--muted-foreground)}
-.bot-face{width:44px;height:44px;border-radius:50%;background:var(--white);border:1px solid var(--gold);display:grid;place-items:center}
-.bot-face img{width:30px;height:31px;object-fit:contain}
-.bot-close{width:44px;height:44px;display:grid;place-items:center;color:var(--gold-deep)}
-.bot-log{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--muted)}
-.bot-line{align-self:flex-start;max-width:88%;display:grid;gap:8px;justify-items:start;animation:bot-in 240ms ease-out}
-.bot-line p{white-space:pre-line;overflow-wrap:anywhere;font-size:15.5px;line-height:1.55;color:var(--ink);background:var(--white);border:1px solid var(--border);border-radius:16px 4px 16px 16px;padding:10px 13px}
+.bot-head strong{font-size:16px;letter-spacing:2px;text-align:right}
+.bot-head small{font-size:12.5px;opacity:.92}
+.bot-face{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 1.5px oklch(1 0 0 / 70%);overflow:hidden}
+.bot-face img{width:100%;height:100%;object-fit:contain;transform:scale(1.04)}
+.bot-close{width:40px;height:40px;display:grid;place-items:center;color:var(--white)}
+.bot-stripe{height:3px;flex-shrink:0;overflow:hidden;background:var(--gold-deep);direction:ltr}
+.bot-stripe span{display:block;width:45%;height:100%;background:linear-gradient(90deg,transparent,#f6dc8f 35%,#fffbe8 50%,#f6dc8f 65%,transparent);animation:bot-shine 2.2s linear infinite}
+.bot-log{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:12px 14px;display:flex;flex-direction:column;gap:8px;background-color:oklch(0.945 0.018 80);background-image:radial-gradient(oklch(0.72 0.05 80 / 22%) 1.2px,transparent 1.3px);background-size:18px 18px}
+.bot-line{align-self:flex-start;max-width:88%;flex-shrink:0;display:grid;gap:6px;justify-items:start;animation:bot-in 240ms ease-out}
+.bot-line p{position:relative;white-space:pre-line;overflow-wrap:anywhere;font-size:15px;line-height:1.5;color:var(--ink);background:var(--white);border-radius:12px 0 12px 12px;padding:7px 11px 5px;box-shadow:0 1px 2px oklch(0.4 0.03 80 / 18%)}
+.bot-line p::before{content:'';position:absolute;top:0;right:-7px;width:8px;height:10px;background:inherit;clip-path:polygon(0 0,100% 0,0 100%)}
 .bot-line.mine{align-self:flex-end;justify-items:end}
-.bot-line.mine p{background:var(--gold-deep);border-color:var(--gold-deep);color:var(--white);border-radius:4px 16px 16px 16px}
-.bot-links,.bot-chips{display:flex;flex-wrap:wrap;gap:7px}
-.bot-link,.bot-chips button{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:99px;font-size:14px;font-weight:700;border:1px solid var(--gold-deep)}
+.bot-line.mine p{background:oklch(0.925 0.065 88);border-radius:0 12px 12px 12px}
+.bot-line.mine p::before{right:auto;left:-7px;clip-path:polygon(0 0,100% 0,100% 100%)}
+.bot-meta{display:flex;justify-content:flex-end;align-items:center;gap:3px;margin-inline-start:14px;font-size:11px;line-height:1.3;color:var(--muted-foreground)}
+.bot-meta svg{color:oklch(0.65 0.01 80)}.bot-meta svg.read{color:#2e9bdc}
+.bot-links,.bot-chips{display:flex;flex-wrap:wrap;gap:6px}
+.bot-link,.bot-chips button{display:inline-flex;align-items:center;min-height:36px;padding:5px 13px;border-radius:99px;font-size:14px;font-weight:700;box-shadow:0 1px 3px oklch(0.4 0.03 80 / 20%)}
 .bot-link{background:var(--gold-deep);color:var(--white)}
 .bot-chips button{background:var(--white);color:var(--gold-deep)}
 .bot-chips button:hover{background:var(--cream)}
-.bot-typing{align-self:flex-start;display:flex;gap:5px;padding:12px 14px;background:var(--white);border:1px solid var(--border);border-radius:16px}
-.bot-typing span{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:bot-dot 1s ease-in-out infinite}
+.bot-typing{align-self:flex-start;flex-shrink:0;display:flex;gap:5px;padding:12px 14px;background:var(--white);border-radius:12px 0 12px 12px;box-shadow:0 1px 2px oklch(0.4 0.03 80 / 18%)}
+.bot-typing span{width:8px;height:8px;border-radius:50%;background:oklch(0.62 0.03 80);animation:bot-dot 1s ease-in-out infinite}
 .bot-typing span:nth-child(2){animation-delay:.15s}.bot-typing span:nth-child(3){animation-delay:.3s}
-.bot-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--border);background:var(--white)}
-.bot-form input{flex:1;min-width:0;min-height:44px;padding:8px 14px;border:1px solid var(--border);border-radius:99px;font:inherit;font-size:16px;color:var(--ink);background:var(--white)}
-.bot-form button{width:44px;height:44px;flex-shrink:0;border-radius:50%;background:var(--gold-deep);color:var(--white);display:grid;place-items:center}
+.bot-form{display:flex;gap:7px;padding:8px;background:oklch(0.975 0.008 80);border-radius:0 0 18px 18px}
+.bot-form input{flex:1;min-width:0;min-height:40px;padding:6px 14px;border:1px solid var(--border);border-radius:99px;font:inherit;font-size:16px;color:var(--ink);background:var(--white)}
+.bot-form button{width:40px;height:40px;flex-shrink:0;border-radius:50%;background:var(--gold-deep);color:var(--white);display:grid;place-items:center}
 .bot-form button svg{transform:scaleX(-1)}
 .bot-form button:disabled{opacity:.45;cursor:default}
 @keyframes bot-float{50%{translate:0 -6px}}
-@keyframes bot-in{from{opacity:0;transform:translateY(10px)}}
-@keyframes bot-dot{50%{opacity:.3;transform:translateY(-3px)}}
-@media(max-width:767px){.bot{--bot-bottom:calc(88px + env(safe-area-inset-bottom));left:12px}.bot-toggle{width:56px;height:56px}.bot-toggle img{width:34px;height:36px}.bot-panel{bottom:66px;width:calc(100vw - 24px);height:min(520px,calc(100dvh - var(--bot-bottom) - 86px))}}
+@keyframes bot-pop{from{opacity:0;transform:scale(.15)}}
+@keyframes bot-shine{from{transform:translateX(-100%)}to{transform:translateX(225%)}}
+@keyframes bot-in{from{opacity:0;transform:translateY(8px)}}
+@keyframes bot-dot{50%{opacity:.35;transform:translateY(-4px)}}
+/* A phone is too narrow for a window beside the icon: it pops out above it instead. */
+@media(max-width:767px){.bot{--bot-bottom:calc(88px + env(safe-area-inset-bottom));--bot-size:56px;left:12px}.bot-panel{left:0;bottom:calc(var(--bot-size) + 12px);width:min(350px,calc(100vw - 24px));max-height:min(410px,calc(100dvh - var(--bot-bottom) - var(--bot-size) - 24px))}.bot-panel::after{left:calc(var(--bot-size) / 2 - 9px);bottom:-9px;width:18px;height:10px;clip-path:polygon(0 0,100% 0,50% 100%)}}
 @media print{.bot{display:none}}
+.bot-form input:focus-visible{outline:2px solid var(--gold);outline-offset:0}
