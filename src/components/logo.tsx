@@ -23,6 +23,27 @@ function copyAsWords(e: ClipboardEvent<SVGSVGElement>) {
 
 type Part = "full" | "wordmark" | "name" | "symbol";
 
+/**
+ * Widens each letter's box to meet its neighbours halfway, so a marked word is one unbroken band.
+ * The letters are see-through, so only the highlight is affected.
+ */
+function joined(letters: [string, number, number][]): [string, number, number][] {
+  const order = [...letters].sort((a, b) => a[1] - b[1]);
+  const edges = order.map(([, x], i) => {
+    const left = order[i - 1];
+    return left ? (left[1] + left[2] + x) / 2 : x;
+  });
+  const last = order[order.length - 1];
+  edges.push(last ? last[1] + last[2] : 0);
+  return letters.map((l) => {
+    const i = order.indexOf(l);
+    // Two units of overlap hide the hairline between neighbouring boxes.
+    return [l[0], edges[i] ?? l[1], (edges[i + 1] ?? l[1]) - (edges[i] ?? l[1]) + 2];
+  });
+}
+const NAME = joined(NAME_LETTERS);
+const TAGLINE = joined(TAGLINE_LETTERS);
+
 const HEIGHT: Record<Part, number> = { full: 1635, wordmark: 485, name: 310, symbol: 1635 };
 
 export function Logo({
@@ -83,15 +104,14 @@ export function Logo({
       {(part === "full" || part === "symbol") && <path d={DISC_PATH} fill={`url(#${id}-disc)`} />}
       {letters && (
         <g transform={part === "full" ? "translate(0 1150)" : undefined}>
-          {paint && <path d={LETTERING_PATH} fill={`url(#${id}-ink)`} />}
           {text && (
             <>
-              {NAME_LETTERS.map(([letter, x, w], i) => (
+              {NAME.map(([letter, x, w], i) => (
                 <text
                   key={i}
                   x={x}
                   y="271"
-                  fontSize="360"
+                  fontSize="255"
                   textLength={w}
                   lengthAdjust="spacingAndGlyphs"
                 >
@@ -102,7 +122,7 @@ export function Logo({
                 <text
                   x="1849"
                   y="271"
-                  fontSize="360"
+                  fontSize="255"
                   textLength={1}
                   lengthAdjust="spacingAndGlyphs"
                 >
@@ -110,12 +130,12 @@ export function Logo({
                 </text>
               )}
               {part !== "name" &&
-                TAGLINE_LETTERS.map(([letter, x, w], i) => (
+                TAGLINE.map(([letter, x, w], i) => (
                   <text
                     key={i}
                     x={x}
                     y="406"
-                    fontSize="90"
+                    fontSize="60"
                     textLength={w}
                     lengthAdjust="spacingAndGlyphs"
                   >
@@ -124,6 +144,8 @@ export function Logo({
                 ))}
             </>
           )}
+          {/* Drawn after the text, so the highlight of a marked letter sits behind it. */}
+          {paint && <path d={LETTERING_PATH} fill={`url(#${id}-ink)`} />}
         </g>
       )}
     </svg>

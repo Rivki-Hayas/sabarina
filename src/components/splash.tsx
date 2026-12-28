@@ -110,6 +110,8 @@ export function SplashLogo({ id = "splash" }: { id?: string }) {
         <Logo part="symbol" label="" />
       </div>
       <div className="splash-word">
+        {/* Under the pieces, so the highlight of a marked letter sits behind the drawing. */}
+        <Logo className="word-text" label="" paint={false} />
         {PIECES.map((p) => (
           <span
             key={p.key}
@@ -119,7 +121,6 @@ export function SplashLogo({ id = "splash" }: { id?: string }) {
             <Logo label="" text={false} />
           </span>
         ))}
-        <Logo className="word-text" label="" paint={false} />
       </div>
     </div>
   );

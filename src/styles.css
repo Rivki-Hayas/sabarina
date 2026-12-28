@@ -163,7 +163,9 @@ body {font-family:var(--font-main);font-size:17px;line-height:1.6}button,a,input
 .site-header{height:104px;background:var(--white);border-bottom:1px solid var(--border);position:relative}.header-inner{max-width:1120px;margin:auto;height:100%;display:flex;align-items:center;justify-content:space-between;gap:36px;padding:0 28px}:where(.logo-svg){display:block;height:auto;max-width:100%;direction:ltr}
 /* The see-through letters over the drawn logo: marked like any text. */
 .logo-svg text{fill:transparent;cursor:text;-webkit-user-select:text;user-select:text}
-.logo-svg text::selection{fill:transparent;background:rgb(30 110 230 / .3)}
+.logo-svg path{pointer-events:none}
+.logo-svg text::selection{fill:transparent;background:color-mix(in oklab,var(--gold-light) 48%,var(--white))}
+.splash-word .word-piece{pointer-events:none}
 a:has(>.logo-svg){-webkit-user-drag:none}
 /* The footer tilts in as it appears; without this it widens the page until then. */
 .site-footer{overflow-x:clip}
