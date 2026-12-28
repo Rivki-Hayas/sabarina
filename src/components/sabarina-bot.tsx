@@ -196,6 +196,8 @@ export function SabarinaBot() {
         key={l.label}
         className="bot-link"
         to={l.to}
+        // The window would cover the booking page: close it, the conversation is kept.
+        {...(l.to === "/booking" ? { onClick: () => setOpen(false) } : {})}
         search={"search" in l ? l.search : {}}
         {...("hash" in l ? { hash: l.hash } : {})}
       >
