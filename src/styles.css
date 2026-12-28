@@ -702,7 +702,8 @@ html[data-motion]:not([data-splash=on],[data-splash=out]) .hero-logo-wrap{animat
 .back-to-days{display:inline-flex;align-items:center;gap:4px;margin-bottom:6px}
 .booking .times{margin-top:0;padding-bottom:6px}
 .booking .times .time-group{margin-top:10px}.booking .times .time-group h3{margin-bottom:6px}
-.booking .times .time-grid{gap:8px}.booking .times .time-grid button{width:84px;min-height:40px}
+.booking .times .time-grid{gap:7px}.booking .times .time-grid button{width:74px;min-height:36px;padding-inline:6px}
+.booking .times h2{font-size:19px}.booking .times .time-group{margin-top:8px}.booking .times .time-group h3{margin-bottom:4px}
 }
 @media(min-width:1024px){
 .booking .booking-card.step-1 .booking-progress,.booking .booking-card.step-1 .service-cards.featured,.booking .booking-card.step-1 .service-cards.compact{max-width:1080px}
@@ -748,14 +749,27 @@ button.day-stat{transition:translate 320ms var(--ease-soft),box-shadow 320ms var
 }
 @media(max-width:767px){.day-stats{gap:8px}.day-stat{width:calc(50% - 4px);gap:8px;padding:8px}.day-stat b{flex-basis:38px;height:38px;font-size:19px}.day-stat strong{font-size:14px}.day-stat small{font-size:11.5px}.diary-bar .cal-period h2{font-size:16px}}
 
-/* Tablet and computer: everything at 80%, like zooming the browser out. Phones keep their size.
+/* Tablet and computer: everything at 90%, like zooming the browser out. Phones keep their size.
    Screen-height units are zoomed too, so they are written as calc(.../var(--z)). */
-@media screen and (min-width:768px){:root{--z:.8}html{zoom:.8}}
+@media screen and (min-width:768px){:root{--z:.9}html{zoom:.9}}
 /* Menus and pickers measure the screen to place themselves. Their positioning box is kept at the screen's own
-   scale and the 80% is applied inside it, so they open under their field whatever the positioning library knows about zoom. */
+   scale and the site's scale is applied inside it, so they open under their field whatever the positioning library knows about zoom. */
 @media screen and (min-width:768px){
 [data-radix-popper-content-wrapper]{zoom:calc(1 / var(--z))}
 [data-radix-popper-content-wrapper]>*{zoom:var(--z)}
 .dd-content{min-width:calc(var(--radix-select-trigger-width) / var(--z));max-height:min(320px,calc(var(--radix-select-content-available-height) / var(--z)))}
 .dd-content.dd-cal{max-height:none}
+}
+
+/* The footer always reaches the bottom of the window, on short pages too. */
+body{display:flex;flex-direction:column;min-height:calc(100dvh / var(--z,1))}
+body>main{flex:1 0 auto}
+/* The confirmation shares the footer's marble, so a white strip keeps the two apart. */
+.confirm-wrap{margin-bottom:28px}
+@media(min-width:768px){
+.page-wrap.booking{padding-top:40px;padding-bottom:48px}
+.booking .booking-card.step-2{max-width:880px}
+.booking .booking-card.step-2 .booking-step>div.when{max-width:none}.booking .when-days,.booking .when>.areas-line{max-width:640px;margin-inline:auto}
+.booking .times{position:relative}.booking .back-to-days{position:absolute;inset-inline-start:0;top:0;margin:0}
+.confirm-wrap{margin-bottom:44px}
 }
