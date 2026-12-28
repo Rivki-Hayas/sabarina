@@ -126,6 +126,23 @@ describe("site assistant", () => {
     for (const m of ["היי", "תודה", "את אמיתית?", "מתי תור לגבות", "ביי", "מה שלומך"])
       expect(reply(m, data).text).not.toMatch(/\p{Extended_Pictographic}/u);
   });
+  it("understands dates, hours and next week", () => {
+    expect(slotOf(reply("תור לגבות ב-30.12 בשעה 17:00", data))).toBe(at("2026-12-30", 17 * 60));
+    expect(slotOf(reply("יש תור לגבות מחר אחרי 4?", data))).toBe(at("2026-12-28", 16 * 60));
+    expect(slotOf(reply("תור לגבות בשבוע הבא", data))).toBe(at("2027-01-03", 9 * 60));
+    const offer = reply("מתי תור לגבות", data);
+    expect(slotOf(reply("אולי ב-5?", data, offer.memory))).toBe(at("2026-12-27", 17 * 60));
+  });
+  it("keeps the subject of the conversation", () => {
+    const price = reply("כמה עולה עיצוב גבות?", data);
+    expect(reply("ומה עם שעווה פנים?", data, price.memory).text).toBe("שעווה פנים: ₪100");
+    expect(reply("מחירון", data, price.memory).text).toContain("שעווה פנים");
+    expect(reply("מה הכי זול?", data).text).toBe("עיצוב גבות: ₪60");
+  });
+  it("answers about one day's hours", () => {
+    expect(reply("אתן פתוחות מחר?", data).text).toBe("מחר הקליניקה פתוחה 09:00–19:00.");
+    expect(reply("פתוח בשבת?", data).text).toContain("סגורה");
+  });
   it("leaves health questions to a doctor and the clinic", () => {
     expect(reply("אפשר לעשות לייזר בהריון?", data).text).toContain("רופא");
   });
