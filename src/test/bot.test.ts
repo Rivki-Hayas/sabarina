@@ -144,7 +144,7 @@ describe("site assistant", () => {
     expect(reply("פתוח בשבת?", data).text).toContain("סגורה");
   });
   it("asks when to book, and understands the question back", () => {
-    const chip = "למתי תרצי לקבוע תור?";
+    const chip = "אני רוצה לקבוע תור";
     expect(reply("היי", data).chips?.[0]).toBe(chip);
     for (const said of [chip, "מתי תור"])
       expect(reply(said, data).chips).toEqual(["שעווה פנים", "עיצוב גבות", "לייזר"]);

@@ -77,7 +77,7 @@ export type BotReply = {
   memory: BotMemory;
 };
 
-const BOOK_CHIP = "למתי תרצי לקבוע תור?";
+const BOOK_CHIP = "אני רוצה לקבוע תור";
 export const startChips = [BOOK_CHIP, "אילו טיפולים יש?", "שעות פתיחה", "איפה הקליניקה?"];
 
 const clean = (s: string) =>

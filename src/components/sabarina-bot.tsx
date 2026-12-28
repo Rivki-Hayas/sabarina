@@ -270,7 +270,7 @@ export function SabarinaBot() {
               ref={input}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="למתי תרצי לקבוע תור?"
+              placeholder="אני רוצה לקבוע תור"
               aria-label="ההודעה שלך"
               maxLength={200}
               enterKeyHint="send"
