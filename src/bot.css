@@ -1,5 +1,5 @@
 /* SABARINA, the floating assistant: a messaging-app window that pops out of its icon. */
-.bot{--bot-bottom:22px;--bot-size:64px;position:fixed;left:18px;bottom:var(--bot-bottom);z-index:45;direction:rtl}
+.bot{--bot-bottom:22px;--bot-size:54px;position:fixed;left:18px;bottom:var(--bot-bottom);z-index:45;direction:rtl}
 .bot-toggle{position:relative;width:var(--bot-size);height:var(--bot-size);border-radius:50%;display:grid;place-items:center;filter:drop-shadow(0 8px 14px oklch(0.45 0.08 80 / 38%));animation:bot-float 2.4s ease-in-out 1s 4}
 .bot-toggle img{width:100%;height:100%;object-fit:contain;transform:scale(1.04)}
 .bot-toggle:hover{transform:scale(1.07)}
@@ -45,6 +45,6 @@
 @keyframes bot-in{from{opacity:0;transform:translateY(8px)}}
 @keyframes bot-dot{50%{opacity:.35;transform:translateY(-4px)}}
 /* A phone is too narrow for a window beside the icon: it pops out above it instead. */
-@media(max-width:767px){.bot{--bot-bottom:calc(88px + env(safe-area-inset-bottom));--bot-size:56px;left:12px}.bot-panel{left:0;bottom:calc(var(--bot-size) + 12px);width:min(350px,calc(calc(100vw / var(--z,1)) - 24px));max-height:min(410px,calc(calc(100dvh / var(--z,1)) - var(--bot-bottom) - var(--bot-size) - 24px))}.bot-panel::after{left:calc(var(--bot-size) / 2 - 9px);bottom:-9px;width:18px;height:10px;clip-path:polygon(0 0,100% 0,50% 100%)}}
+@media(max-width:767px){.bot{--bot-bottom:calc(88px + env(safe-area-inset-bottom));--bot-size:48px;left:12px}.bot-panel{left:0;bottom:calc(var(--bot-size) + 12px);width:min(350px,calc(calc(100vw / var(--z,1)) - 24px));max-height:min(410px,calc(calc(100dvh / var(--z,1)) - var(--bot-bottom) - var(--bot-size) - 24px))}.bot-panel::after{left:calc(var(--bot-size) / 2 - 9px);bottom:-9px;width:18px;height:10px;clip-path:polygon(0 0,100% 0,50% 100%)}}
 @media print{.bot{display:none}}
 .bot-form input:focus-visible{outline:2px solid var(--gold);outline-offset:0}
