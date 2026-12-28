@@ -766,8 +766,8 @@ function Booking() {
                   נסי שוב בעוד כמה ימים.
                 </StateCard>
               ) : (
-                <div className="when-grid">
-                  <div>
+                <div className={`when-grid ${date ? "picked" : ""}`}>
+                  <div className="when-days">
                     <button
                       className="nearest"
                       onClick={() => {
@@ -852,7 +852,7 @@ function Booking() {
                               onClick={() => pickDate(d.date)}
                             >
                               <Check className="selection-mark" size={12} aria-hidden="true" />
-                              <span>{fmtWeekday(d.date).replace("יום ", "")}</span>
+                              <span>{fmtWeekday(d.date)}</span>
                               <strong>{fmtDayShort(d.date)}</strong>
                             </button>
                           ))}
@@ -863,6 +863,19 @@ function Booking() {
                   {!date && <p className="when-hint">בחרי יום, והשעות הפנויות יופיעו כאן.</p>}
                   {date && (
                     <div className="times" aria-live="polite">
+                      <button
+                        type="button"
+                        className="text-link back-to-days"
+                        onClick={() => {
+                          setPage(week);
+                          setDate(null);
+                          setSlot(null);
+                          setNotice(null);
+                        }}
+                      >
+                        <ChevronRight size={18} aria-hidden="true" />
+                        לבחירת יום אחר
+                      </button>
                       <h2>{fmtDay(date)}</h2>
                       {dayQ.isPending ? (
                         <Loading rows={2} />

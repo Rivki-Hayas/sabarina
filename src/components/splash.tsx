@@ -1,3 +1,4 @@
+import { uiScale } from "@/lib/ui-scale";
 import { animate } from "motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import logo from "@/assets/clinic-logo.png.asset.json";
@@ -162,7 +163,11 @@ export function Splash() {
             animate(fade, { opacity: 0 }, { duration: 0.9, ease: "easeInOut" }),
             animate(
               word,
-              { x: to.left - from.left, y: to.top - from.top, scale: to.width / from.width },
+              {
+                x: (to.left - from.left) / uiScale(),
+                y: (to.top - from.top) / uiScale(),
+                scale: to.width / from.width,
+              },
               { duration: 0.95, ease: EASE },
             ),
           ]);

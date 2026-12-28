@@ -1,4 +1,5 @@
 // The home-screen logo: a glow that follows the mouse, and the cactus lines draw themselves again on hover.
+import { uiScale } from "@/lib/ui-scale";
 import { useRef, useState, type PointerEvent } from "react";
 import { logo } from "@/components/clinic";
 import { REDUCED_MOTION, STROKES } from "@/components/splash";
@@ -11,8 +12,14 @@ export function HeroLogo() {
     const el = wrap.current;
     if (!el || e.pointerType !== "mouse") return;
     const r = el.getBoundingClientRect();
-    el.style.setProperty("--gx", `${Math.round((e.clientX - r.left - r.width / 2) * 0.55)}px`);
-    el.style.setProperty("--gy", `${Math.round((e.clientY - r.top - r.height / 2) * 0.55)}px`);
+    el.style.setProperty(
+      "--gx",
+      `${Math.round(((e.clientX - r.left - r.width / 2) / uiScale()) * 0.55)}px`,
+    );
+    el.style.setProperty(
+      "--gy",
+      `${Math.round(((e.clientY - r.top - r.height / 2) / uiScale()) * 0.55)}px`,
+    );
   };
   const enter = (e: PointerEvent) => {
     if (e.pointerType !== "mouse" || window.matchMedia(REDUCED_MOTION).matches) return;

@@ -1,3 +1,4 @@
+import { uiScale } from "@/lib/ui-scale";
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { Ban, Phone, Plus } from "lucide-react";
 import { minOn, type AdminAppt, type Block } from "@/lib/admin";
@@ -193,7 +194,7 @@ function DayColumn({
           style={box(g.start, g.end)}
           // A click picks the quarter hour under the pointer; the keyboard picks the start of the gap.
           onClick={(e) => {
-            const y = e.clientY - e.currentTarget.getBoundingClientRect().top;
+            const y = (e.clientY - e.currentTarget.getBoundingClientRect().top) / uiScale();
             const at = e.detail ? g.start + Math.floor(y / px / 15) * 15 : g.start;
             onFree(date, Math.max(g.start, Math.min(g.end - 15, at)));
           }}
@@ -291,7 +292,7 @@ function ApptCard({
   const move = (e: RPointerEvent<HTMLButtonElement>) => {
     const st = drag.current;
     if (!st) return;
-    const d = e.clientY - st.y;
+    const d = (e.clientY - st.y) / uiScale();
     if (!st.active) {
       if (Math.abs(d) > 8) {
         window.clearTimeout(st.timer);

@@ -68,7 +68,7 @@ export function Modal({
       <DialogContent
         dir="rtl"
         onCloseAutoFocus={back}
-        className="modal-dialog flex max-h-[90vh] max-w-[560px] flex-col gap-0 overflow-hidden p-0"
+        className="modal-dialog flex max-h-[calc(90vh/var(--z,1))] max-w-[560px] flex-col gap-0 overflow-hidden p-0"
       >
         <div className="modal-scroll">
           {head(DialogTitle, DialogDescription)}

@@ -126,7 +126,7 @@ const dLong = new Intl.DateTimeFormat("he-IL", {
   month: "long",
 });
 const dShort = new Intl.DateTimeFormat("he-IL", { timeZone: TZ, day: "numeric", month: "numeric" });
-const dWeekday = new Intl.DateTimeFormat("he-IL", { timeZone: TZ, weekday: "short" });
+const dWeekday = new Intl.DateTimeFormat("he-IL", { timeZone: TZ, weekday: "long" });
 export const fmtDate = (v: string | number | Date) => dLong.format(new Date(v));
 export const fmtTime = (v: string | number | Date) => fmtMin(ilParts(new Date(v)).minutes);
 export const fmtDay = (date: string) => dLong.format(zonedToUtc(date, 720));
