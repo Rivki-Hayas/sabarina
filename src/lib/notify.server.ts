@@ -2,6 +2,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { sendTemplateEmail } from "@/lib/email-templates/send-email";
 import { clinicConfig } from "./clinic-config";
+import { manageKey } from "./manage-link.server";
 import { manageUrl } from "./manage-url";
 import { fmtDate, fmtTime } from "./time";
 
@@ -68,5 +69,54 @@ export async function sendConfirmation(appointmentId: string, key: string): Prom
   } catch (e) {
     console.error("confirmation failed", appointmentId, e instanceof Error ? e.message : e);
     return false;
+  }
+}
+
+export type MailResult = "sent" | "skipped" | "failed";
+
+/** Tells the customer her appointment was cancelled or moved. Says nothing about one already in the past. */
+export async function sendCustomerUpdate(
+  appointmentId: string,
+  kind: "cancelled" | "moved",
+): Promise<MailResult> {
+  try {
+    const found = await load(appointmentId);
+    if (!found?.a.customer_email || Date.parse(found.a.start_time) <= Date.now()) return "skipped";
+    if (found.a.status !== (kind === "cancelled" ? "cancelled" : "confirmed")) return "skipped";
+    const res = await sendTemplateEmail("appointment-update", found.a.customer_email, {
+      templateData: {
+        ...found.details,
+        kind,
+        phone: clinicConfig.phone,
+        ...(kind === "moved"
+          ? { manageUrl: manageUrl(appointmentId, await manageKey(appointmentId)) }
+          : { bookUrl: `${clinicConfig.siteUrl}/booking` }),
+        ...(found.clinic?.address ? { address: found.clinic.address } : {}),
+      },
+      // A move back to an earlier time is news again, so every move gets its own key.
+      idempotencyKey:
+        kind === "moved"
+          ? `customer-moved-${appointmentId}-${Date.now()}`
+          : `customer-cancelled-${appointmentId}`,
+      essential: true,
+    });
+    return res.sent ? "sent" : "skipped";
+  } catch (e) {
+    console.error("customer update failed", appointmentId, e instanceof Error ? e.message : e);
+    return "failed";
+  }
+}
+
+/** The confirmation for an appointment the manager added by hand. */
+export async function sendManualConfirmation(appointmentId: string): Promise<MailResult> {
+  try {
+    const found = await load(appointmentId);
+    if (!found?.a.customer_email || found.a.status !== "confirmed") return "skipped";
+    if (Date.parse(found.a.start_time) <= Date.now()) return "skipped";
+    const sent = await sendConfirmation(appointmentId, await manageKey(appointmentId));
+    return sent ? "sent" : "failed";
+  } catch (e) {
+    console.error("manual confirmation failed", appointmentId, e instanceof Error ? e.message : e);
+    return "failed";
   }
 }

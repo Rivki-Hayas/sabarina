@@ -1,6 +1,6 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { validManageKey } from "./manage-link.server";
-import { notifyClinic } from "./notify.server";
+import { notifyClinic, sendCustomerUpdate } from "./notify.server";
 import { syncReminder } from "./reminders.server";
 
 const DAY = 86_400_000;
@@ -48,6 +48,10 @@ export async function cancelManaged(id: string, key: string): Promise<{ ok: bool
     .gte("start_time", new Date(Date.now() + DAY).toISOString())
     .select("id");
   if (error || !data.length) return { ok: false };
-  await Promise.allSettled([syncReminder(id), notifyClinic(id, "cancelled")]);
+  await Promise.allSettled([
+    syncReminder(id),
+    notifyClinic(id, "cancelled"),
+    sendCustomerUpdate(id, "cancelled"),
+  ]);
   return { ok: true };
 }

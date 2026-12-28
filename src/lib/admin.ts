@@ -18,6 +18,7 @@ export type AdminAppt = {
   service_id: string;
   customer_name: string;
   customer_phone: string;
+  customer_email: string | null;
   customer_notes: string | null;
   start_time: string;
   end_time: string;
@@ -47,7 +48,7 @@ export type AdminService = {
 export type WorkRow = HoursRow & { id: string };
 export type SpecRow = SpecialRow & { id: string };
 const COLS =
-  "id,service_id,customer_name,customer_phone,customer_notes,start_time,end_time,status,user_id,services(name)";
+  "id,service_id,customer_name,customer_phone,customer_notes,customer_email,start_time,end_time,status,user_id,services(name)";
 
 export async function fetchAppts(fromIso: string, toIso: string) {
   const { data, error } = await supabase

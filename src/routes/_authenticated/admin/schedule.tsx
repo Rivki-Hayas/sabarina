@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { DatePicker } from "@/components/pickers";
+import { emailCustomer } from "@/lib/manage.functions";
 import { syncAppointmentReminder } from "@/lib/reminders.functions";
 import { Field, Loading, StateCard } from "@/components/clinic";
 import { BlockDialog, blockDraft, type BlockDraft } from "@/components/admin-shared";
@@ -70,6 +71,17 @@ const weekRange = new Intl.DateTimeFormat("he-IL", {
 });
 const weekTitle = (from: string) =>
   weekRange.formatRange(new Date(`${from}T12:00:00Z`), new Date(`${addDays(from, 6)}T12:00:00Z`));
+
+/** Emails the customer about a change made here; the manager is told whether it went out. */
+function mailCustomer(appointmentId: string, kind: "booked" | "cancelled" | "moved") {
+  const failed = () => {
+    toast.error("המייל ללקוחה לא נשלח. כדאי לעדכן אותה בטלפון.");
+  };
+  void emailCustomer({ data: { appointmentId, kind } }).then(({ result }) => {
+    if (result === "sent") toast.success("נשלח מייל ללקוחה");
+    else if (result === "failed") failed();
+  }, failed);
+}
 
 function Schedule() {
   const qc = useQueryClient();
@@ -191,6 +203,8 @@ function Schedule() {
       return;
     }
     void syncAppointmentReminder({ data: { appointmentId: p.appt.id } }).catch(() => undefined);
+    if (p.appt.customer_email && (undo || Date.parse(p.start) !== Date.parse(p.appt.start_time)))
+      mailCustomer(p.appt.id, "moved");
     void qc.invalidateQueries({ queryKey: ["admin", "appts"] });
     setPlan(null);
     setSel(null);
@@ -540,6 +554,7 @@ function Schedule() {
           }
         >
           <p>
+            {moved.appt.customer_email && "נשלח ללקוחה גם מייל עם המועד החדש. "}
             כדאי לעדכן את הלקוחה במועד החדש. ההודעה נפתחת מוכנה באפליקציית ההודעות של המכשיר. לקוחה
             רשומה רואה את המועד החדש ב"התורים שלי".
           </p>
@@ -585,6 +600,7 @@ function ApptDialog({
       return;
     }
     void syncAppointmentReminder({ data: { appointmentId: appt.id } }).catch(() => undefined);
+    if (appt.customer_email) mailCustomer(appt.id, "cancelled");
     toast.success("התור בוטל");
     void qc.invalidateQueries({ queryKey: ["admin"] });
     onClose();
@@ -804,8 +820,10 @@ function AddDialog({
       setErrors({ form: dbMessage(error) });
       return;
     }
-    if (email)
+    if (email) {
       void syncAppointmentReminder({ data: { appointmentId: made.id } }).catch(() => undefined);
+      mailCustomer(made.id, "booked");
+    }
     toast.success("התור נשמר");
     void qc.invalidateQueries({ queryKey: ["admin", "appts"] });
     onClose();
