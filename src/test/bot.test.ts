@@ -151,6 +151,14 @@ describe("site assistant", () => {
     const price = reply("כמה עולה עיצוב גבות?", data);
     expect(slotOf(reply(chip, data, price.memory))).toBe(at("2026-12-27", 9 * 60));
   });
+  it("likes a thank-you or a choice, not every message", () => {
+    const first = reply("מתי תור?", data);
+    expect(first.like).toBeUndefined();
+    expect(reply("עיצוב גבות", data, first.memory).like).toBe(true);
+    expect(reply("תודה רבה", data).like).toBe(true);
+    expect(reply("כן", data, reply("מתי תור לגבות", data).memory).like).toBe(true);
+    expect(reply("שעות פתיחה", data).like).toBeUndefined();
+  });
   it("leaves health questions to a doctor and the clinic", () => {
     expect(reply("אפשר לעשות לייזר בהריון?", data).text).toContain("רופא");
   });

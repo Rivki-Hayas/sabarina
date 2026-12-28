@@ -1,3 +1,5 @@
+import { WinkFace } from "@/components/bot-face";
+import { BOOKED_EVENT } from "@/lib/bot";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -473,6 +475,8 @@ function Booking() {
     void qc.invalidateQueries({ queryKey: ["busy"] });
     void qc.invalidateQueries({ queryKey: ["my-appointments"] });
     setDone(res.appointment);
+    // The assistant congratulates, only once the appointment is really saved.
+    window.dispatchEvent(new Event(BOOKED_EVENT));
   }
 
   if (done)
@@ -491,7 +495,9 @@ function Booking() {
           <h1 ref={heading} tabIndex={-1}>
             התור נקבע
           </h1>
-          <p>מחכה לך בקליניקה.</p>
+          <p>
+            מחכה לך בקליניקה. <WinkFace />
+          </p>
           <dl className="confirm-details">
             <div>
               <dt>טיפול</dt>

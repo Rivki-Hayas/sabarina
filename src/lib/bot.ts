@@ -66,8 +66,12 @@ export type BotMemory = {
   offer?: Offer;
   turn?: number;
 };
+/** Fired by the booking page once an appointment is saved. */
+export const BOOKED_EVENT = "sabarina:booked";
 export type BotReply = {
   text: string;
+  /** The visitor's message gets a thumbs-up: a thank-you, or a choice made. */
+  like?: boolean;
   links?: BotLink[];
   chips?: string[];
   memory: BotMemory;
@@ -452,7 +456,10 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
   const wish = parseWish(message, data.now);
   // The answer to "for which treatment?"
   if (memory.waitingForService && named && !has(/כמה|מחיר|עולה/))
-    return slotReply(named, { ...memory.waitingForService, ...wish }, data, keep);
+    return {
+      ...slotReply(named, { ...memory.waitingForService, ...wish }, data, keep),
+      like: true,
+    };
 
   // Carrying on from the times just suggested.
   if (offer && !has(/כמה|מחיר|עולה|פתוח|פתיחה|כתובת|איפה|טלפון/)) {
@@ -471,9 +478,12 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
         return slotReply(last, again, data, keep, lastTime);
       }
       if (has(/^(כן|בטח|סבבה|אוקי|בסדר|מושלם|מתאים|זה מתאים|יאללה)( |$)/))
-        return say("יופי! לחצי על השעה שבחרת, ואפתח לך את העמוד כשהיא מסומנת.", {
-          links: offer.links,
-        });
+        return {
+          ...say("יופי! לחצי על השעה שבחרת, ואפתח לך את העמוד כשהיא מסומנת.", {
+            links: offer.links,
+          }),
+          like: true,
+        };
       if (/^לא( תודה)?$/.test(t))
         return say("בסדר גמור, בלי לחץ. אם תרצי מועד אחר, רק תגידי לי יום או שעה.", {
           chips: ["יום אחר", "שעות פתיחה"],
@@ -721,7 +731,10 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
   if (has(/^(זהו|זה הכל|לא צריך|אין צורך)( |$)/))
     return say("בכיף! אני כאן כשתרצי. שיהיה לך יום מקסים.");
   if (has(/תודה|תודות/))
-    return say(pick(["בשמחה רבה! אני כאן אם תרצי עוד משהו.", "בכיף! שיהיה לך יום נעים."], turn));
+    return {
+      ...say(pick(["בשמחה רבה! אני כאן אם תרצי עוד משהו.", "בכיף! שיהיה לך יום נעים."], turn)),
+      like: true,
+    };
   if (has(/להתראות|ביי|יום טוב|לילה טוב|שבוע טוב|שבת שלום/))
     return say("להתראות, נשמח לראות אותך!");
   if (has(/^(מעולה|אחלה|יופי|מושלם|סבבה|אוקי|בסדר)( |$)/))

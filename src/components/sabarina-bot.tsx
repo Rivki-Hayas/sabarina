@@ -1,12 +1,14 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ThumbUp, WinkFace } from "@/components/bot-face";
 import { cactus } from "@/components/clinic";
 import { Logo } from "@/components/logo";
 import { useAuth } from "@/hooks/use-auth";
 import { useClinic } from "@/hooks/use-clinic";
 import { supabase } from "@/integrations/supabase/client";
 import {
+  BOOKED_EVENT,
   reply,
   splitReply,
   startChips,
@@ -17,10 +19,14 @@ import {
 import { hoursQuery, productsQuery, servicesQuery } from "@/lib/queries";
 import { addDays, dayGreeting, fmtTime, todayIl } from "@/lib/time";
 
-type Line = { id: number; mine: boolean; time: string; read?: boolean } & Pick<
-  BotReply,
-  "text" | "links" | "chips"
->;
+type Line = {
+  id: number;
+  mine: boolean;
+  time: string;
+  read?: boolean;
+  liked?: boolean;
+  face?: boolean;
+} & Pick<BotReply, "text" | "links" | "chips">;
 // Short pauses, so reading and typing can be seen as in a messaging app.
 const READ_MS = 350;
 const TYPING_MS = 900;
@@ -75,6 +81,15 @@ export function SabarinaBot() {
     setOpen(false);
     toggle.current?.focus();
   };
+  useEffect(() => {
+    // Congratulate on a saved appointment, if the assistant was part of this visit.
+    const booked = () => {
+      if (greeted.current)
+        add({ mine: false, face: true, text: "איזה כיף, התור נקבע! מחכה לך בקליניקה." });
+    };
+    window.addEventListener(BOOKED_EVENT, booked);
+    return () => window.removeEventListener(BOOKED_EVENT, booked);
+  }, []);
   useEffect(() => {
     // Only with a mouse: on a phone the keyboard would cover the greeting.
     if (open && window.matchMedia("(pointer: fine)").matches) input.current?.focus();
@@ -134,6 +149,11 @@ export function SabarinaBot() {
       read();
       const answer = reply(message, await data, memory.current);
       memory.current = answer.memory;
+      if (answer.like)
+        setLines((all) => {
+          const last = all.map((l) => l.mine).lastIndexOf(true);
+          return all.map((l, i) => (i === last ? { ...l, liked: true } : l));
+        });
       const parts = splitReply(answer.text);
       for (const [i, part] of parts.entries()) {
         await wait(typingTime(part));
@@ -212,8 +232,10 @@ export function SabarinaBot() {
           <div className="bot-log" ref={log} aria-live="polite">
             {lines.map((l, i) => (
               <div key={l.id} className={`bot-line ${l.mine ? "mine" : ""}`}>
-                <p>
+                <p className={l.liked ? "liked" : undefined}>
                   {l.text}
+                  {l.face && <WinkFace />}
+                  {l.liked && <ThumbUp />}
                   <span className="bot-meta">
                     <bdi>{l.time}</bdi>
                     {l.mine && (
