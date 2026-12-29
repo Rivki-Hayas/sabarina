@@ -54,6 +54,7 @@ export function Logo({
   height,
   paint = true,
   text = true,
+  lettering,
 }: {
   part?: Part;
   /** Spoken name; an empty one hides the drawing from screen readers. */
@@ -64,6 +65,8 @@ export function Logo({
   /** The opening screen paints the lettering in pieces and lays the text over them once. */
   paint?: boolean;
   text?: boolean;
+  /** Id of a lettering shape already in the page, drawn by reference instead of repeated. */
+  lettering?: string;
 }) {
   const id = useId().replace(/\W/g, "");
   const letters = part !== "symbol";
@@ -145,7 +148,12 @@ export function Logo({
             </>
           )}
           {/* Drawn after the text, so the highlight of a marked letter sits behind it. */}
-          {paint && <path d={LETTERING_PATH} fill={`url(#${id}-ink)`} />}
+          {paint &&
+            (lettering ? (
+              <use href={`#${lettering}`} fill={`url(#${id}-ink)`} />
+            ) : (
+              <path d={LETTERING_PATH} fill={`url(#${id}-ink)`} />
+            ))}
         </g>
       )}
     </svg>

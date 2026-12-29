@@ -3,6 +3,7 @@ import { animate } from "motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import marble from "@/assets/clinic-marble.webp.asset.json";
 import { Logo } from "@/components/logo";
+import { LETTERING_PATH } from "@/components/logo-shapes";
 
 export const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
@@ -112,13 +113,19 @@ export function SplashLogo({ id = "splash" }: { id?: string }) {
       <div className="splash-word">
         {/* Under the pieces, so the highlight of a marked letter sits behind the drawing. */}
         <Logo className="word-text" label="" paint={false} />
+        {/* The lettering is a long shape: it is written once, and every piece below points to it. */}
+        <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
+          <defs>
+            <path id={`${id}-lettering`} d={LETTERING_PATH} />
+          </defs>
+        </svg>
         {PIECES.map((p) => (
           <span
             key={p.key}
             className="splash-anim word-piece"
             style={{ clipPath: p.clip, animationDelay: `${p.delay}ms` }}
           >
-            <Logo label="" text={false} />
+            <Logo label="" text={false} lettering={`${id}-lettering`} />
           </span>
         ))}
       </div>

@@ -236,7 +236,7 @@ html:is([data-splash=on],[data-splash=out]) .hero-logo{opacity:0;animation:splas
 .splash-stroke{stroke-dasharray:1;stroke-dashoffset:1;animation:splash-draw 300ms cubic-bezier(.45,0,.25,1) both}
 .stroke-arm-l{animation-delay:350ms;animation-duration:650ms}.stroke-trunk{animation-delay:450ms;animation-duration:800ms}.stroke-arm-r{animation-delay:850ms;animation-duration:600ms}.stroke-leaf{animation-delay:1000ms;animation-duration:500ms}.stroke-vein{animation-delay:1150ms;animation-duration:450ms}
 .splash-word{position:relative;aspect-ratio:1920/485}
-.splash-word>*,.splash-word .word-piece>.logo-svg{position:absolute;inset:0;width:100%;height:auto}
+.splash-word>:not(svg[width="0"]),.splash-word .word-piece>.logo-svg{position:absolute;inset:0;width:100%;height:auto}
 .splash-word .word-piece>.logo-svg{position:static}
 .word-piece{animation:splash-letter 350ms cubic-bezier(.22,1,.36,1) both}
 .splash-skip{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:max-content;min-width:88px;min-height:44px;padding:8px 20px;color:var(--gold-deep);font-size:15px;font-weight:600;border:1px solid var(--border);border-radius:99px;background:var(--background)}

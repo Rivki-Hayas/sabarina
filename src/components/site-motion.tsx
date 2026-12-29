@@ -15,6 +15,15 @@ export function SiteMotion() {
     (window as unknown as { __rv?: boolean }).__rv = true;
     const html = document.documentElement;
     const still = window.matchMedia(REDUCED).matches;
+    // On a slow connection the app can start after the head script has given up and switched motion
+    // off (splash.tsx). Switch it back on: what is already on screen stays put, the rest floats in.
+    if (!still && !html.dataset["motion"]) {
+      document.querySelectorAll(".reveal, .site-footer, .flow").forEach((el) => {
+        if (el.getBoundingClientRect().top < window.innerHeight)
+          el.setAttribute(el.classList.contains("flow") ? "data-flow" : "data-in", "");
+      });
+      html.dataset["motion"] = "1";
+    }
     let frame = 0;
     const run = () => {
       frame = 0;
