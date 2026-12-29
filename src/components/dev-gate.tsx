@@ -20,7 +20,7 @@ export function DevGate() {
       <span className="dev-bsd">בס״ד</span>
       <div className="hero-content">
         <HeroLogo />
-        <h1>האתר בפיתוח…</h1>
+        <h1>האתר בפיתוח</h1>
         <p>יש למה לחכות…</p>
         {open && <RequestForm />}
       </div>
