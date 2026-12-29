@@ -1,9 +1,8 @@
 // Home page: the clinic's products glide past, right to left, like a film strip.
 import { useQuery } from "@tanstack/react-query";
 import { useState, type CSSProperties } from "react";
-import { cactus, ContactButton } from "@/components/clinic";
+import { cactus } from "@/components/clinic";
 import { Modal } from "@/components/modal";
-import { useClinic } from "@/hooks/use-clinic";
 import { productsQuery } from "@/lib/queries";
 import { fmtPrice } from "@/lib/time";
 
@@ -63,7 +62,6 @@ export function ProductsTicker({
   onOpen: (id: string) => void;
   onClose: () => void;
 }) {
-  const clinic = useClinic();
   const [paused, setPaused] = useState(false);
   const { data: products = [] } = useQuery(productsQuery);
   if (!products.length) return <ComingProducts />;
@@ -111,6 +109,7 @@ export function ProductsTicker({
           ))}
         </div>
       </div>
+      <p className="product-note">המוצרים מוצגים באתר להתרשמות, והמכירה בקליניקה בלבד.</p>
       <PauseButton paused={paused} onToggle={() => setPaused((v) => !v)} />
       <Modal
         open={!!open}
@@ -119,15 +118,6 @@ export function ProductsTicker({
         }}
         returnFocusId={open ? `product-${open.id}` : undefined}
         title={open?.name ?? ""}
-        footer={
-          open ? (
-            <ContactButton
-              className="primary wide"
-              label={clinic.email ? "להזמנה במייל" : "להזמנה בטלפון"}
-              subject={`הזמנת מוצר: ${open.name}`}
-            />
-          ) : null
-        }
       >
         {open && (
           <div className="product-detail">
@@ -145,6 +135,7 @@ export function ProductsTicker({
               {open.category ? <span> · {open.category}</span> : null}
             </p>
             {open.description && <p className="pre">{open.description}</p>}
+            <p className="product-note">נמכר בקליניקה בלבד. המוצרים מוצגים באתר להתרשמות.</p>
           </div>
         )}
       </Modal>

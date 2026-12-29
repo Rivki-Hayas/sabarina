@@ -89,6 +89,8 @@ const clean = (s: string) =>
 
 /** Words that do not tell one treatment or product from another. */
 const COMMON = new Set(["טיפול", "טיפולי", "טיפולים", "עם", "של", "את", "או", "מוצר", "קרם"]);
+/** Said with every answer about products: the site only shows them. */
+const SOLD_HERE = "המוצרים נמכרים בקליניקה בלבד, ואי אפשר להזמין אותם דרך האתר.";
 const PREFIX = /^[והבלמשכ]/;
 /** The word itself and what is left after one or two Hebrew prefix letters. */
 function forms(word: string) {
@@ -566,9 +568,12 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
   const productHits = matchByName(t, data.products);
   if (has(PRICE)) {
     if (!found.length && productHits.length)
-      return say(productHits.map((p) => `${p.name}: ${fmtPrice(p.price)}`).join("\n"), {
-        links: [{ label: "למוצרים המומלצים", to: "/", hash: "products" }],
-      });
+      return say(
+        [...productHits.map((p) => `${p.name}: ${fmtPrice(p.price)}`), SOLD_HERE].join("\n"),
+        {
+          links: [{ label: "למוצרים המומלצים", to: "/", hash: "products" }],
+        },
+      );
     // A price list was asked for: all of it, whatever was spoken about before.
     const all = has(/מחירון|כל המחירים/);
     return pricesOf(found.length ? found : service && !all ? [service] : services, service);
@@ -643,13 +648,17 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
       { links: contactLinks(data.clinic) },
     );
 
-  if (has(/מוצר|למכירה|מוכרת|מוכרים|קונים|לקנות/) || (!found.length && productHits.length)) {
+  if (
+    has(/מוצר|למכירה|מוכרת|מוכרים|קונים|לקנות|לרכוש|רכישה|משלוח/) ||
+    (!found.length && productHits.length)
+  ) {
     if (productHits.length && productHits.length <= 3)
       return say(
         productHits
           .map((p) =>
             [`${p.name}: ${fmtPrice(p.price)}`, p.description?.trim()].filter(Boolean).join("\n"),
           )
+          .concat(SOLD_HERE)
           .join("\n\n"),
         { links: [{ label: "למוצרים המומלצים", to: "/", hash: "products" }] },
       );
@@ -658,7 +667,7 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
           `יש בקליניקה:\n${data.products
             .slice(0, 8)
             .map((p) => `• ${p.name}: ${fmtPrice(p.price)}`)
-            .join("\n")}`,
+            .join("\n")}\n${SOLD_HERE}`,
           { links: [{ label: "למוצרים המומלצים", to: "/", hash: "products" }] },
         )
       : say("רשימת המוצרים תתעדכן באתר בקרוב.");

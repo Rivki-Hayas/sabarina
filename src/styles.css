@@ -948,3 +948,6 @@ html[data-motion] .flow:not([data-flow]) .fl{opacity:0;translate:0 18px}
 .flow::before{content:"";position:absolute;inset:-44px -56px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--gold-deep) 24%,transparent),transparent) 100% 6%/78% 66% no-repeat,radial-gradient(closest-side,color-mix(in srgb,var(--gold-deep) 18%,transparent),transparent) 0 94%/74% 60% no-repeat,radial-gradient(closest-side,#fff 40%,transparent) 50% 46%/96% 86% no-repeat;transition:opacity 1400ms var(--ease-soft),translate 1400ms var(--ease-soft),scale 1400ms var(--ease-soft)}
 html[data-motion] .flow:not([data-flow])::before{opacity:0;translate:0 34px;scale:.92}
 @media(max-width:767px){.flow::before{inset:-24px -28px}}
+
+/* Products are for display only: a quiet note, deliberately not shaped like a button. */
+.product-note{margin:12px auto 0;padding-inline:24px;text-align:center;font-size:14px;color:var(--muted-foreground)}
