@@ -185,7 +185,6 @@ function Index() {
           <span className="eyebrow">כל אחת והטיפול שלה</span>
           <h2>מה נעשה בשבילך?</h2>
           <p>לחצי על טיפול כדי לקרוא עליו ולקבוע תור.</p>
-          <p className="treatments-about">{clinicConfig.about.join(" ")}</p>
         </div>
         <TreatmentCircles
           services={services}
