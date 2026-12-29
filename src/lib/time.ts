@@ -1,4 +1,6 @@
 // All clinic time maths runs in Asia/Jerusalem, whatever the device time zone is.
+import { AFTER_SHABBAT_MINUTES, shabbatEndUtc } from "./motzash";
+
 export const TZ = "Asia/Jerusalem";
 const dtf = new Intl.DateTimeFormat("en-CA", {
   timeZone: TZ,
@@ -26,7 +28,7 @@ export type SpecialRow = {
 };
 export type Slot = { minutes: number; iso: string };
 /** A stored decision for one date: closed (festival, eve, chol hamoed) or opened by the manager. */
-export type ClosedRow = { date: string; is_closed: boolean };
+export type ClosedRow = { date: string; is_closed: boolean; kind?: string; reason?: string };
 
 export function ilParts(d: Date | number | string) {
   const p: Record<string, string> = {};
@@ -73,6 +75,43 @@ export function isClosedDate(date: string, closed: ClosedRow[]) {
   const row = closed.find((c) => c.date === date);
   return row ? row.is_closed : dayOfWeek(date) === 6;
 }
+/** A Saturday night that leads into a festival day or chol hamoed takes no appointments, even if the date was opened. */
+function holyNight(saturday: string, closed: ClosedRow[]) {
+  const sunday = addDays(saturday, 1);
+  const row = closed.find((c) => c.date === sunday);
+  if (!row) return false;
+  if (row.kind === "holiday" || row.kind === "chol_hamoed") return true;
+  // Two "eve" days are themselves chol hamoed.
+  return row.kind === "eve" && /הושענא|שביעי של פסח/.test(row.reason ?? "");
+}
+/**
+ * The earliest minute an appointment may start on a Saturday: an hour after Shabbat ends, rounded up to the next
+ * 15-minute step. `null` for any other day. Mirrored in the database by docs/motzash-guard.sql.
+ */
+export function motzashFrom(date: string): number | null {
+  if (dayOfWeek(date) !== 6) return null;
+  const step = 15 * 60000;
+  const at = shabbatEndUtc(date) + AFTER_SHABBAT_MINUTES * 60000;
+  return ilParts(Math.ceil(at / step) * step).minutes;
+}
+/** What the manager is told about a Saturday night, or "" for any other day. */
+export function motzashNote(date: string, closed: ClosedRow[]) {
+  const from = motzashFrom(date);
+  if (from === null) return "";
+  return holyNight(date, closed)
+    ? "אין תורים: ליל חג או חול המועד"
+    : `תורים רק מ־${fmtMin(from)} (שעה אחרי צאת השבת בר״ת)`;
+}
+/** Why an appointment may not start at this instant, or null. Nobody can override it, the manager included. */
+export function motzashProblem(start: string, closed: ClosedRow[]) {
+  const { date, minutes } = ilParts(start);
+  const from = motzashFrom(date);
+  if (from === null) return null;
+  if (holyNight(date, closed)) return "במוצ״ש הזה מתחיל חג או חול המועד, ואי אפשר לקבוע בו תור.";
+  return minutes < from
+    ? `במוצ״ש הזה אפשר לקבוע תור רק מ־${fmtMin(from)}, שעה אחרי צאת השבת.`
+    : null;
+}
 /** Special hours for a date replace the weekly hours of that weekday. A closed date has no hours at all. */
 export function windowsFor(
   date: string,
@@ -85,9 +124,15 @@ export function windowsFor(
   const rows = sp.length
     ? sp.filter((s) => s.is_working)
     : hours.filter((h) => h.day_of_week === dayOfWeek(date) && h.is_working);
-  return rows
+  const windows = rows
     .map((r) => ({ start: toMin(r.start_time), end: toMin(r.end_time) }))
     .sort((a, b) => a.start - b.start);
+  const from = motzashFrom(date);
+  if (from === null) return windows;
+  if (closed && holyNight(date, closed)) return [];
+  return windows
+    .map((w) => ({ start: Math.max(w.start, from), end: w.end }))
+    .filter((w) => w.end > w.start);
 }
 /** Bookable starts: 15-minute steps, ending inside a window, not overlapping busy time, in the future and within 60 days. */
 export function slotsFor(

@@ -21,7 +21,16 @@ import {
   outsideWeekly,
   type AdminAppt,
 } from "@/lib/admin";
-import { addDays, dayLabel, dayNames, fmtDate, fmtDay, fmtTime, todayIl } from "@/lib/time";
+import {
+  addDays,
+  motzashNote,
+  dayLabel,
+  dayNames,
+  fmtDate,
+  fmtDay,
+  fmtTime,
+  todayIl,
+} from "@/lib/time";
 
 export const Route = createFileRoute("/_authenticated/admin/hours")({
   staticData: { sitemap: false },
@@ -59,7 +68,7 @@ function Hours() {
             rows.length && (d !== 6 || rows.some((r) => r.is_working))
               ? rows.map((r) => ({ start: hm(r.start_time), end: hm(r.end_time) }))
               : d === 6
-                ? [{ start: "21:00", end: "23:00" }]
+                ? [{ start: "17:00", end: "23:00" }]
                 : [{ start: "09:00", end: "18:00" }],
         };
       }),
@@ -251,8 +260,8 @@ function Hours() {
                   </div>
                   {i === 6 && !d.closed && (
                     <p className="admin-note">
-                      פתוח רק בתאריכים שנפתחו למטה ב״מוצ״ש וחגים״. את השעות יש לעדכן לפי צאת השבת
-                      בכל עונה.
+                      פתוח רק בתאריכים שנפתחו למטה ב״מוצ״ש וחגים״. תורים ייפתחו רק משעה אחרי צאת
+                      השבת, לפי התאריך.
                     </p>
                   )}
                   <div className="row-actions">
@@ -311,6 +320,9 @@ function Hours() {
                     <li key={date}>
                       <div className="manage-main">
                         <strong>{fmtDay(date)}</strong>
+                        {motzashNote(date, hoursQ.data?.closed ?? []) && (
+                          <span>{motzashNote(date, hoursQ.data?.closed ?? [])}</span>
+                        )}
                         <span>
                           {open.length
                             ? open.map((r) => `${hm(r.start_time)}–${hm(r.end_time)}`).join(", ")

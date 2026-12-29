@@ -77,7 +77,7 @@ export const getHours = createServerFn({ method: "GET" }).handler(
         .limit(500),
       supabaseAdmin
         .from("closed_days")
-        .select("date,is_closed")
+        .select("date,is_closed,kind,reason")
         .gte("date", today)
         .lte("date", until)
         .order("date")

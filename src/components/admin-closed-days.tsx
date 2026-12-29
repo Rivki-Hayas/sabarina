@@ -7,7 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { dbMessage, fetchClosedDays, fetchFutureAppts } from "@/lib/admin";
 import { closedCalendar, onClosedDates } from "@/lib/closed-days";
-import { fmtDay, ilParts, showReason, todayIl } from "@/lib/time";
+import { fmtDay, ilParts, motzashNote, motzashProblem, showReason, todayIl } from "@/lib/time";
 
 const closedQuery = { queryKey: ["admin", "closed-days"], queryFn: fetchClosedDays } as const;
 const futureQuery = { queryKey: ["admin", "appts", "future"], queryFn: fetchFutureAppts } as const;
@@ -17,11 +17,21 @@ export function ClosedDayAlerts() {
   const closedQ = useQuery(closedQuery),
     apptQ = useQuery(futureQuery);
   if (!closedQ.data || !apptQ.data) return null;
+  const rows = closedQ.data;
+  const early = apptQ.data.filter(
+    (a) => a.status === "confirmed" && motzashProblem(a.start_time, rows),
+  );
   return (
-    <AffectedList
-      items={onClosedDates(apptQ.data, closedQ.data)}
-      title="תורים שנקבעו בתאריך סגור (מוצ״ש או חג):"
-    />
+    <>
+      <AffectedList
+        items={onClosedDates(apptQ.data, rows)}
+        title="תורים שנקבעו בתאריך סגור (מוצ״ש או חג):"
+      />
+      <AffectedList
+        items={early}
+        title="תורים במוצ״ש לפני השעה המותרת, או בליל חג. הם לא בוטלו, כדאי לתאם מחדש:"
+      />
+    </>
   );
 }
 
@@ -91,6 +101,8 @@ export function ClosedDaysSection() {
                   <strong>{fmtDay(d.date)}</strong>
                   <span>
                     {showReason(d.reason)}
+                    {motzashNote(d.date, closedQ.data ?? []) &&
+                      ` · ${motzashNote(d.date, closedQ.data ?? [])}`}
                     {n ? ` · ${n === 1 ? "תור אחד קיים" : `${n} תורים קיימים`}` : ""}
                   </span>
                 </div>

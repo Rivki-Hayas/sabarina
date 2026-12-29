@@ -14,6 +14,7 @@ import {
   dayOfWeek,
   fmtDay,
   showReason,
+  motzashNote,
   isClosedDate,
   todayIl,
   windowsFor,
@@ -86,7 +87,7 @@ export function MonthAvailability({
         ? rows.filter((s) => s.is_working)
         : hours.filter((h) => h.day_of_week === dayOfWeek(date) && h.is_working);
       setOpen(src.length > 0);
-      if (!src.length && dayOfWeek(date) === 6) setRanges([{ start: "21:00", end: "23:00" }]);
+      if (!src.length && dayOfWeek(date) === 6) setRanges([{ start: "17:00", end: "23:00" }]);
       if (src.length) setRanges(src.map((r) => ({ start: hm(r.start_time), end: hm(r.end_time) })));
     }
     setPicked([...picked, date].sort());
@@ -226,6 +227,9 @@ export function MonthAvailability({
           <h3>
             {picked.length === 1 && picked[0] ? fmtDay(picked[0]) : `${picked.length} ימים נבחרו`}
           </h3>
+          {picked.length === 1 && picked[0] && motzashNote(picked[0], closed) && (
+            <p className="admin-note">{motzashNote(picked[0], closed)}</p>
+          )}
           <label className="switch-label">
             <span dir="ltr">
               <Switch

@@ -48,6 +48,8 @@ import {
   fmtTime,
   ilParts,
   insideWindows,
+  motzashNote,
+  motzashProblem,
   isClosedDate,
   normPhone,
   todayIl,
@@ -57,7 +59,9 @@ import {
 } from "@/lib/time";
 
 export const Route = createFileRoute("/_authenticated/admin/schedule")({
-  staticData: { sitemap: false }, component: Schedule });
+  staticData: { sitemap: false },
+  component: Schedule,
+});
 
 type View = "day" | "week" | "list";
 type MovePlan = { appt: AdminAppt; start: string; end: string; serviceId: string };
@@ -199,7 +203,16 @@ function Schedule() {
     return out;
   };
 
+  /** Saturday night rules: unlike the warnings above, these cannot be overridden. */
+  const blocked = (startIso: string) => motzashProblem(startIso, hours.closed);
+
   async function applyMove(p: MovePlan, undo = false) {
+    const refusal = blocked(p.start);
+    if (refusal && !undo) {
+      toast.error(refusal);
+      setPlan(null);
+      return;
+    }
     setSaving(true);
     // Only a live appointment moves: the customer may have cancelled it since this screen loaded.
     const { data: changed, error } = await supabase
@@ -333,6 +346,9 @@ function Schedule() {
               <ChevronLeft size={22} />
             </button>
           </div>
+        )}
+        {view === "day" && motzashNote(date, hours.closed) && (
+          <p className="admin-note">{motzashNote(date, hours.closed)}</p>
         )}
         {view !== "list" && (
           <div className="cal-tools">
@@ -485,6 +501,7 @@ function Schedule() {
           initial={add}
           services={servicesQ.data ?? []}
           warnings={warnings}
+          blocked={blocked}
           onClose={() => setAdd(null)}
         />
       )}
@@ -509,7 +526,7 @@ function Schedule() {
             <div className="modal-actions">
               <button
                 className="primary"
-                disabled={saving || planBlocks.checking}
+                disabled={saving || planBlocks.checking || !!blocked(plan.start)}
                 onClick={() => void applyMove(plan)}
               >
                 {saving ? "שומרת…" : planWarnings.length ? "להזיז בכל זאת" : "אישור ההזזה"}
@@ -542,6 +559,11 @@ function Schedule() {
               </dd>
             </div>
           </dl>
+          {blocked(plan.start) && (
+            <p role="alert" className="notice-error">
+              {blocked(plan.start)}
+            </p>
+          )}
           {planWarnings.map((w) => (
             <p key={w} role="alert" className="notice-warn">
               {w}
@@ -785,11 +807,13 @@ function AddDialog({
   initial,
   services,
   warnings,
+  blocked,
   onClose,
 }: {
   initial: { date: string; time: string };
   services: AdminService[];
   warnings: (s: string, e: string, near: Block[]) => string[];
+  blocked: (start: string) => string | null;
   onClose: () => void;
 }) {
   const qc = useQueryClient();
@@ -815,9 +839,10 @@ function AddDialog({
   const end = start && dur > 0 ? new Date(Date.parse(start) + dur * 60000).toISOString() : null;
   const near = useBlocksIn(start, end);
   const warn = start && end ? warnings(start, end, near.data) : [];
+  const refusal = start ? blocked(start) : null;
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (pending) return;
+    if (pending || refusal) return;
     const next: typeof errors = {};
     if (f.name.trim().length < 2) next.name = "כתבי את שם הלקוחה";
     const email = f.email.trim().toLowerCase();
@@ -869,7 +894,7 @@ function AddDialog({
             className="primary"
             type="submit"
             form="add-form"
-            disabled={pending || near.checking}
+            disabled={pending || near.checking || !!refusal}
           >
             {pending ? "שומרת…" : warn.length ? "שמירה בכל זאת" : "שמירת התור"}
           </button>

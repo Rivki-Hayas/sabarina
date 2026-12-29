@@ -5,6 +5,7 @@ import { isMissingTable } from "./laser";
 import { manageKey } from "./manage-link.server";
 import { notifyClinic, sendConfirmation } from "./notify.server";
 import { syncReminder } from "./reminders.server";
+import { addDays, ilParts, motzashFrom, motzashProblem } from "./time";
 import { verifyTurnstile } from "./turnstile.server";
 
 export type BookInput = {
@@ -69,6 +70,20 @@ async function laserProblem(
   return areas.data.length ? { ok: false, code: "invalid", message: "בחרי את אזורי הטיפול" } : null;
 }
 
+/** Saturday night opens only an hour after Shabbat ends, and not at all when a festival begins. */
+async function motzashRefusal(start: string): Promise<BookResult | null> {
+  if (Number.isNaN(Date.parse(start))) return null;
+  const { date } = ilParts(start);
+  if (motzashFrom(date) === null) return null;
+  const next = await supabaseAdmin
+    .from("closed_days")
+    .select("date,is_closed,kind,reason")
+    .eq("date", addDays(date, 1));
+  if (next.error) return { ok: false, code: "failed" };
+  const message = motzashProblem(start, next.data);
+  return message ? { ok: false, code: "invalid", message } : null;
+}
+
 /**
  * The only way a visitor books: human check first, then the database function that holds every booking rule
  * (opening hours, closed days, overlap, three future appointments per phone). That function accepts calls from the server alone.
@@ -82,7 +97,9 @@ export async function runBooking(
   if (human === "missing" || human === "rejected") return { ok: false, code: "captcha" };
   const userId = await callerId(req.authorization);
   if (userId === "invalid") return { ok: false, code: "session" };
-  const problem = await laserProblem(input.serviceId, userId, input.areaIds);
+  const problem =
+    (await motzashRefusal(input.start)) ??
+    (await laserProblem(input.serviceId, userId, input.areaIds));
   if (problem) return problem;
   const { data, error } = await supabaseAdmin.rpc("book_appointment_verified", {
     p_service_id: input.serviceId,
