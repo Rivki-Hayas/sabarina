@@ -78,6 +78,13 @@
       "when": 1798369776492,
       "tag": "0010_laser_service_areas",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798536762243,
+      "tag": "0011_site_dev_mode",
+      "breakpoints": true
     }
   ]
 }

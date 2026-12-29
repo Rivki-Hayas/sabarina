@@ -358,6 +358,53 @@ export type Database = {
         }
         Relationships: []
       }
+      site_access: {
+        Row: {
+          created_at: string
+          email: string
+          name: string
+          notified_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          name?: string
+          notified_at?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          name?: string
+          notified_at?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      site_mode: {
+        Row: {
+          dev_mode: boolean
+          id: boolean
+          notify_email: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          dev_mode?: boolean
+          id?: boolean
+          notify_email?: string
+          updated_at?: string
+        }
+        Update: {
+          dev_mode?: boolean
+          id?: boolean
+          notify_email?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       special_hours: {
         Row: {
           created_at: string
