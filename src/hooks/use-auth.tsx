@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { leaveSite } from "@/lib/site-access.functions";
 
 type AuthState = { user: User | null; ready: boolean };
 const Ctx = createContext<AuthState>({ user: null, ready: false });
@@ -26,7 +27,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const changed = lastId.current !== id;
       lastId.current = id;
       if (!changed && event !== "USER_UPDATED") return; // SIGNED_IN also fires on tab focus
-      void router.invalidate();
+      // Signing out also returns the development-mode pass of a manager.
+      if (event === "SIGNED_OUT")
+        void leaveSite()
+          .catch(() => undefined)
+          .then(() => router.invalidate());
+      else void router.invalidate();
       if (event !== "SIGNED_OUT") void qc.invalidateQueries();
     });
     return () => data.subscription.unsubscribe();

@@ -9,18 +9,21 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
-import { Header, Footer } from "../components/clinic";
+import { Header, Footer, Loading } from "../components/clinic";
+import { DevGate } from "../components/dev-gate";
 import { animate } from "motion";
 import { Splash, splashBootScript, REDUCED_MOTION } from "../components/splash";
 import { SiteMotion } from "../components/site-motion";
 import { SabarinaBot } from "../components/sabarina-bot";
-import { AuthProvider } from "../hooks/use-auth";
+import { AuthProvider, useAuth } from "../hooks/use-auth";
 import { Toaster } from "../components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { getClinicDetails } from "../lib/clinic.functions";
+import { getSiteClosed, unlockSite } from "../lib/site-access.functions";
 import { recoveryBootScript } from "../lib/recovery-link";
 
 function NotFoundComponent() {
@@ -111,8 +114,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "manifest", href: "/manifest.webmanifest" },
     ],
   }),
-  // Clinic details the manager edits; every page reads them through useClinic().
-  loader: () => getClinicDetails(),
+  // Clinic details the manager edits (every page reads them through useClinic()),
+  // and whether development mode holds this visitor at the entrance screen.
+  loader: async () => {
+    const [details, closed] = await Promise.all([getClinicDetails(), getSiteClosed()]);
+    return { ...details, closed };
+  },
   staleTime: 5 * 60_000,
   shellComponent: RootShell,
   component: RootComponent,
@@ -140,8 +147,31 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+// Reachable in development mode too: signing in, managing, the personal appointment link and the legal pages.
+const ALWAYS_OPEN = ["/auth", "/reset-password", "/manage", "/privacy", "/accessibility", "/admin"];
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <Site />
+      </AuthProvider>
+    </QueryClientProvider>
+  );
+}
+
+function Site() {
+  const { closed } = Route.useLoaderData();
+  const { user } = useAuth();
+  // A signed-in manager or approved address is let in, and gets a pass for the next visit.
+  const unlock = useQuery({
+    queryKey: ["unlock", user?.id],
+    enabled: closed && !!user,
+    queryFn: () => unlockSite(),
+    staleTime: Infinity,
+  });
+  const held = closed && !unlock.data?.open;
   const path = useRouterState({ select: (s) => s.location.pathname });
   const admin = path.startsWith("/admin");
   // The opening screen plays once per visit, on the first entry to the home page; the head script decides.
@@ -161,20 +191,28 @@ function RootComponent() {
     }
   }, [path]);
 
+  const blocked = held && !ALWAYS_OPEN.some((p) => path === p || path.startsWith(`${p}/`));
+  const chrome = !held && !admin;
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        {/* Required: nested routes render in <Outlet />. The management area brings its own navigation. */}
-        {splash && <Splash />}
-        {!admin && <Header />}
-        <SiteMotion />
-        <main id="main" ref={main}>
+    <>
+      {/* Required: nested routes render in <Outlet />. The management area brings its own navigation. */}
+      {splash && <Splash />}
+      {chrome && <Header />}
+      <SiteMotion />
+      <main id="main" ref={main}>
+        {!blocked ? (
           <Outlet />
-        </main>
-        {!admin && <Footer />}
-        {!admin && <SabarinaBot />}
-        <Toaster position="top-center" dir="rtl" />
-      </AuthProvider>
-    </QueryClientProvider>
+        ) : user && unlock.isPending ? (
+          <div className="page-wrap narrow">
+            <Loading />
+          </div>
+        ) : (
+          <DevGate />
+        )}
+      </main>
+      {chrome && <Footer />}
+      {chrome && <SabarinaBot />}
+      <Toaster position="top-center" dir="rtl" />
+    </>
   );
 }

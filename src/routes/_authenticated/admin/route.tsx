@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
-import { Building2, CalendarDays, Clock3, Leaf, ShoppingBag, Home, Mail } from "lucide-react";
+import { Building2, CalendarDays, Clock3, Leaf, ShoppingBag, Home, Mail, Construction } from "lucide-react";
 import { Logo, selectableLink } from "@/components/logo";
 import { StateCard } from "@/components/clinic";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,6 +20,7 @@ const links = [
   { to: "/admin/hours", label: "זמינות", icon: Clock3 },
   { to: "/admin/reminders", label: "תזכורות", icon: Mail },
   { to: "/admin/details", label: "פרטים", icon: Building2 },
+  { to: "/admin/access", label: "פיתוח", icon: Construction },
 ] as const;
 function AdminLayout() {
   const { isAdmin } = Route.useRouteContext();

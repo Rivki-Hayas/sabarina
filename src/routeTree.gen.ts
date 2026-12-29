@@ -23,12 +23,14 @@ import { Route as TreatmentsRouteImport } from './routes/treatments'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as AuthenticatedAdminAccessRouteImport } from './routes/_authenticated/admin/access'
 import { Route as AuthenticatedAdminDetailsRouteImport } from './routes/_authenticated/admin/details'
 import { Route as AuthenticatedAdminHoursRouteImport } from './routes/_authenticated/admin/hours'
 import { Route as AuthenticatedAdminProductsRouteImport } from './routes/_authenticated/admin/products'
 import { Route as AuthenticatedAdminRemindersRouteImport } from './routes/_authenticated/admin/reminders'
 import { Route as AuthenticatedAdminScheduleRouteImport } from './routes/_authenticated/admin/schedule'
 import { Route as AuthenticatedAdminServicesRouteImport } from './routes/_authenticated/admin/services'
+import { Route as ApiPublicAccessRouteImport } from './routes/api/public/access'
 import { Route as ApiPublicJobsAppointmentRemindersRouteImport } from './routes/api/public/jobs/appointment-reminders'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
@@ -103,6 +105,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
+const AuthenticatedAdminAccessRoute =
+  AuthenticatedAdminAccessRouteImport.update({
+    id: '/access',
+    path: '/access',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminDetailsRoute =
   AuthenticatedAdminDetailsRouteImport.update({
     id: '/details',
@@ -138,6 +146,11 @@ const AuthenticatedAdminServicesRoute =
     path: '/services',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const ApiPublicAccessRoute = ApiPublicAccessRouteImport.update({
+  id: '/api/public/access',
+  path: '/api/public/access',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicJobsAppointmentRemindersRoute =
   ApiPublicJobsAppointmentRemindersRouteImport.update({
     id: '/api/public/jobs/appointment-reminders',
@@ -174,12 +187,14 @@ export interface FileRoutesByFullPath {
   '/treatments': typeof TreatmentsRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/account': typeof AuthenticatedAccountRoute
+  '/admin/access': typeof AuthenticatedAdminAccessRoute
   '/admin/details': typeof AuthenticatedAdminDetailsRoute
   '/admin/hours': typeof AuthenticatedAdminHoursRoute
   '/admin/products': typeof AuthenticatedAdminProductsRoute
   '/admin/reminders': typeof AuthenticatedAdminRemindersRoute
   '/admin/schedule': typeof AuthenticatedAdminScheduleRoute
   '/admin/services': typeof AuthenticatedAdminServicesRoute
+  '/api/public/access': typeof ApiPublicAccessRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/jobs/appointment-reminders': typeof ApiPublicJobsAppointmentRemindersRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -198,12 +213,14 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/treatments': typeof TreatmentsRoute
   '/account': typeof AuthenticatedAccountRoute
+  '/admin/access': typeof AuthenticatedAdminAccessRoute
   '/admin/details': typeof AuthenticatedAdminDetailsRoute
   '/admin/hours': typeof AuthenticatedAdminHoursRoute
   '/admin/products': typeof AuthenticatedAdminProductsRoute
   '/admin/reminders': typeof AuthenticatedAdminRemindersRoute
   '/admin/schedule': typeof AuthenticatedAdminScheduleRoute
   '/admin/services': typeof AuthenticatedAdminServicesRoute
+  '/api/public/access': typeof ApiPublicAccessRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/api/public/jobs/appointment-reminders': typeof ApiPublicJobsAppointmentRemindersRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -225,12 +242,14 @@ export interface FileRoutesById {
   '/treatments': typeof TreatmentsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/account': typeof AuthenticatedAccountRoute
+  '/_authenticated/admin/access': typeof AuthenticatedAdminAccessRoute
   '/_authenticated/admin/details': typeof AuthenticatedAdminDetailsRoute
   '/_authenticated/admin/hours': typeof AuthenticatedAdminHoursRoute
   '/_authenticated/admin/products': typeof AuthenticatedAdminProductsRoute
   '/_authenticated/admin/reminders': typeof AuthenticatedAdminRemindersRoute
   '/_authenticated/admin/schedule': typeof AuthenticatedAdminScheduleRoute
   '/_authenticated/admin/services': typeof AuthenticatedAdminServicesRoute
+  '/api/public/access': typeof ApiPublicAccessRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/jobs/appointment-reminders': typeof ApiPublicJobsAppointmentRemindersRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -252,12 +271,14 @@ export interface FileRouteTypes {
     | '/treatments'
     | '/admin'
     | '/account'
+    | '/admin/access'
     | '/admin/details'
     | '/admin/hours'
     | '/admin/products'
     | '/admin/reminders'
     | '/admin/schedule'
     | '/admin/services'
+    | '/api/public/access'
     | '/admin/'
     | '/api/public/jobs/appointment-reminders'
     | '/lovable/email/auth/preview'
@@ -276,12 +297,14 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/treatments'
     | '/account'
+    | '/admin/access'
     | '/admin/details'
     | '/admin/hours'
     | '/admin/products'
     | '/admin/reminders'
     | '/admin/schedule'
     | '/admin/services'
+    | '/api/public/access'
     | '/admin'
     | '/api/public/jobs/appointment-reminders'
     | '/lovable/email/auth/preview'
@@ -302,12 +325,14 @@ export interface FileRouteTypes {
     | '/treatments'
     | '/_authenticated/admin'
     | '/_authenticated/account'
+    | '/_authenticated/admin/access'
     | '/_authenticated/admin/details'
     | '/_authenticated/admin/hours'
     | '/_authenticated/admin/products'
     | '/_authenticated/admin/reminders'
     | '/_authenticated/admin/schedule'
     | '/_authenticated/admin/services'
+    | '/api/public/access'
     | '/_authenticated/admin/'
     | '/api/public/jobs/appointment-reminders'
     | '/lovable/email/auth/preview'
@@ -327,6 +352,7 @@ export interface RootRouteChildren {
   ProductsRoute: typeof ProductsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   TreatmentsRoute: typeof TreatmentsRoute
+  ApiPublicAccessRoute: typeof ApiPublicAccessRoute
   ApiPublicJobsAppointmentRemindersRoute: typeof ApiPublicJobsAppointmentRemindersRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -433,6 +459,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/access': {
+      id: '/_authenticated/admin/access'
+      path: '/access'
+      fullPath: '/admin/access'
+      preLoaderRoute: typeof AuthenticatedAdminAccessRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/details': {
       id: '/_authenticated/admin/details'
       path: '/details'
@@ -475,6 +508,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminServicesRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/api/public/access': {
+      id: '/api/public/access'
+      path: '/api/public/access'
+      fullPath: '/api/public/access'
+      preLoaderRoute: typeof ApiPublicAccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs/appointment-reminders': {
       id: '/api/public/jobs/appointment-reminders'
       path: '/api/public/jobs/appointment-reminders'
@@ -507,6 +547,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAdminRouteRouteChildren {
+  AuthenticatedAdminAccessRoute: typeof AuthenticatedAdminAccessRoute
   AuthenticatedAdminDetailsRoute: typeof AuthenticatedAdminDetailsRoute
   AuthenticatedAdminHoursRoute: typeof AuthenticatedAdminHoursRoute
   AuthenticatedAdminProductsRoute: typeof AuthenticatedAdminProductsRoute
@@ -518,6 +559,7 @@ interface AuthenticatedAdminRouteRouteChildren {
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
+    AuthenticatedAdminAccessRoute: AuthenticatedAdminAccessRoute,
     AuthenticatedAdminDetailsRoute: AuthenticatedAdminDetailsRoute,
     AuthenticatedAdminHoursRoute: AuthenticatedAdminHoursRoute,
     AuthenticatedAdminProductsRoute: AuthenticatedAdminProductsRoute,
@@ -557,6 +599,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsRoute: ProductsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   TreatmentsRoute: TreatmentsRoute,
+  ApiPublicAccessRoute: ApiPublicAccessRoute,
   ApiPublicJobsAppointmentRemindersRoute:
     ApiPublicJobsAppointmentRemindersRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,

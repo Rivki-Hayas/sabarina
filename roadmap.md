@@ -1,4 +1,6 @@
 # Current work
+- [x] Development mode (asked 29 Dec): entrance screen for visitors, access requests, switch in the management area.
+- [ ] Development mode: apply docs/lovable-dev-mode.md in Lovable, then Publish.
 ## Design and system upgrade (owner approves each stage before the next)
 - [x] Stage 1: opening screen (circle, name and tagline float in with a soft shadow; cactus drawn line by line; plays on every home-page entry; skip; off for reduced motion). Waiting for owner approval.
 - [x] Stage 1 refinements asked 22 Dec: logo stays on the main screen and settles gently into the regular logo; glow; letters one by one; site floats in through its texts, buttons and top menu.

@@ -1,4 +1,6 @@
 import type { ComponentType } from 'react'
+import { template as accessApproved } from './access-approved'
+import { template as accessRequest } from './access-request'
 import { template as appointmentReminder } from './appointment-reminder'
 import { template as appointmentUpdate } from './appointment-update'
 import { template as bookingConfirmation } from './booking-confirmation'
@@ -22,6 +24,8 @@ export interface TemplateEntry {
  *   // then add to TEMPLATES: 'welcome': welcomeTemplate
  */
 export const TEMPLATES: Record<string, TemplateEntry> = {
+  'access-approved': accessApproved,
+  'access-request': accessRequest,
   'appointment-reminder': appointmentReminder,
   'appointment-update': appointmentUpdate,
   'booking-confirmation': bookingConfirmation,
