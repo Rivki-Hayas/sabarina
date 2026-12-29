@@ -2,16 +2,30 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { cancelTemplateEmail, sendTemplateEmail } from "@/lib/email-templates/send-email";
 import { listEmailLogs } from "@lovable.dev/email-js";
 import { clinicConfig } from "./clinic-config";
-import { isOldDesign, REDESIGN_LEAD, reminderPlan } from "./reminder-plan";
+import { isSameBooking, REDESIGN_LEAD, reminderPlan } from "./reminder-plan";
 import { fmtDate, fmtTime } from "./time";
 
 const DAY = 86_400_000;
 /** Lovable holds an email for at most 30 days; later reminders are picked up by the daily job. */
 export const HOLD_LIMIT = 29 * DAY;
 
+/** The address as the clinic details screen has it now; null when it could not be read. */
+async function clinicAddress(): Promise<string | null> {
+  const { data, error } = await supabaseAdmin
+    .from("clinic_details")
+    .select("address")
+    .maybeSingle();
+  if (error) {
+    console.error(error);
+    return null;
+  }
+  return data?.address?.trim() ?? "";
+}
+
 /**
  * Brings the held reminder of one appointment in line with the appointment as stored:
  * confirmed + has an email + more than 24 hours away => one email held for 24 hours before it.
+ * The address is written into the held email, so a new address replaces it like a new design does.
  * Reads everything from the database, so calling it with any id is harmless and repeatable.
  */
 export async function syncReminder(
@@ -27,10 +41,13 @@ export async function syncReminder(
     return "failed";
   }
   if (!a) return "none";
-  const plan = reminderPlan(a, Date.now());
+  const address = await clinicAddress();
+  const plan = reminderPlan(a, Date.now(), address ?? "");
+  // Without the address the held one cannot be judged, so it stays.
+  if (address === null && plan && isSameBooking(a, a.reminder_key)) return "scheduled";
   const wanted = plan?.key ?? null;
   if (a.reminder_key === wanted) return wanted ? "scheduled" : "none";
-  const redesign = !!plan && isOldDesign(a, a.reminder_key);
+  const redesign = !!plan && isSameBooking(a, a.reminder_key);
   if (redesign && Date.parse(a.start_time) <= Date.now() + REDESIGN_LEAD) return "scheduled";
   try {
     if (a.reminder_key) {
@@ -46,17 +63,14 @@ export async function syncReminder(
       .select("name")
       .eq("id", a.service_id)
       .maybeSingle();
-    const { data: clinic } = await supabaseAdmin
-      .from("clinic_details")
-      .select("address")
-      .maybeSingle();
+    if (address === null) throw new Error("clinic address unavailable");
     await sendTemplateEmail("appointment-reminder", plan.email, {
       templateData: {
         serviceName: svc?.name ?? "",
         dateText: fmtDate(a.start_time),
         timeText: fmtTime(a.start_time),
         phone: clinicConfig.phone,
-        ...(clinic?.address ? { address: clinic.address } : {}),
+        ...(address ? { address } : {}),
       },
       idempotencyKey: plan.key,
       sendAt: new Date(plan.sendAt),
@@ -93,7 +107,7 @@ export async function syncReminder(
 
 /**
  * Appointments whose held reminder is not what it should be: missing (too far ahead when booked, added by
- * the manager, a failed attempt), in the old design, or left over after a cancel or move that did not go through.
+ * the manager, a failed attempt), in the old design or with an old address, or left over after a cancel or move that did not go through.
  */
 export async function syncPendingReminders() {
   const now = Date.now();
@@ -104,11 +118,15 @@ export async function syncPendingReminders() {
     .order("start_time")
     .limit(1000);
   if (error) throw error;
+  const address = await clinicAddress();
+  if (address === null) throw new Error("clinic address unavailable");
   const due = data.filter((a) => {
-    const plan = reminderPlan(a, now);
+    const plan = reminderPlan(a, now, address);
     if (a.reminder_key === (plan?.key ?? null)) return false;
     if (!a.reminder_key) return !!plan && plan.sendAt <= now + HOLD_LIMIT;
-    return !plan || !isOldDesign(a, a.reminder_key) || Date.parse(a.start_time) > now + REDESIGN_LEAD;
+    return (
+      !plan || !isSameBooking(a, a.reminder_key) || Date.parse(a.start_time) > now + REDESIGN_LEAD
+    );
   });
   let scheduled = 0,
     failed = 0;

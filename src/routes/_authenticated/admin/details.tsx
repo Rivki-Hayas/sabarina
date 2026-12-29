@@ -1,3 +1,5 @@
+import { useServerFn } from "@tanstack/react-start";
+import { resyncReminders } from "@/lib/reminders.functions";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
@@ -8,7 +10,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { dbMessage } from "@/lib/admin";
 
 export const Route = createFileRoute("/_authenticated/admin/details")({
-  staticData: { sitemap: false }, component: Details });
+  staticData: { sitemap: false },
+  component: Details,
+});
 type Form = { address: string; email: string; owner_name: string; accessibility_contact: string };
 
 function Details() {
@@ -33,6 +37,7 @@ function Details() {
   const [f, setF] = useState<Form | null>(null);
   const [error, setError] = useState<string | undefined>();
   const [pending, setPending] = useState(false);
+  const resync = useServerFn(resyncReminders);
   useEffect(() => {
     if (q.data) setF(q.data);
   }, [q.data]);
@@ -61,6 +66,10 @@ function Details() {
       return;
     }
     toast.success("פרטי הקליניקה נשמרו");
+    // Reminders already held carry the address; if this fails, the daily job does it.
+    void resync()
+      .then(() => qc.invalidateQueries({ queryKey: ["admin", "reminders"] }))
+      .catch(() => undefined);
     void qc.invalidateQueries({ queryKey: ["admin", "clinic-details"] });
     void router.invalidate(); // the site reads the details again
   }

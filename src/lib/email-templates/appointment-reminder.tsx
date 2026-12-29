@@ -28,7 +28,7 @@ const Email = ({ serviceName, dateText, timeText, address, phone }: Props) => (
       <Container style={container}>
         <Text style={eyebrow}>SABARINA</Text>
         <Heading style={h1}>תזכורת לתור שלך בסברינה</Heading>
-        <Text style={text}>שלום, מזכירה לך את התור שלך בקליניקה.</Text>
+        <Text style={text}>היי, מזכירה לך את התור שלך בקליניקה.</Text>
         <Details
           rows={[
             ["טיפול", serviceName || "הטיפול שקבעת"],

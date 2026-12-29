@@ -10,6 +10,7 @@ type Appt = {
 };
 const h = vi.hoisted(() => ({
   rows: [] as Appt[],
+  clinic: [] as { address: string }[],
   send: vi.fn(),
   cancel: vi.fn(),
 }));
@@ -19,7 +20,11 @@ vi.mock("@/integrations/supabase/client.server", () => {
     const filters: ((r: Record<string, unknown>) => boolean)[] = [];
     let patch: Partial<Appt> | null = null;
     const run = () => {
-      const all = (table === "appointments" ? h.rows : []) as unknown as Record<string, unknown>[];
+      const all = (table === "appointments"
+        ? h.rows
+        : table === "clinic_details"
+          ? h.clinic
+          : []) as unknown as Record<string, unknown>[];
       const found = all.filter((r) => filters.every((f) => f(r)));
       if (patch) found.forEach((r) => Object.assign(r, patch));
       return { data: found.map((r) => ({ ...r })), error: null };
@@ -61,7 +66,7 @@ function appt(hoursAhead: number, over: Partial<Appt> = {}): Appt {
   return a;
 }
 const oldKey = (a: Appt) => `appointment-reminder-${a.id}-${Date.parse(a.start_time)}-s1`;
-const newKey = (a: Appt) => `appointment-reminder-v2-${a.id}-${Date.parse(a.start_time)}-s1`;
+const newKey = (a: Appt) => `appointment-reminder-v3-${a.id}-${Date.parse(a.start_time)}-s1`;
 const held = (hoursAhead: number, over: Partial<Appt> = {}) => {
   const a = appt(hoursAhead, over);
   a.reminder_key = oldKey(a);
@@ -69,6 +74,7 @@ const held = (hoursAhead: number, over: Partial<Appt> = {}) => {
 };
 
 beforeEach(() => {
+  h.clinic = [];
   h.send.mockReset().mockResolvedValue({ sent: false, reason: "scheduled" });
   h.cancel.mockReset().mockResolvedValue({ cancelled: true, status: "cancelled" });
 });
@@ -110,6 +116,30 @@ describe("replacing old-design reminders", () => {
     await syncReminder("a1");
     expect(h.cancel).not.toHaveBeenCalled();
     expect(h.send).not.toHaveBeenCalled();
+  });
+});
+
+describe("a new clinic address", () => {
+  it("replaces the held reminder once, with the new address", async () => {
+    h.clinic = [{ address: "old street 68" }];
+    const a = appt(100);
+    await syncPendingReminders();
+    const before = a.reminder_key;
+    h.clinic = [{ address: "old street 67" }];
+    await syncPendingReminders();
+    await syncPendingReminders();
+    expect(h.cancel).toHaveBeenCalledTimes(1);
+    expect(h.cancel).toHaveBeenCalledWith(before);
+    expect(h.send).toHaveBeenCalledTimes(2);
+    expect(h.send.mock.calls[1]?.[2].templateData.address).toBe("old street 67");
+    expect(a.reminder_key).not.toBe(before);
+  });
+  it("leaves a close appointment with the reminder it has", async () => {
+    h.clinic = [{ address: "old street 68" }];
+    const a = held(40);
+    await syncPendingReminders();
+    expect(h.cancel).not.toHaveBeenCalled();
+    expect(a.reminder_key).toBe(oldKey(a));
   });
 });
 

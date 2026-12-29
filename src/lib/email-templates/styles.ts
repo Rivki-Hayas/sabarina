@@ -1,6 +1,7 @@
 // Shared look of every email the site sends: white, airy, thin gold hairlines.
 const INK = "#3A2E1F";
 const GOLD_DEEP = "#876326";
+const GOLD_LOGO = "#B5852D"; // the gold of the logo's circle
 
 export const main = {
   backgroundColor: "#ffffff",
@@ -36,10 +37,10 @@ export const value = {
   margin: "2px 0 0",
 };
 export const button = {
-  backgroundColor: GOLD_DEEP,
+  backgroundColor: GOLD_LOGO,
   color: "#ffffff",
-  fontSize: "16px",
-  fontWeight: 600,
+  fontSize: "19px",
+  fontWeight: 700,
   borderRadius: "12px",
   padding: "14px 34px",
   textDecoration: "none",

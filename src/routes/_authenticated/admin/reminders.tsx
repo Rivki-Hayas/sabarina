@@ -5,6 +5,8 @@ import { Mail } from "lucide-react";
 import { Loading, StateCard } from "@/components/clinic";
 import { supabase } from "@/integrations/supabase/client";
 import { pageHead } from "@/lib/clinic-config";
+import { useClinic } from "@/hooks/use-clinic";
+import { isSameBooking, reminderKey } from "@/lib/reminder-plan";
 import { getFailedDeliveries } from "@/lib/reminders.functions";
 import { fmtDate, fmtTime } from "@/lib/time";
 
@@ -36,28 +38,39 @@ type Row = {
   id: string;
   customer_name: string;
   customer_email: string | null;
+  service_id: string;
+  status: string;
   start_time: string;
   reminder_key: string | null;
   services: { name: string } | null;
 };
 
-function stateOf(r: Row, now: number) {
+function stateOf(r: Row, now: number, address: string) {
   if (!r.customer_email) return "אין כתובת אימייל";
   const sendAt = Date.parse(r.start_time) - DAY;
+  const old =
+    isSameBooking(r, r.reminder_key) && r.reminder_key !== reminderKey(r, address)
+      ? " · הוכנה לפני העדכון האחרון, ייתכן שעם הכתובת הקודמת"
+      : "";
   if (sendAt <= now)
-    return r.reminder_key ? "התזכורת יצאה לשליחה" : "התור נקבע פחות מ-24 שעות מראש, בלי תזכורת";
+    return r.reminder_key
+      ? `התזכורת יצאה לשליחה${old}`
+      : "התור נקבע פחות מ-24 שעות מראש, בלי תזכורת";
   return r.reminder_key
-    ? `תישלח ב-${fmtDate(sendAt)}, ${fmtTime(sendAt)}`
+    ? `תישלח ב-${fmtDate(sendAt)}, ${fmtTime(sendAt)}${old}`
     : "תתוזמן אוטומטית בימים הקרובים";
 }
 
 function Reminders() {
+  const { address } = useClinic();
   const q = useQuery({
     queryKey: ["admin", "reminders"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("appointments")
-        .select("id,customer_name,customer_email,start_time,reminder_key,services(name)")
+        .select(
+          "id,customer_name,customer_email,service_id,status,start_time,reminder_key,services(name)",
+        )
         .eq("status", "confirmed")
         .gt("start_time", new Date().toISOString())
         .order("start_time")
@@ -248,7 +261,7 @@ function Reminders() {
                       <bdi>{fmtTime(r.start_time)}</bdi>
                     </span>
                   </div>
-                  <span>{stateOf(r, q.data?.now ?? 0)}</span>
+                  <span>{stateOf(r, q.data?.now ?? 0, address)}</span>
                 </li>
               ))}
             </ul>
