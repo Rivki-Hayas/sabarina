@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { MapPin, MessageCircle, Phone } from "lucide-react";
+import { House, MapPin, MessageCircle, Phone } from "lucide-react";
 import { useClinic } from "@/hooks/use-clinic";
 import { weeklyHours } from "@/lib/opening-hours";
 import { hoursQuery } from "@/lib/queries";
@@ -29,7 +29,10 @@ export function VisitSection() {
         <p className="field-hint">בחגים השעות משתנות. בקביעת תור מוצגים רק מועדים פתוחים.</p>
         {clinic.address && (
           <>
-            <p className="visit-clinic">קליניקה פרטית</p>
+            <p className="visit-address">
+              <House size={18} aria-hidden="true" />
+              קליניקה פרטית
+            </p>
             <p className="visit-address">
               <MapPin size={18} aria-hidden="true" />
               {clinic.address}

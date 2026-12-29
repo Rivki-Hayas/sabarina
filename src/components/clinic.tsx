@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   Phone,
   Mail,
+  House,
   MapPin,
   Clock3,
   Eye,
@@ -522,19 +523,15 @@ export function Footer() {
         <div className="footer-col">
           <h3>נשמח לפגוש אותך</h3>
           <ul>
+            {clinicConfig.address && (
+              <li>
+                <House size={17} aria-hidden="true" />
+                <span>קליניקה פרטית</span>
+              </li>
+            )}
             <li>
               <MapPin size={17} aria-hidden="true" />
-              <span>
-                {clinicConfig.address ? (
-                  <>
-                    קליניקה פרטית
-                    <br />
-                    {clinicConfig.address}
-                  </>
-                ) : (
-                  "כתובת הקליניקה תעודכן בקרוב"
-                )}
-              </span>
+              <span>{clinicConfig.address || "כתובת הקליניקה תעודכן בקרוב"}</span>
             </li>
             {clinicConfig.phone && (
               <li>

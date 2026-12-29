@@ -929,4 +929,4 @@ html[data-motion] .site-footer[data-in] .footer-col h3::after{opacity:1;translat
 .ticker-pause{display:flex;margin:14px auto 0;font-size:13px}
 .ticker.paused .ticker-track,.ticker.paused .ticker-run li,.ticker.coming.paused .ticker-track{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.ticker-pause{display:none}}
-.visit-clinic{margin-top:14px;color:var(--gold-deep)}.visit-clinic+.visit-address{margin-top:2px}
+.visit-address+.visit-address{margin-top:6px}
