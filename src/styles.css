@@ -425,7 +425,7 @@ html[data-motion] .reveal:not([data-in]),html[data-splash=on] .reveal{opacity:0;
 .booking-step>div:not(.service-cards){max-width:640px;margin-inline:auto}.booking #booking-form{max-width:520px;margin-inline:auto}
 .nearest{justify-content:center;text-align:center}
 .gold-frame ol{width:fit-content;max-width:100%;margin-inline:auto;text-align:start}
-.about-inner>div:last-child{text-align:center}.about-inner p{margin-inline:auto}.about-values{justify-content:center}
+.about-inner>.flow{text-align:center}.about-inner p{margin-inline:auto}.about-values{justify-content:center}
 .modal-body .field,.modal-body .field-input{text-align:start;text-align-last:auto}.modal-body .field-counter{justify-self:end}
 .admin-page h1,.admin-section>h2,.status-sub{text-align:center}.admin .admin-head{flex-direction:column;justify-content:center}.admin .admin-note{margin-inline:auto;text-align:center}.admin .manage-list,.admin .hours-list,.admin .appt-list{max-width:860px;margin-inline:auto}
 
@@ -946,15 +946,32 @@ html[data-motion] .flow:not([data-flow]) .fl{opacity:0;translate:0 18px}
 /* The opening and "about me" share one background: the marble melts into the cream, with no line between them. */
 .hero:not(.dev-gate)::after{content:"";position:absolute;inset:auto 0 -2px;height:min(46%,300px);z-index:-1;pointer-events:none;background:linear-gradient(transparent,color-mix(in srgb,var(--muted) 35%,transparent) 35%,color-mix(in srgb,var(--muted) 82%,transparent) 62%,var(--muted) 86%)}
 .about-section{position:relative;isolation:isolate;overflow:hidden}
-/* A fine gold thread leads down from the leaf that closes the opening. */
-.about-section::before{content:"";position:absolute;top:0;left:50%;width:1px;height:54px;background:linear-gradient(color-mix(in srgb,var(--gold) 80%,transparent),transparent);transform-origin:top;transition:scale 1200ms var(--ease-soft) 200ms}
 /* Wide light with no edges, so it belongs to the whole background. */
 .about-section::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(48% 58% at 34% 50%,#fff,transparent 82%),radial-gradient(30% 46% at 74% 50%,color-mix(in srgb,var(--gold) 9%,transparent),transparent 100%);transition:opacity 1600ms var(--ease-soft),translate 1600ms var(--ease-soft)}
-html[data-motion] .about-section:not(:has([data-flow]))::before{scale:1 0}
 html[data-motion] .about-section:not(:has([data-flow]))::after{opacity:0;translate:0 28px}
-@media(min-width:768px){.about-inner{grid-template-columns:minmax(0,.8fr) minmax(0,1.7fr);gap:56px}.about-inner .about-text{max-width:34em}}
+@media(min-width:768px){.about-inner{grid-template-columns:minmax(0,1.7fr) minmax(0,.8fr);gap:80px}.about-inner .about-text{max-width:34em}}
 @media(min-width:768px) and (max-width:999px){.about-inner{grid-template-columns:minmax(0,1fr);gap:20px}.about-art{height:230px}}
-@media(max-width:767px){.about-section::before{height:30px}.about-section::after{background:radial-gradient(90% 40% at 50% 62%,#fff,transparent 100%)}}
+@media(max-width:767px){.about-section::after{background:radial-gradient(90% 40% at 50% 62%,#fff,transparent 100%)}}
 
 /* Products are for display only: a quiet note, deliberately not shaped like a button. */
 .product-note{margin:12px auto 0;padding-inline:24px;text-align:center;font-size:14px;color:var(--muted-foreground)}
+/* Room to breathe: one short gold line travels in from the right and settles, then "about me". */
+.about-rule{display:block;width:min(520px,68%);height:1px;margin:0 auto;background:linear-gradient(90deg,transparent,var(--gold) 16%,var(--gold) 84%,transparent)}
+.about-rule.fl{display:block;transition:opacity 1200ms var(--ease-soft),translate 1600ms var(--ease-soft);transition-delay:150ms}
+html[data-motion] .flow:not([data-flow]) .about-rule.fl{opacity:0;translate:70vw 0}
+.about-section{padding-top:36px}
+.about-inner{padding-block:84px 96px}
+.about-inner h2{margin:0}
+.about-inner .about-text{margin-block:26px 0}
+.about-inner p.about-motto{max-width:none;margin:34px 0 0;font-size:23px;font-weight:300;line-height:1.5;color:var(--gold-deep)}
+.about-values{border-top:0;margin-top:40px;padding-top:0}
+@media(max-width:767px){.about-section{padding-top:20px}.about-inner{padding-block:52px 56px;gap:44px}.about-inner p.about-motto{margin-top:28px;font-size:21px}.about-values{margin-top:30px}}
+@media(min-width:1440px){.about-inner{padding-block:110px 120px}.about-inner p.about-motto{font-size:26px}}
+.hero:not(.dev-gate){padding-bottom:40px}
+/* A soft glow at the side the mouse is near, in the colour of the glow under the logo (edge-glow.tsx). */
+.edge-glow{position:fixed;top:0;width:340px;height:620px;z-index:30;pointer-events:none;border-radius:50%;opacity:0;translate:0 calc(var(--ey,50vh) - 310px);background:radial-gradient(closest-side,color-mix(in oklab,var(--gold-light) 40%,transparent),color-mix(in oklab,var(--gold-light) 24%,transparent) 42%,color-mix(in oklab,var(--gold-light) 9%,transparent) 72%,transparent);transition:opacity 900ms ease-out}
+.edge-glow.left{left:-170px}
+.edge-glow.right{right:-170px}
+.edge-glow[data-on]{opacity:1}
+html[data-motion] .edge-glow{transition:opacity 900ms ease-out,translate 420ms var(--ease-soft)}
+@media not all and (hover:hover) and (pointer:fine){.edge-glow{display:none}}

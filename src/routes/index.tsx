@@ -141,33 +141,14 @@ function Index() {
           </div>
           {!online && <span className="hero-note">קביעת תורים אונליין תיפתח בקרוב</span>}
         </div>
-        <div className="hero-bottom">
-          <span>טיפוח שמתחיל בך</span>
-          <span className="line" />
-          <Leaf size={18} />
-          <span className="line" />
-          <span>מגע אישי בכל טיפול</span>
-        </div>
       </section>
       <section className="about-section">
+        <FlowLines>
+          <span className="about-rule fl" aria-hidden="true" />
+        </FlowLines>
         <div className="about-inner">
-          <div className="about-art reveal">
-            <img
-              src={cactus.url}
-              width="210"
-              height="220"
-              alt="סמל הצבר של סברינה"
-              loading="lazy"
-            />
-            <span className="art-ring" />
-          </div>
           <FlowLines>
-            <span className="eyebrow fl">קצת עליי</span>
-            <h2>
-              <span className="fl">מקום קטן.</span>
-              <br />
-              <span className="fl">תשומת לב גדולה.</span>
-            </h2>
+            <h2 className="fl">קצת עליי</h2>
             <div className="about-text">
               {clinicConfig.about.map((line) => (
                 <p key={line}>
@@ -175,6 +156,9 @@ function Index() {
                 </p>
               ))}
             </div>
+            <p className="about-motto">
+              <span className="fl">מקום קטן.</span> <span className="fl">תשומת לב גדולה.</span>
+            </p>
             <div className="about-values">
               <span className="fl">
                 <HeartHandshake size={22} />
@@ -190,6 +174,16 @@ function Index() {
               </span>
             </div>
           </FlowLines>
+          <div className="about-art reveal">
+            <img
+              src={cactus.url}
+              width="210"
+              height="220"
+              alt="סמל הצבר של סברינה"
+              loading="lazy"
+            />
+            <span className="art-ring" />
+          </div>
         </div>
       </section>
       <section className="treatments-section section-wrap">

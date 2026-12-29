@@ -18,6 +18,7 @@ import { animate } from "motion";
 import { Splash, splashBootScript, REDUCED_MOTION } from "../components/splash";
 import { SiteMotion } from "../components/site-motion";
 import { SabarinaBot } from "../components/sabarina-bot";
+import { EdgeGlow } from "@/components/edge-glow";
 import { AuthProvider, useAuth } from "../hooks/use-auth";
 import { Toaster } from "../components/ui/sonner";
 import appCss from "../styles.css?url";
@@ -214,6 +215,7 @@ function Site() {
       </main>
       {chrome && <Footer />}
       {chrome && <SabarinaBot />}
+      {chrome && <EdgeGlow />}
       <Toaster position="top-center" dir="rtl" />
     </>
   );
