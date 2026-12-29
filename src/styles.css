@@ -926,3 +926,6 @@ html[data-motion] .site-footer[data-in] .footer-col h3::after{opacity:1;translat
 .dev-account{margin-top:10px;font-size:12px;color:var(--muted-foreground)}
 @media(max-width:767px){.admin-nav nav{grid-template-columns:repeat(8,minmax(0,1fr))}.admin-nav nav a{font-size:9.5px}}
 .section-heading p.credentials-line{margin-top:8px;font-size:14px;color:var(--gold-deep)}
+.ticker-pause{display:flex;margin:14px auto 0;font-size:13px}
+.ticker.paused .ticker-track,.ticker.paused .ticker-run li,.ticker.coming.paused .ticker-track{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.ticker-pause{display:none}}

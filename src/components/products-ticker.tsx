@@ -1,6 +1,6 @@
 // Home page: the clinic's products glide past, right to left, like a film strip.
 import { useQuery } from "@tanstack/react-query";
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { cactus, ContactButton } from "@/components/clinic";
 import { Modal } from "@/components/modal";
 import { useClinic } from "@/hooks/use-clinic";
@@ -19,12 +19,22 @@ function Heading() {
   );
 }
 
+/** Moving content needs a way to stop it that also works by touch. */
+function PauseButton({ paused, onToggle }: { paused: boolean; onToggle: () => void }) {
+  return (
+    <button type="button" className="text-link ticker-pause" onClick={onToggle}>
+      {paused ? "המשך התנועה" : "עצירת התנועה"}
+    </button>
+  );
+}
+
 /** Until the clinic adds products: soft shapes in their place, moving the same way. Nothing to read or press. */
 function ComingProducts() {
+  const [paused, setPaused] = useState(false);
   return (
     <section className="ticker-section" id="products" aria-labelledby="products-title">
       <Heading />
-      <div className="ticker coming" aria-hidden="true">
+      <div className={paused ? "ticker coming paused" : "ticker coming"} aria-hidden="true">
         <div className="ticker-track" style={{ "--run": `${RUN * 5}s` } as CSSProperties}>
           {[0, 1].map((copy) => (
             <ul key={copy} className="ticker-run" aria-hidden={copy === 1 || undefined}>
@@ -39,6 +49,7 @@ function ComingProducts() {
           ))}
         </div>
       </div>
+      <PauseButton paused={paused} onToggle={() => setPaused((v) => !v)} />
     </section>
   );
 }
@@ -53,6 +64,7 @@ export function ProductsTicker({
   onClose: () => void;
 }) {
   const clinic = useClinic();
+  const [paused, setPaused] = useState(false);
   const { data: products = [] } = useQuery(productsQuery);
   if (!products.length) return <ComingProducts />;
   // One run of the strip has to be wider than any screen, so a short catalogue repeats.
@@ -64,7 +76,7 @@ export function ProductsTicker({
   return (
     <section className="ticker-section" id="products" aria-labelledby="products-title">
       <Heading />
-      <div className="ticker">
+      <div className={paused ? "ticker paused" : "ticker"}>
         <div className="ticker-track" style={{ "--run": `${run.length * 5}s` } as CSSProperties}>
           {[0, 1].map((copy) => (
             <ul key={copy} className="ticker-run" aria-hidden={copy === 1 || undefined}>
@@ -99,6 +111,7 @@ export function ProductsTicker({
           ))}
         </div>
       </div>
+      <PauseButton paused={paused} onToggle={() => setPaused((v) => !v)} />
       <Modal
         open={!!open}
         onOpenChange={(o) => {
