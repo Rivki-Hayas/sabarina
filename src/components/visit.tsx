@@ -30,7 +30,7 @@ export function VisitSection() {
         {clinic.address && (
           <p className="visit-address">
             <MapPin size={18} aria-hidden="true" />
-            {clinic.address}
+            קליניקה פרטית · {clinic.address}
           </p>
         )}
         <div className="confirm-actions">

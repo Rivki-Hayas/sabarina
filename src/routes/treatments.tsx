@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { TreatmentCircles, RouteError, RouteNotFound } from "@/components/clinic";
-import { pageHead } from "@/lib/clinic-config";
+import { clinicConfig, pageHead } from "@/lib/clinic-config";
 import { servicesQuery } from "@/lib/queries";
 export const Route = createFileRoute("/treatments")({
   validateSearch: (s: Record<string, unknown>): { t?: string } =>
@@ -23,6 +23,7 @@ function Treatments() {
         <span className="eyebrow">זמן לעצמך</span>
         <h1>הטיפולים שלנו</h1>
         <p>לחצי על טיפול כדי לקרוא עליו ולקבוע תור.</p>
+        <p className="credentials-line">{clinicConfig.credentials}</p>
       </div>
       <TreatmentCircles
         services={services}

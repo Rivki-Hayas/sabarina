@@ -524,7 +524,11 @@ export function Footer() {
           <ul>
             <li>
               <MapPin size={17} aria-hidden="true" />
-              <span>{clinicConfig.address || "כתובת הקליניקה תעודכן בקרוב"}</span>
+              <span>
+                {clinicConfig.address
+                  ? `קליניקה פרטית · ${clinicConfig.address}`
+                  : "כתובת הקליניקה תעודכן בקרוב"}
+              </span>
             </li>
             {clinicConfig.phone && (
               <li>
@@ -553,7 +557,7 @@ export function Footer() {
         </div>
       </div>
       <div className="footer-bottom">
-        <span>כל הזכויות שמורות לסברינה</span>
+        <span>כל הזכויות שמורות</span>
         <nav aria-label="קישורים נוספים">
           <Link to="/privacy">פרטיות</Link>
           <Link to="/accessibility">נגישות</Link>

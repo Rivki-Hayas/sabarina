@@ -140,6 +140,7 @@ function Index() {
           <span className="eyebrow">כל אחת והטיפול שלה</span>
           <h2>מה נעשה בשבילך?</h2>
           <p>לחצי על טיפול כדי לקרוא עליו ולקבוע תור.</p>
+          <p className="credentials-line">{clinicConfig.credentials}</p>
         </div>
         <TreatmentCircles
           services={services}
@@ -201,16 +202,13 @@ function Index() {
             <span className="art-ring" />
           </div>
           <div className="reveal" style={{ "--i": 2 } as CSSProperties}>
-            <span className="eyebrow">נעים להכיר</span>
+            <span className="eyebrow">קצת עליי</span>
             <h2>
               מקום קטן.
               <br />
               תשומת לב גדולה.
             </h2>
-            <p>
-              {clinicConfig.about ||
-                "בקליניקה מחכה לך מרחב שקט לטיפוח הפנים והגוף. בחרי את הטיפול שמעניין אותך, ויחד נוכל להכיר את הצרכים שלך."}
-            </p>
+            <p>{clinicConfig.about}</p>
             <div className="about-values">
               <span>
                 <HeartHandshake size={22} />

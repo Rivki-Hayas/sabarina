@@ -3,7 +3,10 @@ export const clinicConfig = {
   phone: "0548499731",
   siteUrl: "https://sabarina.app",
   replyEmail: "sararbaron@gmail.com", // replies to the site's emails arrive here
-  about: "", // להשלמה
+  about:
+    "אני קוסמטיקאית כבר 13 שנה. למדתי בגלית איטליה ובגלרי אקדמי, וכיום אני גם מרצה בגלרי אקדמי. לאורך השנים צברתי ניסיון רב בהתאמת מוצרים, ואת כל הדרך אני עושה איתך בסבלנות.",
+  // one line about the cosmetician's background, shown with the treatments
+  credentials: "13 שנות ניסיון כקוסמטיקאית · למדתי בגלית איטליה ובגלרי אקדמי · מרצה בגלרי אקדמי",
   webFontLicensed: false,
 };
 export const laserInstructions = [
