@@ -21,10 +21,12 @@ import {
   outsideWeekly,
   type AdminAppt,
 } from "@/lib/admin";
-import { addDays, dayNames, fmtDate, fmtDay, fmtTime, todayIl } from "@/lib/time";
+import { addDays, dayLabel, dayNames, fmtDate, fmtDay, fmtTime, todayIl } from "@/lib/time";
 
 export const Route = createFileRoute("/_authenticated/admin/hours")({
-  staticData: { sitemap: false }, component: Hours });
+  staticData: { sitemap: false },
+  component: Hours,
+});
 type DayDraft = { closed: boolean; ranges: R[] };
 
 function Hours() {
@@ -53,9 +55,12 @@ function Hours() {
         const rows = hoursQ.data.hours.filter((h) => h.day_of_week === d);
         return {
           closed: !rows.some((r) => r.is_working),
-          ranges: rows.length
-            ? rows.map((r) => ({ start: hm(r.start_time), end: hm(r.end_time) }))
-            : [{ start: "09:00", end: "18:00" }],
+          ranges:
+            rows.length && (d !== 6 || rows.some((r) => r.is_working))
+              ? rows.map((r) => ({ start: hm(r.start_time), end: hm(r.end_time) }))
+              : d === 6
+                ? [{ start: "21:00", end: "23:00" }]
+                : [{ start: "09:00", end: "18:00" }],
         };
       }),
     );
@@ -102,7 +107,7 @@ function Hours() {
         p_closed: draft.closed,
       });
       if (err) throw err;
-      toast.success(`שעות יום ${dayNames[d]} נשמרו`);
+      toast.success(`שעות ${dayLabel(d)} נשמרו`);
       setWarn(null);
       refresh();
     } catch (err) {
@@ -222,14 +227,14 @@ function Hours() {
                       {d.closed ? <Moon size={20} /> : <Sun size={20} />}
                     </span>
                     <span className="day-name">
-                      <strong>יום {dayNames[i]}</strong>
+                      <strong>{dayLabel(i)}</strong>
                       <span>{d.closed ? "סגור" : "פתוח"}</span>
                     </span>
                     <span dir="ltr">
                       <Switch
                         checked={!d.closed}
                         onCheckedChange={(v) => setDay(i, { ...d, closed: !v })}
-                        aria-label={`יום ${dayNames[i]} פתוח`}
+                        aria-label={`${dayLabel(i)} פתוח`}
                       />
                     </span>
                   </div>
@@ -244,6 +249,12 @@ function Hours() {
                       />
                     )}
                   </div>
+                  {i === 6 && !d.closed && (
+                    <p className="admin-note">
+                      פתוח רק בתאריכים שנפתחו למטה ב״מוצ״ש וחגים״. את השעות יש לעדכן לפי צאת השבת
+                      בכל עונה.
+                    </p>
+                  )}
                   <div className="row-actions">
                     <label className="sr-only" htmlFor={`copy-${i}`}>
                       העתקת שעות מיום אחר

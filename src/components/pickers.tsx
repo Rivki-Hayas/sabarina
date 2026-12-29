@@ -60,7 +60,7 @@ export function TimePicker({
 const shortDay = new Intl.DateTimeFormat("he-IL", { weekday: "narrow" });
 const dateText = (value: string) => {
   const d = toLocal(value);
-  return `${shortDay.format(d)} · ${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
+  return `${d.getDay() === 6 ? "מוצ״ש" : shortDay.format(d)} · ${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
 };
 
 /** A month calendar that opens from the field. Dates travel as "YYYY-MM-DD". */

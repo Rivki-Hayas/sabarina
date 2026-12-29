@@ -17,7 +17,7 @@ describe("opening hours on the home page", () => {
     ).toEqual([
       { days: "ראשון–חמישי", hours: "09:00–18:00" },
       { days: "שישי", hours: "09:00–13:00" },
-      { days: "שבת", hours: "סגור" },
+      { days: "מוצ״ש", hours: "סגור" },
     ]);
   });
 });

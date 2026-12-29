@@ -206,6 +206,8 @@ export function parseWish(text: string, now: number): Wish {
       new RegExp(`(יום |ב|ל|ביום |ליום )${d}( |$)`).test(`${t} `),
     );
     if (day >= 0) wish.weekday = day;
+    else if (/(^| )(ו)?(ב|ל)?(שבת|מוצ ש|מוצש|מוצאי שבת)( |$)/.test(t) && !/שבת שלום/.test(t))
+      wish.weekday = 6;
   }
   if (/בוקר/.test(t) && !/בוקר (טוב|אור)/.test(t)) wish.part = "morning";
   else if (/אחה צ|אחהצ|אחר ה?צהריים/.test(t)) wish.part = "afternoon";

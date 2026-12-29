@@ -29,7 +29,8 @@ type CalendarData = {
 };
 
 const weekday = new Intl.DateTimeFormat("he-IL", { timeZone: "UTC", weekday: "short" });
-const weekdayName = (date: string) => weekday.format(new Date(`${date}T12:00:00Z`));
+const weekdayName = (date: string) =>
+  weekday.format(new Date(`${date}T12:00:00Z`)).replace("שבת", "מוצ״ש");
 const dayNumber = (date: string) => Number(date.slice(8));
 const apptsOn = (appts: AdminAppt[], date: string) =>
   appts.filter((a) => ilParts(a.start_time).date === date);

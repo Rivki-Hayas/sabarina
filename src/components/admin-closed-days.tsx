@@ -7,7 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { dbMessage, fetchClosedDays, fetchFutureAppts } from "@/lib/admin";
 import { closedCalendar, onClosedDates } from "@/lib/closed-days";
-import { fmtDay, ilParts, todayIl } from "@/lib/time";
+import { fmtDay, ilParts, showReason, todayIl } from "@/lib/time";
 
 const closedQuery = { queryKey: ["admin", "closed-days"], queryFn: fetchClosedDays } as const;
 const futureQuery = { queryKey: ["admin", "appts", "future"], queryFn: fetchFutureAppts } as const;
@@ -20,7 +20,7 @@ export function ClosedDayAlerts() {
   return (
     <AffectedList
       items={onClosedDates(apptQ.data, closedQ.data)}
-      title="תורים שנקבעו בתאריך סגור (שבת או חג):"
+      title="תורים שנקבעו בתאריך סגור (מוצ״ש או חג):"
     />
   );
 }
@@ -55,13 +55,13 @@ export function ClosedDaysSection() {
   return (
     <section className="admin-section" aria-labelledby="closed-days-title">
       <div className="admin-head">
-        <h2 id="closed-days-title">שבתות וחגים</h2>
+        <h2 id="closed-days-title">מוצ״ש וחגים</h2>
         <div className="seg" role="group" aria-label="תצוגה">
           <button aria-pressed={!shabbat} onClick={() => setShabbat(false)}>
             חגים
           </button>
           <button aria-pressed={shabbat} onClick={() => setShabbat(true)}>
-            כולל שבתות
+            כולל מוצ״ש
           </button>
         </div>
       </div>
@@ -90,7 +90,7 @@ export function ClosedDaysSection() {
                 <div className="manage-main">
                   <strong>{fmtDay(d.date)}</strong>
                   <span>
-                    {d.reason}
+                    {showReason(d.reason)}
                     {n ? ` · ${n === 1 ? "תור אחד קיים" : `${n} תורים קיימים`}` : ""}
                   </span>
                 </div>
@@ -100,7 +100,7 @@ export function ClosedDaysSection() {
                       checked={!d.closed}
                       disabled={busy === d.date}
                       onCheckedChange={(open) => void toggle(d.date, !open)}
-                      aria-label={`${fmtDay(d.date)}, ${d.reason}: פתוח לתורים`}
+                      aria-label={`${fmtDay(d.date)}, ${showReason(d.reason)}: פתוח לתורים`}
                     />
                   </span>
                   <span>{d.closed ? "סגור" : "פתוח"}</span>

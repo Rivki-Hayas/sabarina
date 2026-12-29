@@ -43,6 +43,7 @@ import {
   dayOfWeek,
   fmtDate,
   fmtDay,
+  showReason,
   fmtMin,
   fmtTime,
   ilParts,
@@ -156,7 +157,7 @@ function Schedule() {
   const windowsOf = (d: string) => windowsFor(d, hours.hours, hours.special, hours.closed);
   const closedReason = (d: string) =>
     hoursQ.data && isClosedDate(d, hours.closed)
-      ? (hours.closed.find((c) => c.date === d)?.reason ?? "שבת")
+      ? showReason(hours.closed.find((c) => c.date === d)?.reason ?? "שבת")
       : null;
   const dayList = appts.filter((a) => ilParts(a.start_time).date === date);
   const nextId =
@@ -562,7 +563,7 @@ function Schedule() {
                 className="primary"
                 href={smsHref(
                   moved.appt,
-                  `שלום ${moved.appt.customer_name}, התור שלך בסברינה עבר ליום ${fmtDate(moved.start)} בשעה ${fmtTime(moved.start)}.`,
+                  `שלום ${moved.appt.customer_name}, התור שלך בסברינה עבר ל${fmtDate(moved.start)} בשעה ${fmtTime(moved.start)}.`,
                 )}
               >
                 <MessageSquare size={18} />

@@ -13,6 +13,7 @@ import {
   dayNames,
   dayOfWeek,
   fmtDay,
+  showReason,
   isClosedDate,
   todayIl,
   windowsFor,
@@ -63,7 +64,9 @@ export function MonthAvailability({
       shut,
       windows,
       own: special.some((s) => s.date === date),
-      reason: closed.find((c) => c.date === date)?.reason ?? (dayOfWeek(date) === 6 ? "שבת" : ""),
+      reason: showReason(
+        closed.find((c) => c.date === date)?.reason ?? (dayOfWeek(date) === 6 ? "מוצ״ש" : ""),
+      ),
     };
   };
   const clear = () => {
@@ -83,6 +86,7 @@ export function MonthAvailability({
         ? rows.filter((s) => s.is_working)
         : hours.filter((h) => h.day_of_week === dayOfWeek(date) && h.is_working);
       setOpen(src.length > 0);
+      if (!src.length && dayOfWeek(date) === 6) setRanges([{ start: "21:00", end: "23:00" }]);
       if (src.length) setRanges(src.map((r) => ({ start: hm(r.start_time), end: hm(r.end_time) })));
     }
     setPicked([...picked, date].sort());
@@ -145,7 +149,7 @@ export function MonthAvailability({
   return (
     <section className="admin-section month" aria-label="זמינות לפי חודש">
       <p className="admin-note">
-        לוחצים על תאריכים (או על שם של יום כדי לבחור את כולם), קובעים שעות ושומרים. שבתות וחגים
+        לוחצים על תאריכים (או על שם של יום כדי לבחור את כולם), קובעים שעות ושומרים. מוצ״ש וחגים
         נפתחים בהמשך העמוד.
       </p>
       <div className="cal-period month-nav">
