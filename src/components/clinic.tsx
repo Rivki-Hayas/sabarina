@@ -525,9 +525,15 @@ export function Footer() {
             <li>
               <MapPin size={17} aria-hidden="true" />
               <span>
-                {clinicConfig.address
-                  ? `קליניקה פרטית · ${clinicConfig.address}`
-                  : "כתובת הקליניקה תעודכן בקרוב"}
+                {clinicConfig.address ? (
+                  <>
+                    קליניקה פרטית
+                    <br />
+                    {clinicConfig.address}
+                  </>
+                ) : (
+                  "כתובת הקליניקה תעודכן בקרוב"
+                )}
               </span>
             </li>
             {clinicConfig.phone && (

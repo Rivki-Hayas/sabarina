@@ -28,10 +28,13 @@ export function VisitSection() {
         </dl>
         <p className="field-hint">בחגים השעות משתנות. בקביעת תור מוצגים רק מועדים פתוחים.</p>
         {clinic.address && (
-          <p className="visit-address">
-            <MapPin size={18} aria-hidden="true" />
-            קליניקה פרטית · {clinic.address}
-          </p>
+          <>
+            <p className="visit-clinic">קליניקה פרטית</p>
+            <p className="visit-address">
+              <MapPin size={18} aria-hidden="true" />
+              {clinic.address}
+            </p>
+          </>
         )}
         <div className="confirm-actions">
           <a className="secondary" href={`tel:${clinic.phone}`}>
