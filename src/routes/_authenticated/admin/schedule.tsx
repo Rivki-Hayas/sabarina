@@ -83,6 +83,16 @@ function mailCustomer(appointmentId: string, kind: "booked" | "cancelled" | "mov
   }, failed);
 }
 
+/** Blocked time around a chosen appointment, whichever days the diary happens to be showing. */
+function useBlocksIn(start: string | null, end: string | null) {
+  const q = useQuery({
+    queryKey: ["admin", "blocks", start, end],
+    queryFn: () => fetchBlocks(start!, end!),
+    enabled: !!start && !!end && start < end,
+  });
+  return { data: q.data ?? [], checking: q.isLoading };
+}
+
 function Schedule() {
   const qc = useQueryClient();
   const [view, setView] = useState<View>("week");
@@ -170,16 +180,15 @@ function Schedule() {
     return { start: Math.floor(s / 60) * 60, end: Math.ceil(e / 60) * 60 };
   }, [dates, hours, appts]);
 
-  const warnings = (startIso: string, endIso: string, ignoreId?: string) => {
+  const warnings = (startIso: string, endIso: string, near: Block[]) => {
     const s = ilParts(startIso),
       e = ilParts(endIso),
       out: string[] = [];
     if (s.date !== e.date || !insideWindows(s.minutes, e.minutes, windowsOf(s.date)))
       out.push("המועד מחוץ לשעות הפעילות של הקליניקה.");
     if (
-      blocks.some(
+      near.some(
         (b) =>
-          b.id !== ignoreId &&
           Date.parse(b.start_datetime) < Date.parse(endIso) &&
           Date.parse(b.end_datetime) > Date.parse(startIso),
       )
@@ -190,16 +199,26 @@ function Schedule() {
 
   async function applyMove(p: MovePlan, undo = false) {
     setSaving(true);
-    const { error } = await supabase
+    // Only a live appointment moves: the customer may have cancelled it since this screen loaded.
+    const { data: changed, error } = await supabase
       .from("appointments")
       .update({ start_time: p.start, end_time: p.end, service_id: p.serviceId })
-      .eq("id", p.appt.id);
+      .eq("id", p.appt.id)
+      .eq("status", "confirmed")
+      .select("id");
     setSaving(false);
     if (error) {
       toast.error(
         error.code === "23P01" ? "השעה תפוסה על ידי תור אחר. התור נשאר במקומו." : dbMessage(error),
       );
       setPlan(null);
+      return;
+    }
+    if (!changed.length) {
+      toast.error("התור כבר בוטל, ולכן לא הוזז.");
+      void qc.invalidateQueries({ queryKey: ["admin", "appts"] });
+      setPlan(null);
+      setSel(null);
       return;
     }
     void syncAppointmentReminder({ data: { appointmentId: p.appt.id } }).catch(() => undefined);
@@ -248,7 +267,8 @@ function Schedule() {
     setDate(d);
     setView("day");
   };
-  const planWarnings = plan ? warnings(plan.start, plan.end) : [];
+  const planBlocks = useBlocksIn(plan?.start ?? null, plan?.end ?? null);
+  const planWarnings = plan ? warnings(plan.start, plan.end, planBlocks.data) : [];
 
   return (
     <div className="admin-page">
@@ -485,7 +505,11 @@ function Schedule() {
           description={`${plan.appt.customer_name} · ${plan.appt.services?.name ?? ""}`}
           footer={
             <div className="modal-actions">
-              <button className="primary" disabled={saving} onClick={() => void applyMove(plan)}>
+              <button
+                className="primary"
+                disabled={saving || planBlocks.checking}
+                onClick={() => void applyMove(plan)}
+              >
                 {saving ? "שומרת…" : planWarnings.length ? "להזיז בכל זאת" : "אישור ההזזה"}
               </button>
               <button className="secondary" onClick={() => setPlan(null)}>
@@ -763,7 +787,7 @@ function AddDialog({
 }: {
   initial: { date: string; time: string };
   services: AdminService[];
-  warnings: (s: string, e: string) => string[];
+  warnings: (s: string, e: string, near: Block[]) => string[];
   onClose: () => void;
 }) {
   const qc = useQueryClient();
@@ -787,7 +811,8 @@ function AddDialog({
   const dur = Number(f.duration);
   const start = f.date && f.time ? isoAt(f.date, f.time) : null;
   const end = start && dur > 0 ? new Date(Date.parse(start) + dur * 60000).toISOString() : null;
-  const warn = start && end ? warnings(start, end) : [];
+  const near = useBlocksIn(start, end);
+  const warn = start && end ? warnings(start, end, near.data) : [];
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (pending) return;
@@ -838,7 +863,12 @@ function AddDialog({
       description="לתור שנקבע בטלפון או בקליניקה."
       footer={
         <div className="modal-actions">
-          <button className="primary" type="submit" form="add-form" disabled={pending}>
+          <button
+            className="primary"
+            type="submit"
+            form="add-form"
+            disabled={pending || near.checking}
+          >
             {pending ? "שומרת…" : warn.length ? "שמירה בכל זאת" : "שמירת התור"}
           </button>
           <button className="secondary" onClick={onClose}>

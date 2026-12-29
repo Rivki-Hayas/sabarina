@@ -90,6 +90,17 @@ export function BlockDialog({ initial, onClose }: { initial: BlockDraft; onClose
         : await supabase.from("blocked_times").insert(row);
       if (res.error) throw res.error;
       toast.success("החסימה נשמרה");
+      // A customer may have booked in the moment between the check above and the save.
+      const seen = new Set((affected ?? []).map((a) => a.id));
+      const late = await fetchAppts(start, end).then(
+        (rows) => rows.filter((a) => a.status === "confirmed" && !seen.has(a.id)),
+        () => [],
+      );
+      for (const a of late)
+        toast.warning(
+          `שימי לב: ${a.customer_name} קבעה תור ל-${fmtDate(a.start_time)} בשעה ${fmtTime(a.start_time)}, בתוך הזמן שחסמת.`,
+          { duration: Infinity, closeButton: true },
+        );
       void qc.invalidateQueries({ queryKey: ["admin"] });
       onClose();
     } catch (err) {

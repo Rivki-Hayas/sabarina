@@ -287,9 +287,16 @@ function Booking() {
     [date, now, duration, hrs, dayQ.data, busyQ.data],
   );
   const nearest = days.find((d) => d.slots.length);
+  // The chosen hour can be taken while she is still typing: say so and go back to the hours.
   useEffect(() => {
-    if (slot && date && dayQ.data && !daySlots.some((s) => s.iso === slot.iso)) setSlot(null);
-  }, [daySlots, dayQ.data, slot, date]);
+    if (pending || done) return;
+    if (!slot || !date || !dayQ.data || daySlots.some((s) => s.iso === slot.iso)) return;
+    const from = Date.parse(slot.iso);
+    if (dayQ.data.some((b) => b.start < from + duration * 60000 && b.end > from))
+      setNotice("השעה נתפסה הרגע. בחרי שעה אחרת");
+    setSlot(null);
+    if (search.step === 3) goStep(2, true);
+  }, [daySlots, dayQ.data, slot, date, pending, done]);
 
   const pickService = (id: string, replace = false) => {
     if (id !== serviceId) {

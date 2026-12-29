@@ -142,6 +142,8 @@ export const fetchFutureAppts = () =>
 
 export function dbMessage(error: { code?: string; message: string }) {
   if (error.code === "23P01") return "השעה חופפת לתור אחר או לטווח שעות קיים. בחרי שעה אחרת.";
+  // Two saves for the same hour at the same instant: the database refused one of them.
+  if (error.code === "40P01") return "נעשה שינוי נוסף באותו רגע. רענני את היומן ונסי שוב.";
   if (error.code === "23514") return "בדקי את הפרטים: מספר הטלפון, השם או הזמנים אינם תקינים.";
   if (error.code === "42501") return "אין לך הרשאה לפעולה הזו.";
   if (error.code === "22023") return error.message;
