@@ -23,7 +23,7 @@ export function DevGate() {
         <HeroLogo />
         <h1>האתר בפיתוח</h1>
         <p>
-          יש למה לחכות
+          יש למה לחכות…
           <WinkFace />
         </p>
         {open && <RequestForm />}
