@@ -925,8 +925,19 @@ html[data-motion] .site-footer[data-in] .footer-col h3::after{opacity:1;translat
 .hero-content .dev-form{margin:8px auto 0;max-width:360px;width:100%;text-align:center}
 .dev-account{margin-top:10px;font-size:12px;color:var(--muted-foreground)}
 @media(max-width:767px){.admin-nav nav{grid-template-columns:repeat(8,minmax(0,1fr))}.admin-nav nav a{font-size:9.5px}}
-.section-heading p.credentials-line{margin-top:8px;font-size:14px;color:var(--gold-deep)}
+.section-heading p.treatments-about{max-width:40em;margin:18px auto 0;font-size:18px;line-height:1.75;color:var(--ink);text-wrap:balance}
+.section-heading p.treatments-about::before{content:"";display:block;width:48px;height:1px;margin:0 auto 14px;background:var(--gold-deep);opacity:.6}
+@media(max-width:767px){.section-heading p.treatments-about{font-size:17px;line-height:1.65}}
+@media(min-width:1440px){.section-heading p.treatments-about{font-size:20px}}
 .ticker-pause{display:flex;margin:14px auto 0;font-size:13px}
 .ticker.paused .ticker-track,.ticker.paused .ticker-run li,.ticker.coming.paused .ticker-track{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.ticker-pause{display:none}}
 .visit-address+.visit-address{margin-top:6px}
+.about-text{max-width:30em;margin:18px auto 26px;font-size:19px;line-height:1.85;text-wrap:pretty}
+.about-text::before{content:"";display:block;width:48px;height:1px;margin:0 auto 18px;background:var(--gold-deep);opacity:.6}
+.about-inner .about-text p{max-width:none;margin:0}
+.about-text p:first-child{font-size:1.13em;color:var(--ink)}
+.about-inner .about-text p+p{margin-top:14px}
+.about-values{border-top:1px solid var(--border);padding-top:20px}
+@media(max-width:767px){.about-text{font-size:18px;line-height:1.75}}
+@media(min-width:1440px){.about-text{font-size:21px}}

@@ -24,7 +24,7 @@ function Treatments() {
         <span className="eyebrow">זמן לעצמך</span>
         <h1>הטיפולים שלנו</h1>
         <p>לחצי על טיפול כדי לקרוא עליו ולקבוע תור.</p>
-        <p className="credentials-line">{clinicConfig.credentials}</p>
+        <p className="treatments-about">{clinicConfig.about.join(" ")}</p>
       </div>
       <TreatmentCircles
         services={services}
