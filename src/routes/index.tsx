@@ -32,7 +32,7 @@ export const Route = createFileRoute("/")({
   head: () => {
     const h = pageHead(
       "סברינה | קוסמטיקה פרא רפואית",
-      "מרחב של שקט וטיפוח. גלי את טיפולי הקליניקה וקבעי תור.",
+      "קליניקת סברינה לקוסמטיקה פרא רפואית בבית שמש. מרחב של שקט וטיפוח: טיפולים, לייזר וקביעת תור באתר.",
     );
     const image = clinicConfig.siteUrl + logo.url;
     return {
@@ -40,9 +40,21 @@ export const Route = createFileRoute("/")({
         ...h.meta,
         { property: "og:image", content: image },
         { property: "og:url", content: clinicConfig.siteUrl },
+        { property: "og:site_name", content: "סברינה" },
       ],
       links: [{ rel: "canonical", href: clinicConfig.siteUrl }],
       scripts: [
+        // The name Google shows above the result, instead of the bare domain.
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: "סברינה",
+            alternateName: "Sabarina",
+            url: clinicConfig.siteUrl,
+          }),
+        },
         {
           type: "application/ld+json",
           children: JSON.stringify({
