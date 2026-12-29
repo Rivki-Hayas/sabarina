@@ -14,6 +14,7 @@ import {
 import { pageHead, clinicConfig } from "@/lib/clinic-config";
 import { hoursQuery, productsQuery, servicesQuery } from "@/lib/queries";
 import { ProductsTicker } from "@/components/products-ticker";
+import { FlowLines, FlowWords } from "@/components/flow-lines";
 import { HeroLogo } from "@/components/hero-logo";
 import { VisitSection } from "@/components/visit";
 import {
@@ -136,6 +137,49 @@ function Index() {
           <span>מגע אישי בכל טיפול</span>
         </div>
       </section>
+      <section className="about-section">
+        <div className="about-inner">
+          <div className="about-art reveal">
+            <img
+              src={cactus.url}
+              width="210"
+              height="220"
+              alt="סמל הצבר של סברינה"
+              loading="lazy"
+            />
+            <span className="art-ring" />
+          </div>
+          <FlowLines>
+            <span className="eyebrow fl">קצת עליי</span>
+            <h2>
+              <span className="fl">מקום קטן.</span>
+              <br />
+              <span className="fl">תשומת לב גדולה.</span>
+            </h2>
+            <div className="about-text">
+              {clinicConfig.about.map((line) => (
+                <p key={line}>
+                  <FlowWords text={line} />
+                </p>
+              ))}
+            </div>
+            <div className="about-values">
+              <span className="fl">
+                <HeartHandshake size={22} />
+                יחס אישי
+              </span>
+              <span className="fl">
+                <Sparkles size={22} />
+                תשומת לב לפרטים
+              </span>
+              <span className="fl">
+                <Leaf size={22} />
+                זמן לעצמך
+              </span>
+            </div>
+          </FlowLines>
+        </div>
+      </section>
       <section className="treatments-section section-wrap">
         <div className="section-heading reveal">
           <span className="eyebrow">כל אחת והטיפול שלה</span>
@@ -190,47 +234,6 @@ function Index() {
           })
         }
       />
-      <section className="about-section">
-        <div className="about-inner">
-          <div className="about-art reveal">
-            <img
-              src={cactus.url}
-              width="210"
-              height="220"
-              alt="סמל הצבר של סברינה"
-              loading="lazy"
-            />
-            <span className="art-ring" />
-          </div>
-          <div className="reveal" style={{ "--i": 2 } as CSSProperties}>
-            <span className="eyebrow">קצת עליי</span>
-            <h2>
-              מקום קטן.
-              <br />
-              תשומת לב גדולה.
-            </h2>
-            <div className="about-text">
-              {clinicConfig.about.map((line) => (
-                <p key={line}>{line}</p>
-              ))}
-            </div>
-            <div className="about-values">
-              <span>
-                <HeartHandshake size={22} />
-                יחס אישי
-              </span>
-              <span>
-                <Sparkles size={22} />
-                תשומת לב לפרטים
-              </span>
-              <span>
-                <Leaf size={22} />
-                זמן לעצמך
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
       <section className="care-section section-wrap">
         <LaserCard />
       </section>

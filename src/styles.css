@@ -941,3 +941,10 @@ html[data-motion] .site-footer[data-in] .footer-col h3::after{opacity:1;translat
 .about-values{border-top:1px solid var(--border);padding-top:20px}
 @media(max-width:767px){.about-text{font-size:18px;line-height:1.75}}
 @media(min-width:1440px){.about-text{font-size:21px}}
+.fl{display:inline-block;transition:opacity 900ms var(--ease-soft),translate 900ms var(--ease-soft);transition-delay:calc(450ms + var(--l,0) * 170ms)}
+html[data-motion] .flow:not([data-flow]) .fl{opacity:0;translate:0 18px}
+.about-section{overflow:hidden}
+.flow{position:relative;isolation:isolate}
+.flow::before{content:"";position:absolute;inset:-44px -56px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--gold-deep) 24%,transparent),transparent) 100% 6%/78% 66% no-repeat,radial-gradient(closest-side,color-mix(in srgb,var(--gold-deep) 18%,transparent),transparent) 0 94%/74% 60% no-repeat,radial-gradient(closest-side,#fff 40%,transparent) 50% 46%/96% 86% no-repeat;transition:opacity 1400ms var(--ease-soft),translate 1400ms var(--ease-soft),scale 1400ms var(--ease-soft)}
+html[data-motion] .flow:not([data-flow])::before{opacity:0;translate:0 34px;scale:.92}
+@media(max-width:767px){.flow::before{inset:-24px -28px}}
