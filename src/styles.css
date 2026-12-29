@@ -913,9 +913,11 @@ html[data-motion] .site-footer[data-in] .footer-col h3::after{opacity:1;translat
 .site-footer .footer-col:nth-child(2){--in-delay:120ms}
 .site-footer .footer-col:nth-child(3){--in-delay:240ms}
 /* Development mode: the entrance screen is the whole page. */
-.hero.dev-gate{min-height:calc(100svh / var(--z,1));display:flex;flex-direction:column;justify-content:center;padding-block:40px}
+.hero.dev-gate{min-height:calc(100svh / var(--z,1));display:flex;flex-direction:column;padding-block:40px max(20px,env(safe-area-inset-bottom))}
+.dev-gate .hero-content{margin-block:auto;width:100%}
 .dev-bsd{position:absolute;top:12px;inset-inline-start:16px;font-size:13px}
-.dev-request.secondary{margin-top:6px;min-height:40px;padding:7px 18px;font-size:14px}
+.dev-actions{display:flex;justify-content:center;gap:10px;margin-top:28px}
+.dev-chip{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:5px 14px;border:1px solid var(--gold);border-radius:10px;font-size:13px;color:var(--gold-deep);background:color-mix(in oklab,var(--white) 70%,transparent);white-space:nowrap}
 .hero-content .dev-form{margin:8px auto 0;max-width:360px;width:100%;text-align:center}
-.dev-gate .hero-note{margin-top:28px}
+.dev-account{margin-top:10px;font-size:12px;color:var(--muted-foreground)}
 @media(max-width:767px){.admin-nav nav{grid-template-columns:repeat(8,minmax(0,1fr))}.admin-nav nav a{font-size:9.5px}}

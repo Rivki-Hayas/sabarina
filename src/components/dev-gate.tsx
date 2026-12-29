@@ -19,40 +19,32 @@ export function DevGate() {
       <img className="marble-bg" src={marble.url} alt="" width="1440" height="1152" />
       <span className="dev-bsd">בס״ד</span>
       <div className="hero-content">
-        <p className="hero-kicker">
-          <span />
-          קוסמטיקה פרא רפואית
-          <span />
-        </p>
         <HeroLogo />
         <h1>האתר בפיתוח…</h1>
-        <p>יש למה לחכות, עם העיצוב של האתר…</p>
-        {open ? (
-          <RequestForm />
-        ) : (
-          <button type="button" className="secondary dev-request" onClick={() => setOpen(true)}>
+        <p>יש למה לחכות…</p>
+        {open && <RequestForm />}
+      </div>
+      <div className="dev-actions">
+        {!open && (
+          <button type="button" className="dev-chip" onClick={() => setOpen(true)}>
             שליחת בקשה לגישה
           </button>
         )}
-        <div className="hero-note">
-          {user ? (
-            <>
-              החשבון <bdi dir="ltr">{user.email}</bdi> עדיין לא אושר לצפייה.{" "}
-              <button
-                type="button"
-                className="inline-link"
-                onClick={() => void supabase.auth.signOut()}
-              >
-                יציאה מהחשבון
-              </button>
-            </>
-          ) : (
-            <Link to="/auth" search={{ redirect: "/" }} className="inline-link">
-              כניסה למאושרים
-            </Link>
-          )}
-        </div>
+        {user ? (
+          <button type="button" className="dev-chip" onClick={() => void supabase.auth.signOut()}>
+            יציאה מהחשבון
+          </button>
+        ) : (
+          <Link to="/auth" search={{ redirect: "/" }} className="dev-chip">
+            כניסה למאושרים
+          </Link>
+        )}
       </div>
+      {user && (
+        <p className="dev-account">
+          החשבון <bdi dir="ltr">{user.email}</bdi> עדיין לא אושר לצפייה.
+        </p>
+      )}
     </section>
   );
 }
