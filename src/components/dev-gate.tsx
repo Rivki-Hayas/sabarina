@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
+import { WinkFace } from "@/components/bot-face";
 import { Field, marble } from "@/components/clinic";
 import { HeroLogo } from "@/components/hero-logo";
 import { Turnstile } from "@/components/turnstile";
@@ -21,7 +22,10 @@ export function DevGate() {
       <div className="hero-content">
         <HeroLogo />
         <h1>האתר בפיתוח</h1>
-        <p>יש למה לחכות…</p>
+        <p>
+          יש למה לחכות
+          <WinkFace />
+        </p>
         {open && <RequestForm />}
       </div>
       <div className="dev-actions">

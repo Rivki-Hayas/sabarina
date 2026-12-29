@@ -915,7 +915,8 @@ html[data-motion] .site-footer[data-in] .footer-col h3::after{opacity:1;translat
 /* Development mode: the entrance screen is the whole page. */
 .hero.dev-gate{min-height:calc(100svh / var(--z,1));display:flex;flex-direction:column;padding-block:40px max(20px,env(safe-area-inset-bottom))}
 .dev-gate .hero-content{margin-block:auto;width:100%}
-.hero.dev-gate h1{font-weight:700}
+.dev-gate .wink-face{display:inline-block;width:1.4em;height:1.4em;vertical-align:middle;margin-inline-start:7px}
+.hero.dev-gate h1{margin-top:30px}
 .dev-bsd{position:absolute;top:12px;inset-inline-start:16px;font-size:13px}
 .dev-actions{display:flex;justify-content:center;gap:10px;margin-top:28px}
 .dev-chip{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:5px 14px;border:1px solid var(--gold);border-radius:10px;font-size:13px;color:var(--gold-deep);background:color-mix(in oklab,var(--white) 70%,transparent);white-space:nowrap}
