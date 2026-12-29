@@ -66,6 +66,7 @@ import {
 import type { Service } from "@/lib/clinic.functions";
 
 export const Route = createFileRoute("/booking")({
+  staticData: { sitemap: true },
   validateSearch: (
     s: Record<string, unknown>,
   ): { service?: string; step?: 2 | 3; t?: string; a?: string; at?: string } => ({

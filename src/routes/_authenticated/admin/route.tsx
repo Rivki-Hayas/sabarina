@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 // The menu is only a convenience: every management read and write is checked again by the database.
 export const Route = createFileRoute("/_authenticated/admin")({
+  staticData: { sitemap: false },
   beforeLoad: async () => {
     const { data, error } = await supabase.rpc("is_admin");
     return { isAdmin: !error && data === true };

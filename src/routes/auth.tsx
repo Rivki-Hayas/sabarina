@@ -9,6 +9,7 @@ import { RESET_SENT } from "@/lib/recovery-link";
 import { normPhone, validPhone } from "@/lib/time";
 
 export const Route = createFileRoute("/auth")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { redirect?: string } => {
     const r = s["redirect"];
     return typeof r === "string" && r.startsWith("/") && !r.startsWith("//") ? { redirect: r } : {};

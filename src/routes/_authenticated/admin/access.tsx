@@ -14,7 +14,8 @@ import {
   type AccessRow,
 } from "@/lib/site-access.functions";
 
-export const Route = createFileRoute("/_authenticated/admin/access")({ component: Access });
+export const Route = createFileRoute("/_authenticated/admin/access")({
+  staticData: { sitemap: false }, component: Access });
 
 function Access() {
   const qc = useQueryClient();

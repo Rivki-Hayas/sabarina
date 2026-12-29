@@ -23,7 +23,8 @@ import {
 } from "@/lib/admin";
 import { addDays, dayNames, fmtDate, fmtDay, fmtTime, todayIl } from "@/lib/time";
 
-export const Route = createFileRoute("/_authenticated/admin/hours")({ component: Hours });
+export const Route = createFileRoute("/_authenticated/admin/hours")({
+  staticData: { sitemap: false }, component: Hours });
 type DayDraft = { closed: boolean; ranges: R[] };
 
 function Hours() {

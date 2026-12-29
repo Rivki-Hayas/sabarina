@@ -9,6 +9,7 @@ import { getFailedDeliveries } from "@/lib/reminders.functions";
 import { fmtDate, fmtTime } from "@/lib/time";
 
 export const Route = createFileRoute("/_authenticated/admin/reminders")({
+  staticData: { sitemap: false },
   head: () => pageHead("תזכורות ללקוחות | סברינה", "ניהול תזכורות במייל לפני התור."),
   component: Reminders,
 });

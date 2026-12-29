@@ -23,6 +23,7 @@ import {
   AccordionContent,
 } from "@/components/ui/accordion";
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   validateSearch: (s: Record<string, unknown>): { t?: string; p?: string } => ({
     ...(typeof s["t"] === "string" ? { t: s["t"] } : {}),
     ...(typeof s["p"] === "string" ? { p: s["p"] } : {}),

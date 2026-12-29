@@ -3,6 +3,7 @@ import { pageHead } from "@/lib/clinic-config";
 import { useClinic } from "@/hooks/use-clinic";
 
 export const Route = createFileRoute("/accessibility")({
+  staticData: { sitemap: true },
   head: () =>
     pageHead(
       "הצהרת נגישות | סברינה",

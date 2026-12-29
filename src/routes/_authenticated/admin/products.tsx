@@ -10,7 +10,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { dbMessage } from "@/lib/admin";
 import { fmtPrice } from "@/lib/time";
 
-export const Route = createFileRoute("/_authenticated/admin/products")({ component: Products });
+export const Route = createFileRoute("/_authenticated/admin/products")({
+  staticData: { sitemap: false }, component: Products });
 type Row = {
   id: string;
   name: string;

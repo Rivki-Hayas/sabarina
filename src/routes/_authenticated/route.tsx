@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 // The session lives in the browser, so this subtree renders on the client only.
 export const Route = createFileRoute("/_authenticated")({
+  staticData: { sitemap: "exclude-subtree" },
   ssr: false,
   beforeLoad: async ({ location }) => {
     const { data } = await supabase.auth.getUser();

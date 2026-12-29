@@ -5,6 +5,7 @@ import { TreatmentCircles, RouteError, RouteNotFound } from "@/components/clinic
 import { clinicConfig, pageHead } from "@/lib/clinic-config";
 import { servicesQuery } from "@/lib/queries";
 export const Route = createFileRoute("/treatments")({
+  staticData: { sitemap: true },
   validateSearch: (s: Record<string, unknown>): { t?: string } =>
     typeof s["t"] === "string" ? { t: s["t"] } : {},
   head: () => pageHead("הטיפולים | סברינה", "מבחר טיפולים לפנים ולגוף בקליניקה."),

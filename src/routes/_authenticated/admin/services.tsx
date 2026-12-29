@@ -19,7 +19,8 @@ import {
 import { isLaser } from "@/lib/clinic-config";
 import { fmtPrice } from "@/lib/time";
 
-export const Route = createFileRoute("/_authenticated/admin/services")({ component: Services });
+export const Route = createFileRoute("/_authenticated/admin/services")({
+  staticData: { sitemap: false }, component: Services });
 type Draft = {
   id?: string;
   name: string;

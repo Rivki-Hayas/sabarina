@@ -7,7 +7,8 @@ import { Field, Loading, StateCard } from "@/components/clinic";
 import { supabase } from "@/integrations/supabase/client";
 import { dbMessage } from "@/lib/admin";
 
-export const Route = createFileRoute("/_authenticated/admin/details")({ component: Details });
+export const Route = createFileRoute("/_authenticated/admin/details")({
+  staticData: { sitemap: false }, component: Details });
 type Form = { address: string; email: string; owner_name: string; accessibility_contact: string };
 
 function Details() {

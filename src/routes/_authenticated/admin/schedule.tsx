@@ -55,7 +55,8 @@ import {
   zonedToUtc,
 } from "@/lib/time";
 
-export const Route = createFileRoute("/_authenticated/admin/schedule")({ component: Schedule });
+export const Route = createFileRoute("/_authenticated/admin/schedule")({
+  staticData: { sitemap: false }, component: Schedule });
 
 type View = "day" | "week" | "list";
 type MovePlan = { appt: AdminAppt; start: string; end: string; serviceId: string };

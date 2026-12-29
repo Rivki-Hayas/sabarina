@@ -16,6 +16,7 @@ import { useClinic } from "@/hooks/use-clinic";
 import { dayGreeting, downloadIcs, fmtDate, fmtTime, normPhone, validPhone } from "@/lib/time";
 
 export const Route = createFileRoute("/_authenticated/account")({
+  staticData: { sitemap: false },
   head: () =>
     pageHead(
       "החשבון שלי | סברינה",

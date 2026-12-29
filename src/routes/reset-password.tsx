@@ -9,6 +9,7 @@ import { pageHead } from "@/lib/clinic-config";
 import { readRecoveryHash, RESET_SENT } from "@/lib/recovery-link";
 
 export const Route = createFileRoute("/reset-password")({
+  staticData: { sitemap: false },
   head: () => pageHead("בחירת סיסמה חדשה | סברינה", "בחירת סיסמה חדשה לחשבון הלקוחה בסברינה."),
   component: ResetPassword,
 });

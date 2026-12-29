@@ -83,6 +83,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  staticData: { sitemap: false },
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
@@ -90,6 +91,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "google-site-verification", content: "8iAj3gaf_h6rtgsiwLHQfH3xuhDwE8x07vZr55T26VM" },
       { title: "סברינה | קוסמטיקה פרא רפואית" },
       { name: "description", content: "טיפולים, טיפוח וקביעת תור בקליניקת סברינה" },
 

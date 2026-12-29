@@ -45,3 +45,5 @@ use the editor.
 - The CSS class `.reveal` belongs to the scroll animation (site-motion.tsx): never reuse it for anything else.
 - Dates and times are picked with DatePicker/TimePicker (src/components/pickers.tsx), never native inputs; Field renders them for type date and time.
 - Development mode (public.site_mode) is decided on the server by siteClosedFor (src/lib/site-access.server.ts); the root route shows DevGate instead of the page, and any new public action that writes must call it too, so hiding the screen is never the only guard.
+
+- Sitemap static URLs derive from TanStack route decisions in staticData.sitemap; exclude private subtrees and redirects, so future routes make an explicit indexing choice.

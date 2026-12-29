@@ -10,6 +10,7 @@ import { pageHead } from "@/lib/clinic-config";
 import { downloadIcs, fmtDate, fmtTime } from "@/lib/time";
 
 export const Route = createFileRoute("/manage")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { id?: string; k?: string } => ({
     ...(typeof s["id"] === "string" ? { id: s["id"] } : {}),
     ...(typeof s["k"] === "string" ? { k: s["k"] } : {}),

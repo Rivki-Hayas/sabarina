@@ -1,4 +1,5 @@
 # Current work
+- [ ] Google Search Console: publish verification tag and sitemap, verify sabarina.app and submit sitemap.
 - [x] Development mode (asked 29 Dec): entrance screen for visitors, access requests, switch in the management area.
 - [ ] Development mode: apply docs/lovable-dev-mode.md in Lovable, then Publish.
 ## Design and system upgrade (owner approves each stage before the next)
