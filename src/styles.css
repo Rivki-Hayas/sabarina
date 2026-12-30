@@ -1018,3 +1018,42 @@ body:has(.page-wrap.booking) .bot-panel::after{top:-9px;bottom:auto;clip-path:po
 .secondary.soft{min-width:240px;background-color:color-mix(in oklab,var(--button) 9%,var(--white));box-shadow:var(--float)}
 @media(hover:hover){.secondary.soft:hover{background-color:var(--hover-gold)}}
 @media(min-width:768px){.footer-col .action-row{justify-content:flex-start;margin-top:6px}}
+
+/* Home: four reasons, without a heading. */
+.why-section{text-align:center;padding-bottom:10px}
+.why-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.why-list h2{margin:14px 0 6px;font-size:19px;font-weight:600;color:var(--ink)}
+.why-list p{margin:0 auto;max-width:220px;font-size:15px;line-height:1.6;color:var(--muted-foreground);text-wrap:balance}
+.why-icon{display:grid;place-items:center;position:relative;width:96px;height:96px;margin:auto;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff,color-mix(in srgb,var(--gold) 24%,#fff));box-shadow:0 10px 24px color-mix(in srgb,var(--gold) 26%,transparent);transition:scale 350ms var(--ease-soft)}
+.why-list li:hover .why-icon{scale:1.09}
+.why-icon::before{content:"";position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(transparent 55%,var(--gold),transparent);mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1.5px))}
+.ri{width:66px;height:66px;overflow:visible;fill:var(--gold-deep)}
+.ri-line,.ri-orbit,.ri-smile{fill:none;stroke:var(--gold-deep);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.ri-bar{fill:var(--gold);opacity:.65;transform-box:fill-box;transform-origin:bottom}
+.ri-orbit{stroke:var(--gold);stroke-width:2;stroke-dasharray:1 7.48;transform-origin:32px 32px}
+.ri-num{font-size:21px;font-weight:600}
+.ri-spark{fill:var(--gold)}
+.ri-rise{fill:var(--gold)}
+.ri-smile{stroke:#fff}
+.ri-beat,.ri-spark,.ri-rise{transform-box:fill-box;transform-origin:center}
+.ri-swing{transform-box:fill-box;transform-origin:50% 0}
+html[data-motion] .why-icon::before{animation:ri-turn 5s linear infinite}
+html[data-motion] .ri-line{stroke-dasharray:1;stroke-dashoffset:1}
+html[data-motion] [data-in] .ri-line{animation:ri-draw 4.5s var(--ease-soft) infinite}
+html[data-motion] .ri-bar{animation:ri-grow 4.5s var(--ease-soft) infinite}
+html[data-motion] .ri-bar:nth-of-type(2){animation-delay:.15s}
+html[data-motion] .ri-bar:nth-of-type(3){animation-delay:.3s}
+html[data-motion] .ri-swing{animation:ri-swing 3.2s ease-in-out infinite}
+html[data-motion] .ri-orbit{animation:ri-turn 14s linear infinite}
+html[data-motion] .ri-spark{animation:ri-twinkle 2.4s ease-in-out infinite}
+html[data-motion] .ri-beat,html[data-motion] .ri-smile{transform-origin:29px 37px;animation:ri-beat 1.8s ease-in-out infinite}
+html[data-motion] .ri-beat{transform-origin:center}
+html[data-motion] .ri-rise{animation:ri-rise 2.8s ease-out infinite backwards}
+@keyframes ri-turn{to{rotate:1turn}}
+@keyframes ri-draw{0%{stroke-dashoffset:1}35%,88%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes ri-grow{0%{scale:1 .15}30%,100%{scale:1 1}}
+@keyframes ri-swing{0%,100%{rotate:-7deg;translate:0 1px}50%{rotate:7deg;translate:0 -3px}}
+@keyframes ri-twinkle{0%,100%{scale:.25;opacity:.2}50%{scale:1.15;opacity:1;rotate:45deg}}
+@keyframes ri-beat{0%,40%,100%{scale:1}15%{scale:1.13}28%{scale:1.02}}
+@keyframes ri-rise{0%{translate:0 8px;opacity:0;scale:.4}35%{opacity:1}100%{translate:0 -12px;opacity:0;scale:1}}
+@media(max-width:767px){.why-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px}.why-icon{width:84px;height:84px}.ri{width:58px;height:58px}.why-list h2{font-size:17px}.why-list p{font-size:14px}}

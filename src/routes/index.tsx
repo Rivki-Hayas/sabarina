@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, Sparkles, HeartHandshake, Leaf, CalendarDays } from "lucide-react";
+import { SuccessIcon, ProIcon, YearsIcon, HappyIcon } from "@/components/reason-icons";
 import {
   TreatmentCircles,
   RouteError,
@@ -15,6 +16,12 @@ import { ProductsTicker } from "@/components/products-ticker";
 import { FlowLines, FlowWords } from "@/components/flow-lines";
 import { HeroLogo } from "@/components/hero-logo";
 import { VisitSection } from "@/components/visit";
+const reasons = [
+  { icon: SuccessIcon, title: "אחוזי הצלחה גבוהים", text: "עובדים נכון, בסבלנות, ורואים תוצאות." },
+  { icon: ProIcon, title: "מקצוענות", text: "לימודים בגלית איטליה ובגלרי אקדמי, וגם מרצה." },
+  { icon: YearsIcon, title: "13 שנות ניסיון", text: "ידיים מיומנות ועין שמבחינה בכל פרט." },
+  { icon: HappyIcon, title: "מאות לקוחות מרוצות", text: "והחיוך ביציאה אומר הכול." },
+];
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   validateSearch: (s: Record<string, unknown>): { t?: string; p?: string } => ({
@@ -159,6 +166,19 @@ function Index() {
             <span className="art-ring" />
           </div>
         </div>
+      </section>
+      <section className="why-section section-wrap" aria-label="היתרונות שלנו">
+        <ul className="why-list">
+          {reasons.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="reveal">
+              <span className="why-icon" aria-hidden="true">
+                <Icon />
+              </span>
+              <h2>{title}</h2>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ul>
       </section>
       <section className="treatments-section section-wrap">
         <div className="section-heading reveal">
