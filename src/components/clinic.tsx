@@ -4,7 +4,6 @@ import {
   CalendarDays,
   Home,
   Leaf,
-  ShoppingBag,
   UserRound,
   ArrowLeft,
   Phone,
@@ -32,17 +31,10 @@ const nav = [
   { to: "/", label: "בית", icon: Home },
   { to: "/treatments", label: "טיפולים", icon: Leaf },
   { to: "/booking", label: "קביעת תור", icon: CalendarDays },
-  { to: "/", hash: "products", label: "מוצרים", icon: ShoppingBag },
   { to: "/account", label: "החשבון שלי", icon: UserRound },
 ] as const;
 export function Header() {
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const hash = useRouterState({ select: (s) => s.location.hash });
-  // "Products" is a section of the home page, so the hash decides which of the two is current.
-  const isActive = (n: (typeof nav)[number]) =>
-    "hash" in n
-      ? path === n.to && hash === n.hash
-      : path === n.to && !(n.to === "/" && hash === "products");
   return (
     <>
       <a className="skip-link" href="#main">
@@ -61,15 +53,13 @@ export function Header() {
                 <Link
                   key={n.label}
                   to={n.to}
-                  {...("hash" in n ? { hash: n.hash } : {})}
-                  activeOptions={{ includeHash: true }}
-                  className={isActive(n) ? "active" : ""}
-                  aria-current={isActive(n) ? "page" : undefined}
+                  className={path === n.to ? "active" : ""}
+                  aria-current={path === n.to ? "page" : undefined}
                 >
                   {n.label}
                 </Link>
               ))}
-            <NavLine path={`${path}#${hash}`} />
+            <NavLine path={path} />
           </nav>
           <Link to="/booking" className="primary header-book">
             <CalendarDays size={18} />
@@ -83,16 +73,14 @@ export function Header() {
           <Link
             key={n.label}
             to={n.to}
-            {...("hash" in n ? { hash: n.hash } : {})}
-            activeOptions={{ includeHash: true }}
-            aria-current={isActive(n) ? "page" : undefined}
-            className={`${isActive(n) ? "active" : ""} ${n.to === "/booking" ? "booking-nav" : ""}`}
+            aria-current={path === n.to ? "page" : undefined}
+            className={`${path === n.to ? "active" : ""} ${n.to === "/booking" ? "booking-nav" : ""}`}
           >
             <n.icon size={21} />
             <span>{n.label}</span>
           </Link>
         ))}
-        <NavLine path={`${path}#${hash}`} />
+        <NavLine path={path} />
       </nav>
     </>
   );
