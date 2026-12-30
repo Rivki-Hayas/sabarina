@@ -946,12 +946,12 @@ html[data-motion] .flow:not([data-flow]) .about-rule.fl{opacity:0;translate:70vw
 .about-inner h2{margin:8px 0 0;font-size:40px}
 .about-text{margin-top:26px;text-wrap:balance}
 .about-text p{margin:0 auto}
-.about-text p:first-child{font-size:27px;font-weight:600;line-height:1.55;color:var(--ink)}
+.about-text p:first-child{font-size:22px;line-height:1.75;color:var(--ink)}
 .about-text p+p{max-width:32em;margin-top:18px;font-size:18px;line-height:1.9}
 .about-motto{margin-top:34px;font-size:22px;font-weight:300;line-height:1.5;color:var(--gold-deep)}
 .about-motto::before{content:"";display:block;width:48px;height:1px;margin:0 auto 20px;background:var(--gold-deep);opacity:.6}
-@media(max-width:767px){.about-section{padding-top:20px}.about-inner{padding:48px 26px 18px}.about-inner h2{font-size:33px}.about-text p:first-child{font-size:22px}.about-text p+p{font-size:17px;line-height:1.8}.about-motto{margin-top:28px;font-size:20px}}
-@media(min-width:1440px){.about-inner{max-width:880px;padding-top:100px}.about-inner h2{font-size:46px}.about-text p:first-child{font-size:31px}.about-text p+p{font-size:21px}.about-motto{font-size:25px}}
+@media(max-width:767px){.about-section{padding-top:20px}.about-inner{padding:48px 26px 18px}.about-inner h2{font-size:33px}.about-text p:first-child{font-size:20px}.about-text p+p{font-size:17px;line-height:1.8}.about-motto{margin-top:28px;font-size:20px}}
+@media(min-width:1440px){.about-inner{max-width:880px;padding-top:100px}.about-inner h2{font-size:46px}.about-text p:first-child{font-size:25px}.about-text p+p{font-size:21px}.about-motto{font-size:25px}}
 .hero:not(.dev-gate){padding-bottom:40px}
 /* A soft glow at the side the mouse is near, in the colour of the glow under the logo (edge-glow.tsx). */
 .edge-glow{position:fixed;top:0;width:340px;height:620px;z-index:30;pointer-events:none;border-radius:50%;opacity:0;translate:0 calc(var(--ey,50vh) - 310px);background:radial-gradient(closest-side,color-mix(in oklab,var(--gold-light) 40%,transparent),color-mix(in oklab,var(--gold-light) 24%,transparent) 42%,color-mix(in oklab,var(--gold-light) 9%,transparent) 72%,transparent);transition:opacity 900ms ease-out}

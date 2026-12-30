@@ -122,8 +122,7 @@ function Index() {
         </FlowLines>
         <div className="about-inner">
           <FlowLines>
-            <span className="eyebrow fl">קצת עליי</span>
-            <h2 className="fl">נעים להכיר</h2>
+            <h2 className="fl">קצת עליי</h2>
             <div className="about-text">
               {clinicConfig.about.map((line) => (
                 <p key={line}>
