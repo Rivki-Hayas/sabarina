@@ -13,6 +13,7 @@ import {
   Clock3,
   Eye,
   EyeOff,
+  CircleHelp,
 } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { DatePicker, TimePicker } from "@/components/pickers";
@@ -31,6 +32,7 @@ const nav = [
   { to: "/", label: "בית", icon: Home },
   { to: "/treatments", label: "טיפולים", icon: Leaf },
   { to: "/booking", label: "קביעת תור", icon: CalendarDays },
+  { to: "/info", label: "מידע ושאלות", icon: CircleHelp },
   { to: "/account", label: "החשבון שלי", icon: UserRound },
 ] as const;
 export function Header() {

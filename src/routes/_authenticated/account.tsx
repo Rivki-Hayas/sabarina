@@ -166,7 +166,7 @@ function Account() {
           </span>
           {a.status === "cancelled" && <span className="badge-cancelled">בוטל</span>}
           {isLaser(a.service_name) && (
-            <Link to="/" hash="laser" className="inline-link">
+            <Link to="/info" hash="laser" className="inline-link">
               הנחיות לטיפול לייזר
             </Link>
           )}

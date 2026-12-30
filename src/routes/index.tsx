@@ -1,10 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import type { CSSProperties } from "react";
 import { ArrowLeft, Sparkles, HeartHandshake, Leaf, CalendarDays } from "lucide-react";
 import {
   TreatmentCircles,
-  LaserCard,
   RouteError,
   RouteNotFound,
   logo,
@@ -17,12 +15,6 @@ import { ProductsTicker } from "@/components/products-ticker";
 import { FlowLines, FlowWords } from "@/components/flow-lines";
 import { HeroLogo } from "@/components/hero-logo";
 import { VisitSection } from "@/components/visit";
-import {
-  Accordion,
-  AccordionItem,
-  AccordionTrigger,
-  AccordionContent,
-} from "@/components/ui/accordion";
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   validateSearch: (s: Record<string, unknown>): { t?: string; p?: string } => ({
@@ -80,24 +72,6 @@ export const Route = createFileRoute("/")({
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
 });
-const faq = [
-  [
-    "איך קובעים תור?",
-    'לוחצים על "קביעת תור", בוחרים טיפול, יום ושעה וממלאים שם וטלפון. זה לוקח פחות מדקה.',
-  ],
-  [
-    "צריך להירשם כדי לקבוע תור?",
-    "לא. תוכלי לקבוע תור כאורחת. עם חשבון תוכלי גם לראות את התורים שלך ולבטל תור בעצמך.",
-  ],
-  [
-    "איך מבטלים או משנים תור?",
-    'מבטלים עד 24 שעות לפני התור, דרך הקישור שבמייל האישור או ב"החשבון שלי", וקובעים מועד חדש.',
-  ],
-  [
-    "איך מתכוננים לטיפול לייזר?",
-    "יש להגיע לטיפול לאחר גילוח האזורים בגוף, מלבד הפנים והעורף. קראי גם את ההנחיות המלאות שמופיעות מעל.",
-  ],
-] as const;
 function Index() {
   const { data: services } = useSuspenseQuery(servicesQuery);
   const { t, p } = Route.useSearch();
@@ -239,27 +213,14 @@ function Index() {
           })
         }
       />
-      <section className="care-section section-wrap">
-        <LaserCard />
-      </section>
-      <section className="faq-section section-wrap">
-        <div className="section-heading reveal">
-          <span className="eyebrow">כל מה שרצית לשאול</span>
-          <h2>לפני שאת מגיעה</h2>
-        </div>
-        <Accordion type="single" collapsible>
-          {faq.map(([q, a], i) => (
-            <AccordionItem
-              key={q}
-              value={`q${i}`}
-              className="reveal"
-              style={{ "--i": i } as CSSProperties}
-            >
-              <AccordionTrigger>{q}</AccordionTrigger>
-              <AccordionContent>{a}</AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
+      <section className="info-teaser section-wrap reveal" aria-labelledby="info-teaser-title">
+        <span className="eyebrow">לפני שאת מגיעה</span>
+        <h2 id="info-teaser-title">יש לך שאלה?</h2>
+        <p>הנחיות לפני ואחרי לייזר ותשובות לשאלות נפוצות, לפי נושאים.</p>
+        <Link to="/info" className="secondary">
+          למידע ושאלות
+          <ArrowLeft size={18} />
+        </Link>
       </section>
       <VisitSection />
     </>

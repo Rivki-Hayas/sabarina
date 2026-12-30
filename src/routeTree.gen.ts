@@ -15,6 +15,7 @@ import { Route as AccessibilityRouteImport } from './routes/accessibility'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BookRouteImport } from './routes/book'
 import { Route as BookingRouteImport } from './routes/booking'
+import { Route as InfoRouteImport } from './routes/info'
 import { Route as ManageRouteImport } from './routes/manage'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProductsRouteImport } from './routes/products'
@@ -64,6 +65,11 @@ const BookRoute = BookRouteImport.update({
 const BookingRoute = BookingRouteImport.update({
   id: '/booking',
   path: '/booking',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InfoRoute = InfoRouteImport.update({
+  id: '/info',
+  path: '/info',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ManageRoute = ManageRouteImport.update({
@@ -186,6 +192,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/book': typeof BookRoute
   '/booking': typeof BookingRoute
+  '/info': typeof InfoRoute
   '/manage': typeof ManageRoute
   '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
@@ -214,6 +221,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/book': typeof BookRoute
   '/booking': typeof BookingRoute
+  '/info': typeof InfoRoute
   '/manage': typeof ManageRoute
   '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
@@ -243,6 +251,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/book': typeof BookRoute
   '/booking': typeof BookingRoute
+  '/info': typeof InfoRoute
   '/manage': typeof ManageRoute
   '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
@@ -273,6 +282,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/book'
     | '/booking'
+    | '/info'
     | '/manage'
     | '/privacy'
     | '/products'
@@ -301,6 +311,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/book'
     | '/booking'
+    | '/info'
     | '/manage'
     | '/privacy'
     | '/products'
@@ -329,6 +340,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/book'
     | '/booking'
+    | '/info'
     | '/manage'
     | '/privacy'
     | '/products'
@@ -359,6 +371,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BookRoute: typeof BookRoute
   BookingRoute: typeof BookingRoute
+  InfoRoute: typeof InfoRoute
   ManageRoute: typeof ManageRoute
   PrivacyRoute: typeof PrivacyRoute
   ProductsRoute: typeof ProductsRoute
@@ -414,6 +427,13 @@ declare module '@tanstack/react-router' {
       path: '/booking'
       fullPath: '/booking'
       preLoaderRoute: typeof BookingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/info': {
+      id: '/info'
+      path: '/info'
+      fullPath: '/info'
+      preLoaderRoute: typeof InfoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/manage': {
@@ -614,6 +634,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BookRoute: BookRoute,
   BookingRoute: BookingRoute,
+  InfoRoute: InfoRoute,
   ManageRoute: ManageRoute,
   PrivacyRoute: PrivacyRoute,
   ProductsRoute: ProductsRoute,

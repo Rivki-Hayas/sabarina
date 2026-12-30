@@ -41,6 +41,7 @@ export type BotLink =
     }
   | { label: string; to: "/treatments"; search: { t?: string } }
   | { label: string; to: "/"; hash: "products" }
+  | { label: string; to: "/info"; hash: "laser" }
   | { label: string; to: "/account" };
 type Part = "morning" | "noon" | "afternoon" | "evening";
 type Wish = {
@@ -585,7 +586,7 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
   if (has(/לייזר/) && has(/הנחיות|הוראות|להתכונן|הכנה|לפני|אחרי/) && !has(/תור/))
     return say(
       `לפני ואחרי טיפול לייזר:\n${laserInstructions.map((x) => `• ${x}`).join("\n")}`,
-      {},
+      { links: [{ label: "למידע ושאלות", to: "/info", hash: "laser" }] },
       service,
     );
 
