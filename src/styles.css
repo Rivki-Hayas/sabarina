@@ -849,7 +849,7 @@ body>main{flex:1 0 auto}
 @media(min-width:768px){.confirm-wrap{padding-block:72px 104px}}
 /* ---- Hours: one part of the day at a time, large and evenly spaced. ---- */
 .booking .times h2{font-size:19px}
-.booking .part-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.booking .part-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;margin:14px 0 18px}
 .booking .part-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;height:50px;border:1px solid var(--hair);border-radius:12px;background:var(--white);box-shadow:var(--float);font-weight:600;line-height:1.25}
 .booking .part-tabs button small{font-size:12px;font-weight:500}
 .booking .part-tabs button[aria-pressed=true]{border-color:var(--button);box-shadow:inset 0 0 0 1px var(--button);background:color-mix(in oklab,var(--gold-light) 22%,var(--white))}

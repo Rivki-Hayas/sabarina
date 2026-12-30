@@ -639,12 +639,12 @@ function Booking() {
 
   const fullName = profileQ.data?.display_name || String(user?.user_metadata["display_name"] ?? "");
   const firstName = fullName.trim().split(/\s+/)[0];
-  const groups = ["בוקר", "צהריים", "אחר הצהריים"].map((g) => ({
-    g,
-    items: daySlots.filter((s) => groupOf(s.minutes) === g),
-  }));
+  // Morning and evening are always shown; noon appears only when a time falls between them.
+  const groups = (["בוקר", "צהריים", "ערב"] as const)
+    .map((g) => ({ g: g as string, items: daySlots.filter((s) => groupOf(s) === g) }))
+    .filter((x) => x.g !== "צהריים" || x.items.length);
   const has = (g: string | null | undefined) => groups.some((x) => x.g === g && x.items.length);
-  const chosenPart = slot ? groupOf(slot.minutes) : null;
+  const chosenPart = slot ? groupOf(slot) : null;
   const shownPart = [part, chosenPart].find(has) ?? groups.find((x) => x.items.length)?.g ?? null;
   const loadingSlots = step === 2 && (busyQ.isPending || !now);
   const lastPage = Math.max(0, Math.ceil(days.length / 7) - 1);

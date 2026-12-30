@@ -158,8 +158,16 @@ export function slotsFor(
   }
   return out;
 }
-export const groupOf = (minutes: number) =>
-  minutes < 720 ? "בוקר" : minutes < 960 ? "צהריים" : "אחר הצהריים";
+/** The clinic's usual hours are a morning round (until 14:30) and an evening round (from 19:00). */
+const MORNING_END = 14 * 60 + 30;
+const EVENING_START = 19 * 60;
+export type DayPart = "בוקר" | "צהריים" | "ערב";
+/** The tab a free time is listed under. Saturday night is always evening, even when Shabbat ends early. */
+export function groupOf(slot: { minutes: number; iso: string }): DayPart {
+  if (dayOfWeek(ilParts(slot.iso).date) === 6) return "ערב";
+  if (slot.minutes < MORNING_END) return "בוקר";
+  return slot.minutes >= EVENING_START ? "ערב" : "צהריים";
+}
 export function insideWindows(startMin: number, endMin: number, windows: Range[]) {
   return windows.some((w) => startMin >= w.start && endMin <= w.end);
 }
