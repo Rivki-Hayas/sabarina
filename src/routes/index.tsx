@@ -1,15 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowLeft, Sparkles, HeartHandshake, Leaf, CalendarDays } from "lucide-react";
+import { ArrowLeft, CalendarDays } from "lucide-react";
 import { SuccessIcon, ProIcon, YearsIcon, HappyIcon } from "@/components/reason-icons";
-import {
-  TreatmentCircles,
-  RouteError,
-  RouteNotFound,
-  logo,
-  marble,
-  cactus,
-} from "@/components/clinic";
+import { TreatmentCircles, RouteError, RouteNotFound, logo, marble } from "@/components/clinic";
 import { pageHead, clinicConfig } from "@/lib/clinic-config";
 import { hoursQuery, productsQuery, servicesQuery } from "@/lib/queries";
 import { ProductsTicker } from "@/components/products-ticker";
@@ -129,7 +122,8 @@ function Index() {
         </FlowLines>
         <div className="about-inner">
           <FlowLines>
-            <h2 className="fl">קצת עליי</h2>
+            <span className="eyebrow fl">קצת עליי</span>
+            <h2 className="fl">נעים להכיר</h2>
             <div className="about-text">
               {clinicConfig.about.map((line) => (
                 <p key={line}>
@@ -140,31 +134,7 @@ function Index() {
             <p className="about-motto">
               <span className="fl">מקום קטן.</span> <span className="fl">תשומת לב גדולה.</span>
             </p>
-            <div className="about-values">
-              <span className="fl">
-                <HeartHandshake size={22} />
-                יחס אישי
-              </span>
-              <span className="fl">
-                <Sparkles size={22} />
-                תשומת לב לפרטים
-              </span>
-              <span className="fl">
-                <Leaf size={22} />
-                זמן לעצמך
-              </span>
-            </div>
           </FlowLines>
-          <div className="about-art reveal">
-            <img
-              src={cactus.url}
-              width="210"
-              height="220"
-              alt="סמל הצבר של סברינה"
-              loading="lazy"
-            />
-            <span className="art-ring" />
-          </div>
         </div>
       </section>
       <section className="why-section section-wrap" aria-label="היתרונות שלנו">
