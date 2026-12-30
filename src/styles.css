@@ -370,11 +370,6 @@ html[data-motion] .reveal:not([data-in]),html[data-splash=on] .reveal{opacity:0;
 /* The frame line of a card shows only while it draws: without this a dot stays above every treatment circle. */
 .frame-line{opacity:0;transition:stroke-dashoffset 750ms cubic-bezier(.45,0,.25,1),opacity 200ms}
 :is(.treatment-circle,.product-card):is(:hover,:focus-visible,:active) .frame-line{opacity:1}
-/* Home: opening hours and contact. */
-.visit-section{max-width:640px;padding-top:0}.visit-card{border:1px solid var(--border);border-radius:7px;padding:22px 24px;margin-top:22px;text-align:center}
-.visit-hours{display:grid;gap:10px;margin-bottom:14px}.visit-hours>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px;padding:14px 16px;border-radius:10px;background:color-mix(in oklab,var(--cream) 42%,var(--white))}
-.visit-hours dt{font-weight:800;font-size:18px;color:var(--ink)}.visit-hours dd{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.visit-hours bdi{min-width:8.5em;padding:5px 12px;border:1px solid color-mix(in oklab,var(--gold) 38%,var(--white));border-radius:8px;background:var(--white);font-weight:700;color:var(--gold-deep);font-variant-numeric:tabular-nums;text-align:center}.visit-hours bdi.closed{color:var(--muted-foreground);border-color:var(--border);font-weight:600}
-@media(max-width:560px){.visit-hours>div{flex-direction:column;justify-content:center}}
 /* Phones: the bottom menu already holds the booking button, so the top bar keeps only the logo. */
 @media(max-width:767px){.header-inner>.header-book{display:none}.header-inner{justify-content:center}}
 
@@ -410,13 +405,13 @@ html[data-motion] .reveal:not([data-in]),html[data-splash=on] .reveal{opacity:0;
 /* ---- Floating surfaces: one soft lift, fine gold hairlines and rounder corners across the site. ---- */
 :root{--hair:color-mix(in oklab,var(--gold) 24%,var(--white));--float:0 1px 2px color-mix(in oklab,var(--ink) 5%,transparent),0 14px 34px -18px color-mix(in oklab,var(--gold-deep) 42%,transparent);--float-up:0 2px 4px color-mix(in oklab,var(--ink) 6%,transparent),0 24px 44px -18px color-mix(in oklab,var(--gold-deep) 50%,transparent)}
 .primary,.secondary{border-radius:12px}.field-input,.icon-btn,.nearest{border-radius:12px}
-.form-card,.service-card,.visit-card,.empty-card,.empty-note,.appt-row,.manage-list li,.hours-list li,.confirm-card,.next-card,.nearest,.cal-wrap{border-color:var(--hair);border-radius:18px;box-shadow:var(--float)}
+.form-card,.service-card,.empty-card,.empty-note,.appt-row,.manage-list li,.hours-list li,.confirm-card,.next-card,.nearest,.cal-wrap{border-color:var(--hair);border-radius:18px;box-shadow:var(--float)}
 .service-card{transition:box-shadow 320ms var(--ease-soft),translate 320ms var(--ease-soft),border-color 200ms}
 @media(hover:hover){.booking .service-card:hover{translate:0 -3px;box-shadow:var(--float-up)}}
 .seg{gap:3px;padding:3px;border:1px solid var(--hair);border-radius:14px;box-shadow:var(--float);background:var(--white);overflow:visible}.seg button{border-radius:11px;transition:background-color 260ms,color 260ms}
 
 /* ---- Centred layout ---- */
-.section-heading,.page-wrap.narrow,.booking,.gold-frame,.product-card,.visit-card{text-align:center}
+.section-heading,.page-wrap.narrow,.booking,.gold-frame,.product-card{text-align:center}
 .seg{display:flex;width:fit-content;max-width:100%;margin-inline:auto}
 .field{text-align:center}.field-input{text-align:center;text-align-last:center}.field-input::-webkit-date-and-time-value{text-align:center}.field-counter{justify-self:center}.field-secret .field-input{padding-inline:52px}
 .form-card .text-link{justify-content:center}.check{justify-content:center}
@@ -582,7 +577,7 @@ html[data-motion]:not([data-splash=on],[data-splash=out]) .hero-logo-wrap{animat
 /* ---- 27 Dec: header, footer, products strip, account, booking steps, availability, screen sizes. ---- */
 .header-inner>a:first-child{display:flex;align-items:center}
 /* Footer: aligned columns on one top line, then a slim bar. */
-.footer-inner{max-width:var(--wrap);margin:auto;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:56px;align-items:start;padding:56px 30px 44px;text-align:start}
+.footer-inner{max-width:var(--wrap);margin:auto;display:grid;grid-template-columns:.9fr 1.15fr 1.15fr 1fr;gap:44px;align-items:start;padding:56px 30px 44px;text-align:start}
 .footer-brand .logo-svg{width:150px;height:auto;margin-top:-12px}
 .footer-col h3{font-size:18px;line-height:1.4;margin-bottom:6px}.footer-col h3::after{content:'';display:block;width:32px;height:2px;margin-top:10px;margin-bottom:12px;background:var(--gold)}
 .footer-col ul{list-style:none;padding:0;margin:0;display:grid;gap:4px}.footer-col li{display:flex;align-items:center;gap:10px;min-height:32px;font-size:15px}.footer-col li svg{color:var(--button);flex-shrink:0}.footer-col li a{overflow-wrap:anywhere}.footer-col p{font-size:15px;margin-bottom:6px}
@@ -661,7 +656,7 @@ html[data-motion]:not([data-splash=on],[data-splash=out]) .hero-logo-wrap{animat
 /* Screen sizes: tablets, then wide and very wide desktops. Phones stay as they were. */
 :root{--wrap:1120px}
 .header-inner,.section-wrap{max-width:var(--wrap)}
-@media(min-width:768px) and (max-width:1023px){.header-inner{gap:16px;padding-inline:20px}.header-inner .logo-svg{width:150px}.desktop-nav{gap:22px}.header-book{padding-inline:14px}.section-wrap{padding-inline:28px}.footer-inner{grid-template-columns:1fr 1fr 1fr;gap:28px;padding-inline:24px}.footer-brand .logo-svg{width:120px}.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.booking .service-cards.featured{gap:12px}}
+@media(min-width:768px) and (max-width:1023px){.header-inner{gap:16px;padding-inline:20px}.header-inner .logo-svg{width:150px}.desktop-nav{gap:22px}.header-book{padding-inline:14px}.section-wrap{padding-inline:28px}.footer-inner{grid-template-columns:1fr 1fr;gap:36px 28px;padding-inline:24px}.footer-brand .logo-svg{width:120px}.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.booking .service-cards.featured{gap:12px}}
 @media(min-width:1440px){:root{--wrap:1320px}body{font-size:18px}.site-header{height:116px}.header-inner .logo-svg{width:210px}.desktop-nav{gap:48px}.desktop-nav a{font-size:18px}.header-book{font-size:17px}.section-wrap{padding-block:80px}.hero{min-height:calc(100svh / var(--z,1) - 116px);display:flex;flex-direction:column;justify-content:center}.hero-content{max-width:900px;width:100%}.hero-logo{width:320px}.hero h1{font-size:44px}.hero p{font-size:23px}.section-heading h2,.section-heading h1{font-size:44px}.page-wrap{max-width:1220px}.page-wrap.prose{max-width:860px}.page-wrap.narrow{max-width:560px}.page-wrap.account{max-width:900px}.ticker-card{width:264px}.treatment-circle{max-width:136px}.booking-card{max-width:760px}.booking-card.plain{max-width:none}.booking-card.plain .booking-progress,.booking .service-cards.featured,.booking .service-cards.compact{max-width:980px}.admin-page{max-width:1400px}}
 @media(min-width:1920px){:root{--wrap:1600px}body{font-size:19px}.site-header{height:132px}.header-inner .logo-svg{width:240px}.desktop-nav a{font-size:20px}.hero{min-height:calc(100svh / var(--z,1) - 132px)}.hero-logo{width:390px}.hero h1{font-size:54px}.hero p{font-size:26px}.section-heading h2,.section-heading h1{font-size:52px}.section-heading p{font-size:21px}.page-wrap{max-width:1440px}.page-wrap.prose{max-width:960px}.page-wrap.account{max-width:1040px}.page-wrap.narrow{max-width:640px}.treatment-circle{max-width:152px;font-size:19px}.circle-art,.circle-art img{width:112px;height:116px}.ticker-card{width:300px}.admin-page{max-width:1680px}}
 .day-body .ranges{width:100%;justify-items:center}.day-body .range-row{width:100%}.day-body .range-row .dd-trigger{flex:0 0 92px}
@@ -671,9 +666,7 @@ html[data-motion]:not([data-splash=on],[data-splash=out]) .hero-logo-wrap{animat
 .ticker-section{overflow:clip}
 
 /* ---- 27 Dec, evening: narrow home cards, calm contact card, roomier opening screen, booking without scrolling. ---- */
-.section-wrap.faq-section,.section-wrap.visit-section{max-width:750px}
-.visit-card{transition:translate 500ms var(--ease-soft),box-shadow 500ms var(--ease-soft)}
-@media(hover:hover){.visit-card[data-in]:hover{translate:0 -4px;box-shadow:var(--float-up)}}
+.section-wrap.faq-section{max-width:750px}
 /* Header: the name in the logo sits level with the booking button. */
 @media(min-width:768px){.header-inner>a:first-child .logo-svg{translate:0 17%}}
 /* My page: less than a day before the appointment. */
@@ -907,6 +900,7 @@ html[data-motion] .site-footer[data-in] :is(.footer-brand,.footer-col){opacity:1
 html[data-motion] .site-footer[data-in] .footer-col h3::after{opacity:1;translate:0 0;transition:opacity 700ms var(--ease-soft),translate 900ms var(--ease-soft);transition-delay:calc(var(--in-delay,0ms) + 250ms)}
 .site-footer .footer-col:nth-child(2){--in-delay:120ms}
 .site-footer .footer-col:nth-child(3){--in-delay:240ms}
+.site-footer .footer-col:nth-child(4){--in-delay:360ms}
 /* Development mode: the entrance screen is the whole page. */
 .hero.dev-gate{min-height:calc(100svh / var(--z,1));display:flex;flex-direction:column;padding-block:40px max(20px,env(safe-area-inset-bottom))}
 .dev-gate .hero-content{margin-block:auto;width:100%}
@@ -1073,3 +1067,17 @@ html[data-motion] .ri-rise{animation:ri-rise 2.8s ease-out infinite backwards}
 @keyframes ri-beat{0%,40%,100%{scale:1}15%{scale:1.13}28%{scale:1.02}}
 @keyframes ri-rise{0%{translate:0 8px;opacity:0;scale:.4}35%{opacity:1}100%{translate:0 -12px;opacity:0;scale:1}}
 @media(max-width:767px){.why-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px}.why-icon{width:84px;height:84px}.ri{width:58px;height:58px}.why-list h2{font-size:17px}.why-list p{font-size:14px}}
+/* ---- 30 Dec: footer with the opening hours and ways to get in touch. ---- */
+.footer-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.footer-actions .secondary,.footer-col .secondary.soft{min-width:0;min-height:44px;gap:8px;padding:0 18px;font-size:15px;border-radius:12px}
+.footer-hours dl{display:grid;margin:0 0 10px}
+.footer-hours dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:8px 0;border-bottom:1px solid var(--hair);font-size:15px}
+.footer-hours dt{font-weight:700;color:var(--ink)}
+.footer-hours dd{display:grid;justify-items:end;font-weight:600;color:var(--gold-deep);font-variant-numeric:tabular-nums}
+.footer-hours .footer-note{font-size:13px;line-height:1.6;color:var(--muted-foreground)}
+@media(max-width:767px){.footer-actions{justify-content:center}.footer-hours dl{width:100%;max-width:280px;text-align:start}}
+/* The medallions now lead straight into the products. */
+.section-wrap.why-section{padding-bottom:56px}
+/* ---- 30 Dec: the treatment circles keep their look, with some depth: a soft shadow under each and light from above. ---- */
+.treatment-circle .circle-art::before{inset:5% 6% 3%;opacity:1;box-shadow:0 14px 22px -6px color-mix(in oklab,var(--gold-deep) 58%,transparent),0 4px 8px -2px color-mix(in oklab,var(--ink) 22%,transparent)}
+.treatment-circle .circle-art::after{content:'';position:absolute;left:50%;top:50%;width:96%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 34% 24%,rgb(255 255 255 / .38),rgb(255 255 255 / 0) 48%);box-shadow:inset 0 3px 4px rgb(255 255 255 / .4),inset 0 -9px 14px rgb(74 48 0 / .3)}

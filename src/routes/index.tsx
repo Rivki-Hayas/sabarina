@@ -2,13 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, CalendarDays } from "lucide-react";
 import { SuccessIcon, ProIcon, YearsIcon, HappyIcon } from "@/components/reason-icons";
-import { TreatmentCircles, RouteError, RouteNotFound, logo, marble } from "@/components/clinic";
+import { RouteError, RouteNotFound, logo, marble } from "@/components/clinic";
 import { pageHead, clinicConfig } from "@/lib/clinic-config";
 import { hoursQuery, productsQuery, servicesQuery } from "@/lib/queries";
 import { ProductsTicker } from "@/components/products-ticker";
 import { FlowLines, FlowWords } from "@/components/flow-lines";
 import { HeroLogo } from "@/components/hero-logo";
-import { VisitSection } from "@/components/visit";
 const reasons = [
   { icon: SuccessIcon, title: "אחוזי הצלחה גבוהים", text: "עובדים נכון, בסבלנות, ורואים תוצאות." },
   { icon: ProIcon, title: "מקצוענות", text: "לימודים בגלית איטליה ובגלרי אקדמי, וגם מרצה." },
@@ -17,10 +16,8 @@ const reasons = [
 ];
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
-  validateSearch: (s: Record<string, unknown>): { t?: string; p?: string } => ({
-    ...(typeof s["t"] === "string" ? { t: s["t"] } : {}),
-    ...(typeof s["p"] === "string" ? { p: s["p"] } : {}),
-  }),
+  validateSearch: (s: Record<string, unknown>): { p?: string } =>
+    typeof s["p"] === "string" ? { p: s["p"] } : {},
   head: () => {
     const h = pageHead(
       "סברינה | קוסמטיקה פרא רפואית",
@@ -74,7 +71,7 @@ export const Route = createFileRoute("/")({
 });
 function Index() {
   const { data: services } = useSuspenseQuery(servicesQuery);
-  const { t, p } = Route.useSearch();
+  const { p } = Route.useSearch();
   const navigate = Route.useNavigate();
   const online = services.some((s) => s.is_active);
   return (
@@ -149,36 +146,6 @@ function Index() {
           ))}
         </ul>
       </section>
-      <section className="treatments-section section-wrap">
-        <div className="section-heading reveal">
-          <span className="eyebrow">כל אחת והטיפול שלה</span>
-          <h2>מה נעשה בשבילך?</h2>
-          <p>לחצי על טיפול כדי לקרוא עליו ולקבוע תור.</p>
-        </div>
-        <TreatmentCircles
-          services={services}
-          openId={t}
-          onOpen={(id) =>
-            void navigate({ to: ".", search: (p) => ({ ...p, t: id }), resetScroll: false })
-          }
-          onClose={() =>
-            void navigate({
-              to: ".",
-              search: (p) => {
-                const { t: _t, ...rest } = p;
-                return rest;
-              },
-              replace: true,
-              resetScroll: false,
-            })
-          }
-        />
-        <div className="action-row reveal">
-          <Link to="/treatments" className="secondary soft">
-            כל הטיפולים <ArrowLeft size={18} />
-          </Link>
-        </div>
-      </section>
       <ProductsTicker
         openId={p}
         onOpen={(id) =>
@@ -213,7 +180,6 @@ function Index() {
           <ArrowLeft size={18} />
         </Link>
       </section>
-      <VisitSection />
     </>
   );
 }

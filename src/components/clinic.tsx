@@ -14,7 +14,10 @@ import {
   Eye,
   EyeOff,
   CircleHelp,
+  MessageCircle,
+  Navigation,
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { DatePicker, TimePicker } from "@/components/pickers";
 import logo from "@/assets/clinic-logo.png.asset.json";
@@ -24,6 +27,9 @@ import { contactHref, isLaser, laserInstructions } from "@/lib/clinic-config";
 import { useClinic } from "@/hooks/use-clinic";
 import type { Service } from "@/lib/clinic.functions";
 import { fmtPrice } from "@/lib/time";
+import { weeklyHours } from "@/lib/opening-hours";
+import { hoursQuery } from "@/lib/queries";
+import { wazeLink } from "@/lib/waze";
 import { Modal } from "@/components/modal";
 import { NavLine, FrameLine } from "@/components/site-motion";
 export { logo, cactus, marble };
@@ -479,8 +485,33 @@ function useFooterEntrance() {
   return ref;
 }
 
+/** Opening hours as the manager set them; left out until they are read. */
+function FooterHours() {
+  const { data } = useQuery(hoursQuery);
+  if (!data) return null;
+  return (
+    <div className="footer-col footer-hours">
+      <h3>שעות פעילות</h3>
+      <dl>
+        {weeklyHours(data.hours).map((l) => (
+          <div key={l.days}>
+            <dt>{l.days}</dt>
+            <dd>
+              {l.hours.split(", ").map((range) => (
+                <bdi key={range}>{range}</bdi>
+              ))}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="footer-note">בחגים השעות משתנות. בקביעת תור מוצגים רק מועדים פתוחים.</p>
+    </div>
+  );
+}
+
 export function Footer() {
   const clinicConfig = useClinic();
+  const whatsapp = `https://wa.me/972${clinicConfig.phone.slice(1)}`;
   const ref = useFooterEntrance();
   return (
     <footer ref={ref} className="site-footer">
@@ -526,7 +557,27 @@ export function Footer() {
               </li>
             )}
           </ul>
+          <div className="footer-actions">
+            {clinicConfig.phone && (
+              <a className="secondary" href={whatsapp} target="_blank" rel="noreferrer">
+                <MessageCircle size={17} aria-hidden="true" />
+                וואטסאפ
+              </a>
+            )}
+            {clinicConfig.address && (
+              <a
+                className="secondary"
+                href={wazeLink(clinicConfig.address)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Navigation size={17} aria-hidden="true" />
+                ווייז
+              </a>
+            )}
+          </div>
         </div>
+        <FooterHours />
         <div className="footer-col">
           <h3>קביעת תור</h3>
           <p>בוחרים טיפול, יום ושעה. בלי הרשמה.</p>
