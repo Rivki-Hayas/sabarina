@@ -29,7 +29,7 @@
 .bot-meta .read{color:#1f7fbd}
 .bot-links,.bot-chips{display:flex;flex-wrap:wrap;gap:6px}
 .bot-link,.bot-chips button{display:inline-flex;align-items:center;min-height:36px;padding:5px 13px;border-radius:99px;font-size:14px;font-weight:700;box-shadow:0 1px 3px oklch(0.4 0.03 80 / 20%)}
-.bot-link{background:var(--gold-deep);color:var(--white)}
+.bot-link{background:var(--gold-deep);color:var(--white);gap:6px}
 .bot-chips button{background:var(--white);color:var(--gold-deep)}
 .bot-chips button:hover{background:var(--cream)}
 .bot-typing{align-self:flex-start;flex-shrink:0;display:flex;gap:5px;padding:14px 18px;background:var(--white);border-radius:20px;box-shadow:0 2px 10px oklch(0.5 0.04 80 / 10%)}

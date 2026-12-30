@@ -303,7 +303,6 @@ const phoneText = (p: string) => `${p.slice(0, 3)}-${p.slice(3)}`;
 function contactLinks(clinic: BotData["clinic"]): BotLink[] {
   return [
     { label: "חיוג לקליניקה", href: `tel:${clinic.phone}` },
-    { label: "וואטסאפ", href: `https://wa.me/972${clinic.phone.slice(1)}` },
     ...(clinic.email ? [{ label: "מייל", href: `mailto:${clinic.email}` }] : []),
   ];
 }

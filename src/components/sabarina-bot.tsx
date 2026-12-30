@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ThumbUp, WinkFace } from "@/components/bot-face";
+import { WazeIcon } from "@/components/waze-icon";
 import { cactus } from "@/components/clinic";
 import { Logo } from "@/components/logo";
 import { useAuth } from "@/hooks/use-auth";
@@ -264,6 +265,7 @@ export function SabarinaBot() {
         href={l.href}
         {...(l.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
       >
+        {l.href.startsWith("https://waze.com/") && <WazeIcon size={16} />}
         {l.label}
       </a>
     ) : (

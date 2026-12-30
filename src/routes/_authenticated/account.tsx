@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { reportMyCancellation } from "@/lib/manage.functions";
 import { useEffect, useState, type FormEvent } from "react";
-import { CalendarPlus, Clock3, LayoutDashboard, MapPin, RotateCcw, X } from "lucide-react";
+import { CalendarPlus, Clock3, LayoutDashboard, RotateCcw, X } from "lucide-react";
 import { toast } from "sonner";
 import { ContactButton, Field, Loading, StateCard } from "@/components/clinic";
 import { Modal } from "@/components/modal";
@@ -15,6 +15,7 @@ import { isLaser, pageHead } from "@/lib/clinic-config";
 import { useClinic } from "@/hooks/use-clinic";
 import { dayGreeting, downloadIcs, fmtDate, fmtTime, normPhone, validPhone } from "@/lib/time";
 import { wazeLink } from "@/lib/waze";
+import { WazeIcon } from "@/components/waze-icon";
 
 export const Route = createFileRoute("/_authenticated/account")({
   staticData: { sitemap: false },
@@ -265,7 +266,7 @@ function Account() {
                     rel="noreferrer"
                     href={wazeLink(clinicConfig.address)}
                   >
-                    <MapPin size={18} />
+                    <WazeIcon />
                     ווייז
                   </a>
                 )}

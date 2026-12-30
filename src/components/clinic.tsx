@@ -14,8 +14,6 @@ import {
   Eye,
   EyeOff,
   CircleHelp,
-  MessageCircle,
-  Navigation,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -30,6 +28,7 @@ import { fmtPrice } from "@/lib/time";
 import { weeklyHours } from "@/lib/opening-hours";
 import { hoursQuery } from "@/lib/queries";
 import { wazeLink } from "@/lib/waze";
+import { WazeIcon } from "@/components/waze-icon";
 import { Modal } from "@/components/modal";
 import { NavLine, FrameLine } from "@/components/site-motion";
 export { logo, cactus, marble };
@@ -511,7 +510,6 @@ function FooterHours() {
 
 export function Footer() {
   const clinicConfig = useClinic();
-  const whatsapp = `https://wa.me/972${clinicConfig.phone.slice(1)}`;
   const ref = useFooterEntrance();
   return (
     <footer ref={ref} className="site-footer">
@@ -558,12 +556,6 @@ export function Footer() {
             )}
           </ul>
           <div className="footer-actions">
-            {clinicConfig.phone && (
-              <a className="secondary" href={whatsapp} target="_blank" rel="noreferrer">
-                <MessageCircle size={17} aria-hidden="true" />
-                וואטסאפ
-              </a>
-            )}
             {clinicConfig.address && (
               <a
                 className="secondary"
@@ -571,7 +563,7 @@ export function Footer() {
                 target="_blank"
                 rel="noreferrer"
               >
-                <Navigation size={17} aria-hidden="true" />
+                <WazeIcon size={18} />
                 ווייז
               </a>
             )}

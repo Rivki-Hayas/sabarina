@@ -14,7 +14,6 @@ import {
   ChevronRight,
   Clock3,
   ExternalLink,
-  MapPin,
   Zap,
 } from "lucide-react";
 import { he } from "date-fns/locale";
@@ -65,6 +64,7 @@ import {
 } from "@/lib/time";
 import type { Service } from "@/lib/clinic.functions";
 import { wazeLink } from "@/lib/waze";
+import { WazeIcon } from "@/components/waze-icon";
 
 export const Route = createFileRoute("/booking")({
   staticData: { sitemap: true },
@@ -578,7 +578,7 @@ function Booking() {
                 rel="noreferrer"
                 href={wazeLink(clinicConfig.address)}
               >
-                <MapPin size={18} />
+                <WazeIcon />
                 ווייז
               </a>
             )}
