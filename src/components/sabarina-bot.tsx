@@ -6,6 +6,7 @@ import { cactus } from "@/components/clinic";
 import { Logo } from "@/components/logo";
 import { useAuth } from "@/hooks/use-auth";
 import { useClinic } from "@/hooks/use-clinic";
+import { forgetChat, KEEP_MS, loadChat, saveChat } from "@/lib/bot-store";
 import { supabase } from "@/integrations/supabase/client";
 import {
   BOOKED_EVENT,
@@ -34,7 +35,7 @@ const TYPING_MS = 900;
 const typingTime = (text: string) => Math.min(1700, 500 + text.length * 7);
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
-/** The floating assistant at the side of the site. The conversation is kept only while the page is open. */
+/** The floating assistant at the side of the site. A conversation is kept for a quarter of an hour. */
 export function SabarinaBot() {
   const [open, setOpen] = useState(false);
   const [lines, setLines] = useState<Line[]>([]);
@@ -48,15 +49,29 @@ export function SabarinaBot() {
   const toggle = useRef<HTMLButtonElement>(null);
   const qc = useQueryClient();
   const clinic = useClinic();
-  const { user } = useAuth();
+  const { user, ready } = useAuth();
+  const userId = user?.id ?? null;
+  // When the last message was, and whether the saved conversation was already looked for.
+  const lastAt = useRef(0);
+  const restored = useRef<string | null | undefined>(undefined);
   const href = useRouterState({ select: (s) => s.location.href });
 
   const add = (line: Omit<Line, "id" | "time">) => {
     const id = nextId.current++;
+    lastAt.current = Date.now();
     setLines((all) => [...all, { id, time: fmtTime(Date.now()), ...line }]);
   };
+  const reset = () => {
+    forgetChat();
+    memory.current = {};
+    greeted.current = false;
+    lastAt.current = 0;
+    setLines([]);
+  };
+  const stale = () => !!lastAt.current && Date.now() - lastAt.current >= KEEP_MS;
   async function start() {
     setOpen(true);
+    if (stale()) reset();
     if (greeted.current) return;
     greeted.current = true;
     const name = String(user?.user_metadata["display_name"] ?? "")
@@ -77,6 +92,42 @@ export function SabarinaBot() {
     }
     setBusy(false);
   }
+  useEffect(() => {
+    if (!ready) return;
+    const before = restored.current;
+    if (before === userId) return;
+    restored.current = userId;
+    // Signing in or out in the middle of a visit starts a new conversation.
+    if (before !== undefined) {
+      reset();
+      setOpen(false);
+      return;
+    }
+    const saved = loadChat<Line>(userId);
+    if (!saved?.lines.length) return;
+    memory.current = saved.memory as BotMemory;
+    nextId.current = Math.max(...saved.lines.map((l) => l.id)) + 1;
+    lastAt.current = saved.at;
+    greeted.current = true;
+    setLines(saved.lines);
+  }, [ready, userId]);
+  useEffect(() => {
+    if (lines.length && !busy && restored.current !== undefined)
+      saveChat({ at: lastAt.current, user: restored.current, lines, memory: memory.current });
+  }, [lines, busy]);
+  // A window left open starts over too, once the quarter of an hour has passed.
+  useEffect(() => {
+    if (!lines.length || busy) return;
+    const left = lastAt.current + KEEP_MS - Date.now();
+    const timer = setTimeout(
+      () => {
+        reset();
+        setOpen(false);
+      },
+      Math.max(0, left),
+    );
+    return () => clearTimeout(timer);
+  }, [lines, busy]);
   const close = () => {
     setOpen(false);
     toggle.current?.focus();
@@ -137,6 +188,11 @@ export function SabarinaBot() {
   async function ask(text: string) {
     const message = text.trim();
     if (!message || busy) return;
+    if (stale()) {
+      reset();
+      void start();
+      return;
+    }
     setDraft("");
     add({ mine: true, text: message });
     setBusy(true);

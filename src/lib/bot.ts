@@ -1,5 +1,6 @@
 // The site assistant "SABARINA": fixed rules over the information the site already shows.
 // No AI service and nothing leaves the browser. It never invents: what the site does not say, it says it does not know.
+import { explain, subjectOf, type Subject } from "./bot-knowledge";
 import { isLaser, laserInstructions } from "./clinic-config";
 import type { ClinicDetails, Product, Service } from "./clinic.functions";
 import { weeklyHours } from "./opening-hours";
@@ -61,6 +62,8 @@ const hasWish = (w: Wish) => Object.values(w).some((v) => v !== undefined);
 type Offer = { serviceId: string; wish: Wish; times: string[]; links: BotLink[] };
 /** What the conversation remembers between messages. */
 export type BotMemory = {
+  /** The treatment last talked about, so a follow-up question is understood. */
+  subject?: Subject;
   serviceId?: string;
   /** What was just asked, so "and the face?" is understood. */
   topic?: "price" | "duration";
@@ -387,10 +390,10 @@ export function reply(message: string, data: BotData, memory: BotMemory = {}): B
   };
 }
 
-const PRICE = /מחירון|מחיר|עולה|עולים|עלות|תשלום|כמה זה|^כמה (?!זמן|דקות)/;
+const PRICE = /מחירון|מחיר|עולה|עולים|עלות|תשלום|כמה זה|^כמה (?!זמן|דקות|טיפולים|פעמים)/;
 const DURATION = /כמה זמן|משך|אורך|לוקח|נמשך|דקות/;
 const HOURS = /שעות (ה)?(פתיחה|פעילות|עבודה)|^שעות$|פתוח|סגור|עד איזה שעה|מאיזה שעה|עובד/;
-const ADDRESS = /איפה|כתובת|מיקום|להגיע|ניווט|נמצא(ת)? הקליניקה|איך מגיעים/;
+const ADDRESS = /איפה|כתובת|מיקום|איך להגיע|ניווט|נמצא(ת)? הקליניקה|איך מגיעים/;
 const BOOKING = /(^| )(ו)?(ל)?תור(ים)?( |$)|פנוי|לקבוע|קביעת|מועד|מתי אפשר|יש מקום|יש שעה|להזמין/;
 function hoursText(data: BotData) {
   const lines = weeklyHours(data.hours.hours).map((l) => `${l.days}: ${l.hours}`);
@@ -406,8 +409,12 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
   const has = (re: RegExp) => re.test(t);
   const found = matchByName(t, services);
   const { turn = 0, offer } = memory;
+  // What this message is about, or else what the conversation was already about.
+  const subject =
+    subjectOf(t) ?? (found[0] ? subjectOf(found[0].name) : undefined) ?? memory.subject;
   const keep: BotMemory = {
     turn,
+    ...(subject ? { subject } : {}),
     ...(memory.serviceId ? { serviceId: memory.serviceId } : {}),
     ...(offer ? { offer } : {}),
   };
@@ -513,6 +520,35 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
         );
     return { ...answer, memory: { ...answer.memory, topic: "duration" } };
   };
+  // Explanations and guidance, understood in the light of what was asked before.
+  if (
+    !has(PRICE) &&
+    !has(BOOKING) &&
+    (!has(HOURS) || has(/איך (זה )?עובד/)) &&
+    !has(ADDRESS) &&
+    !has(/מוצר|לקנות|מוכר/)
+  ) {
+    const told = explain(t, subject, services);
+    if (told) {
+      if (told.text === null)
+        return say("על זה אין לי הנחיה באתר, ואני לא רוצה לנחש. כדאי לשאול ישירות בקליניקה.", {
+          links: contactLinks(data.clinic),
+          chips: told.chips,
+        });
+      const answer = say(told.text, { chips: [...told.chips, BOOK_CHIP] });
+      // Booking next should be for the treatment just explained.
+      const about = services.filter((s) => subjectOf(s.name) === told.subject);
+      return {
+        ...answer,
+        memory: {
+          ...answer.memory,
+          subject: told.subject,
+          ...(about.length === 1 ? { serviceId: about[0]!.id } : {}),
+        },
+      };
+    }
+  }
+
   const pricesOf = (list: Service[], about: Service | null): BotReply => {
     const priced = list.filter((s) => s.price);
     if (!priced.length) return unknown();

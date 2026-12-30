@@ -166,3 +166,35 @@ describe("site assistant", () => {
     expect(reply("אני רוצה לבטל תור", data).text).toContain("24 שעות");
   });
 });
+
+describe("explanations and follow-up questions", () => {
+  it("explains a treatment and then gives the clinic's instructions", () => {
+    const r = reply("מה זה לייזר?", data);
+    expect(r.text).toContain("קרן אור");
+    expect(r.text).toContain("ההנחיות לטיפול בלייזר");
+    expect(r.text).toContain("להתקלח");
+  });
+  it("answers the question asked about the instructions", () => {
+    const first = reply("מה זה לייזר?", data);
+    const shower = reply("ואפשר להתקלח?", data, first.memory);
+    expect(shower.text).toContain("לגבי מקלחת");
+    expect(shower.text).not.toContain("למרוח קרם");
+    expect(reply("ומתי מותר ללכת לים?", data, shower.memory).text).toContain("שיזוף");
+    expect(reply("כמה טיפולים צריך", data, shower.memory).text).toContain("4 עד 6");
+    expect(reply("איך מתכוננים?", data, first.memory).text).toContain("גילוח");
+  });
+  it("does not lend one treatment's instructions to another", () => {
+    const first = reply("מה זה מיקרובליידינג", data);
+    expect(reply("אפשר לעשות ספורט?", data, first.memory).text).toContain("אין לי הנחיה");
+  });
+  it("does not answer about one thing when asked about another", () => {
+    const first = reply("מה זה לייזר?", data);
+    expect(reply("מה זה פלזמה", data, first.memory).text).not.toContain("קרן אור");
+    expect(reply("תסבירי לי איך זה עובד", data, first.memory).text).toContain("קרן אור");
+  });
+  it("still books after explaining", () => {
+    const first = reply("מה זה לייזר?", data);
+    const l = reply("אני רוצה לקבוע תור", data, first.memory).links?.[0];
+    expect(l && "search" in l && l.search).toEqual({ a: "laser", at: "next" });
+  });
+});
