@@ -3,6 +3,7 @@
 import { isLaser, laserInstructions } from "./clinic-config";
 import type { ClinicDetails, Product, Service } from "./clinic.functions";
 import { weeklyHours } from "./opening-hours";
+import { wazeLink } from "./waze";
 import {
   addDays,
   dayNames,
@@ -635,8 +636,8 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
       ? say(`הכתובת: ${data.clinic.address}`, {
           links: [
             {
-              label: "ניווט",
-              href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(data.clinic.address)}`,
+              label: "ניווט בווייז",
+              href: wazeLink(data.clinic.address),
             },
           ],
         })

@@ -14,6 +14,7 @@ import { syncAppointmentReminder } from "@/lib/reminders.functions";
 import { isLaser, pageHead } from "@/lib/clinic-config";
 import { useClinic } from "@/hooks/use-clinic";
 import { dayGreeting, downloadIcs, fmtDate, fmtTime, normPhone, validPhone } from "@/lib/time";
+import { wazeLink } from "@/lib/waze";
 
 export const Route = createFileRoute("/_authenticated/account")({
   staticData: { sitemap: false },
@@ -262,10 +263,10 @@ function Account() {
                     className="secondary"
                     target="_blank"
                     rel="noreferrer"
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clinicConfig.address)}`}
+                    href={wazeLink(clinicConfig.address)}
                   >
                     <MapPin size={18} />
-                    ניווט
+                    ווייז
                   </a>
                 )}
               </div>

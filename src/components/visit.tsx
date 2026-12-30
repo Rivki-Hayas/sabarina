@@ -1,8 +1,9 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { House, MapPin, MessageCircle, Phone } from "lucide-react";
+import { MessageCircle, Navigation, Phone } from "lucide-react";
 import { useClinic } from "@/hooks/use-clinic";
 import { weeklyHours } from "@/lib/opening-hours";
 import { hoursQuery } from "@/lib/queries";
+import { wazeLink } from "@/lib/waze";
 
 /** Home page: when the clinic is open and how to reach it. */
 export function VisitSection() {
@@ -21,24 +22,16 @@ export function VisitSection() {
             <div key={l.days}>
               <dt>{l.days}</dt>
               <dd>
-                <bdi>{l.hours}</bdi>
+                {l.hours.split(", ").map((range) => (
+                  <bdi key={range} className={range === "סגור" ? "closed" : undefined}>
+                    {range}
+                  </bdi>
+                ))}
               </dd>
             </div>
           ))}
         </dl>
         <p className="field-hint">בחגים השעות משתנות. בקביעת תור מוצגים רק מועדים פתוחים.</p>
-        {clinic.address && (
-          <>
-            <p className="visit-address">
-              <House size={18} aria-hidden="true" />
-              קליניקה פרטית
-            </p>
-            <p className="visit-address">
-              <MapPin size={18} aria-hidden="true" />
-              {clinic.address}
-            </p>
-          </>
-        )}
         <div className="confirm-actions">
           <a className="secondary" href={`tel:${clinic.phone}`}>
             <Phone size={18} />
@@ -53,10 +46,10 @@ export function VisitSection() {
               className="secondary"
               target="_blank"
               rel="noreferrer"
-              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clinic.address)}`}
+              href={wazeLink(clinic.address)}
             >
-              <MapPin size={18} />
-              ניווט
+              <Navigation size={18} />
+              ווייז
             </a>
           )}
         </div>

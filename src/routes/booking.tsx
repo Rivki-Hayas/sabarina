@@ -64,6 +64,7 @@ import {
   toLocal,
 } from "@/lib/time";
 import type { Service } from "@/lib/clinic.functions";
+import { wazeLink } from "@/lib/waze";
 
 export const Route = createFileRoute("/booking")({
   staticData: { sitemap: true },
@@ -575,10 +576,10 @@ function Booking() {
                 className="secondary"
                 target="_blank"
                 rel="noreferrer"
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clinicConfig.address)}`}
+                href={wazeLink(clinicConfig.address)}
               >
                 <MapPin size={18} />
-                ניווט
+                ווייז
               </a>
             )}
             <Link to={user ? "/account" : "/"} className="secondary">
