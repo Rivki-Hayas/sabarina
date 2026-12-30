@@ -451,20 +451,6 @@ export function TreatmentCircles({
     </>
   );
 }
-export function LaserCard() {
-  return (
-    <div className="gold-frame reveal" id="laser">
-      <span className="eyebrow">חשוב לדעת</span>
-      <h2>לפני ואחרי טיפול לייזר</h2>
-      <ol>
-        {laserInstructions.map((t) => (
-          <li key={t}>{t}</li>
-        ))}
-      </ol>
-      <Logo className="frame-logo" label="סברינה" width={175} height={45} />
-    </div>
-  );
-}
 /**
  * Plays the footer entrance every time the footer scrolls into view. The footer itself is watched and
  * never moves, so a pointer or scroll at its edge cannot set it off again and again.
