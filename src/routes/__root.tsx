@@ -26,6 +26,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { getClinicDetails } from "../lib/clinic.functions";
 import { getSiteClosed, unlockSite } from "../lib/site-access.functions";
 import { recoveryBootScript } from "../lib/recovery-link";
+import { holdHomeReload, homeTopBootScript } from "../lib/home-top";
 
 function NotFoundComponent() {
   return (
@@ -136,6 +137,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: recoveryBootScript }} />
         <script dangerouslySetInnerHTML={{ __html: splashBootScript }} />
+        <script dangerouslySetInnerHTML={{ __html: homeTopBootScript }} />
         <HeadContent />
       </head>
       <body>
@@ -181,6 +183,7 @@ function Site() {
   const [splash, setSplash] = useState(() => path === "/");
   const lastPath = useRef(path);
   const main = useRef<HTMLElement>(null);
+  useEffect(holdHomeReload, []);
   useLayoutEffect(() => {
     if (lastPath.current === path) return;
     lastPath.current = path;
