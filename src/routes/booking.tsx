@@ -891,7 +891,12 @@ function Booking() {
                               disabled={!d.slots.length}
                               aria-pressed={d.date === date}
                               aria-label={`${d.date === today ? "היום, " : ""}${fmtDay(d.date)}${d.slots.length ? "" : ", אין תורים פנויים"}`}
-                              className={d.date === date ? "selected" : ""}
+                              className={[
+                                d.date === date && "selected",
+                                d.date === today && "is-today",
+                              ]
+                                .filter(Boolean)
+                                .join(" ")}
                               onClick={() => pickDate(d.date)}
                             >
                               <Check className="selection-mark" size={12} aria-hidden="true" />
