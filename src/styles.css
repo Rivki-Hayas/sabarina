@@ -975,3 +975,6 @@ html[data-motion] .flow:not([data-flow]) .about-rule.fl{opacity:0;translate:70vw
 .edge-glow[data-on]{opacity:1}
 html[data-motion] .edge-glow{transition:opacity 900ms ease-out,translate 420ms var(--ease-soft)}
 @media not all and (hover:hover) and (pointer:fine){.edge-glow{display:none}}
+
+/* ---- Home: a gentle see-through beige behind the products, with clear edges. ---- */
+.ticker-section{background:color-mix(in oklab,oklch(0.9 0.05 82) 40%,transparent);border-block:1px solid color-mix(in oklab,var(--gold) 35%,transparent)}
