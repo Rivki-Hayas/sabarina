@@ -3,7 +3,15 @@ import { BOOKED_EVENT } from "@/lib/bot";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import {
+  Fragment,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type FormEvent,
+} from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -30,7 +38,7 @@ import {
 } from "@/components/clinic";
 import { LaserAreas } from "@/components/laser-areas";
 import { SplashLogo } from "@/components/splash";
-import { Calendar } from "@/components/ui/calendar";
+import { Calendar, CalendarDayButton } from "@/components/ui/calendar";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Turnstile } from "@/components/turnstile";
@@ -103,6 +111,15 @@ type Done = {
   emailed: boolean;
 };
 const stepNames = ["טיפול", "תאריך ושעה", "פרטים"];
+/** The month view's day, with "היום" under today's number. */
+function MonthDay({ children, ...props }: ComponentProps<typeof CalendarDayButton>) {
+  return (
+    <CalendarDayButton {...props}>
+      {children}
+      {props.modifiers["today"] && <span className="today-word">היום</span>}
+    </CalendarDayButton>
+  );
+}
 /** The three treatments shown large at the top, in this order. */
 function splitFeatured(services: Service[]) {
   const featured = [
@@ -825,6 +842,9 @@ function Booking() {
                           mode="single"
                           dir="rtl"
                           locale={he}
+                          // Today by the clinic's clock, not the device's.
+                          {...(today ? { today: toLocal(today) } : {})}
+                          components={{ DayButton: MonthDay }}
                           selected={date ? toLocal(date) : undefined}
                           onSelect={(d) => {
                             if (d) pickDate(fromLocal(d));
@@ -870,12 +890,16 @@ function Booking() {
                               key={d.date}
                               disabled={!d.slots.length}
                               aria-pressed={d.date === date}
-                              aria-label={`${fmtDay(d.date)}${d.slots.length ? "" : ", אין תורים פנויים"}`}
+                              aria-label={`${d.date === today ? "היום, " : ""}${fmtDay(d.date)}${d.slots.length ? "" : ", אין תורים פנויים"}`}
                               className={d.date === date ? "selected" : ""}
                               onClick={() => pickDate(d.date)}
                             >
                               <Check className="selection-mark" size={12} aria-hidden="true" />
-                              <span>{fmtWeekday(d.date)}</span>
+                              {d.date === today ? (
+                                <span className="today-word">היום</span>
+                              ) : (
+                                <span>{fmtWeekday(d.date)}</span>
+                              )}
                               <strong>{fmtDayShort(d.date)}</strong>
                             </button>
                           ))}
@@ -899,7 +923,10 @@ function Booking() {
                         <ChevronRight size={18} aria-hidden="true" />
                         לבחירת יום אחר
                       </button>
-                      <h2>{fmtDay(date)}</h2>
+                      <h2>
+                        {date === today && "היום, "}
+                        {fmtDay(date)}
+                      </h2>
                       {dayQ.isPending ? (
                         <Loading rows={2} />
                       ) : !shownPart ? (
