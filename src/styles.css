@@ -597,7 +597,7 @@ html[data-motion]:not([data-splash=on],[data-splash=out]) .hero-logo-wrap{animat
 @media(min-width:768px){.treatment-circles{max-width:600px;margin-inline:auto}}
 @media(min-width:1024px){.treatment-circles{max-width:none;flex-wrap:nowrap}.treatment-circle{flex:1 1 0;width:auto;max-width:120px}}
 /* Products strip. The track is laid left to right and slides left; each card reads right to left. */
-.ticker-section{padding:56px 0 64px;scroll-margin-top:80px}.ticker-section .section-heading{padding-inline:24px;margin-bottom:26px}
+.ticker-section{scroll-margin-top:80px}.ticker-float{padding:56px 0 64px}.ticker-section .section-heading{padding-inline:24px;margin-bottom:26px}
 .ticker{direction:ltr;overflow:hidden;padding:10px 0 18px;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .ticker-track{display:flex;width:max-content;animation:ticker var(--run) linear infinite}
 .ticker-run{display:flex;list-style:none;margin:0;padding:0}.ticker-run li{padding-inline:10px}
@@ -899,13 +899,7 @@ body>main{flex:1 0 auto}
 .ticker-run li{animation:ticker-float 4.6s ease-in-out infinite alternate}
 .ticker-run li:nth-child(3n+2){animation-delay:-1.7s}.ticker-run li:nth-child(3n){animation-delay:-3.2s}
 @keyframes ticker-float{to{transform:translateY(-9px)}}
-.ticker-ghost{display:grid;place-items:center;width:228px;aspect-ratio:3/4;border-radius:22px;border:1px solid color-mix(in oklab,var(--gold) 26%,transparent);background:linear-gradient(160deg,color-mix(in oklab,var(--gold-light) 30%,transparent),color-mix(in oklab,var(--gold-light) 8%,transparent));box-shadow:var(--float)}
-.ticker-ghost i{width:52%;height:64%;background:color-mix(in oklab,var(--gold) 17%,transparent);border-radius:999px 999px 24px 24px}
-.ticker-run li:nth-child(3n+2) .ticker-ghost i{width:62%;height:50%;border-radius:46% 54% 58% 42%/52% 44% 56% 48%}
-.ticker-run li:nth-child(3n) .ticker-ghost i{width:40%;height:70%;border-radius:18px 18px 30px 30px}
-@media(max-width:767px){.ticker-ghost{width:164px}}
 @media(prefers-reduced-motion:reduce){.ticker-track,.ticker-run li{animation:none}}
-.ticker.coming:hover .ticker-track{animation-play-state:running}
 /* ---- Footer entrance, every time it comes into view: the content floats up, the gold lines arrive from the right. ---- */
 html[data-motion] .site-footer :is(.footer-brand,.footer-col){opacity:0;translate:0 22px}
 html[data-motion] .site-footer .footer-col h3::after{opacity:0;translate:90px 0}
@@ -931,7 +925,7 @@ html[data-motion] .site-footer[data-in] .footer-col h3::after{opacity:1;translat
 @media(max-width:767px){.section-heading p.treatments-about{font-size:17px;line-height:1.65}}
 @media(min-width:1440px){.section-heading p.treatments-about{font-size:20px}}
 .ticker-pause{display:flex;margin:14px auto 0;font-size:13px}
-.ticker.paused .ticker-track,.ticker.paused .ticker-run li,.ticker.coming.paused .ticker-track{animation-play-state:paused}
+.ticker.paused .ticker-track,.ticker.paused .ticker-run li{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.ticker-pause{display:none}}
 .about-text{max-width:30em;margin:18px auto 26px;font-size:19px;line-height:1.85;text-wrap:pretty}
 .about-text::before{content:"";display:block;width:48px;height:1px;margin:0 auto 18px;background:var(--gold-deep);opacity:.6}
@@ -977,6 +971,7 @@ html[data-motion] .edge-glow{transition:opacity 900ms ease-out,translate 420ms v
 @media not all and (hover:hover) and (pointer:fine){.edge-glow{display:none}}
 
 /* ---- Home: a gentle see-through beige behind the products: a clear top edge, melting into the white before the laser guidance. ---- */
+<<<<<<< HEAD
 .ticker-section{--tint:color-mix(in oklab,oklch(0.9 0.05 82) 40%,transparent);background:linear-gradient(var(--tint) calc(100% - 190px),color-mix(in oklab,var(--tint) 75%,transparent) calc(100% - 130px),color-mix(in oklab,var(--tint) 30%,transparent) calc(100% - 55px),transparent);border-top:1px solid color-mix(in oklab,var(--gold) 35%,transparent)}
 
 /* ---- Information page: topics, then the questions of each in a soft card. ---- */
@@ -1000,3 +995,29 @@ html[data-motion] .edge-glow{transition:opacity 900ms ease-out,translate 420ms v
 .info-teaser h2{margin:8px 0}
 .info-teaser p{margin:0 auto 22px;max-width:440px}
 @media(max-width:767px){.info-list{padding:2px 16px}.info-topics a{font-size:14px;padding:8px 14px}}
+=======
+.ticker-float{--tint:color-mix(in oklab,oklch(0.9 0.05 82) 40%,transparent);background:linear-gradient(var(--tint) calc(100% - 190px),color-mix(in oklab,var(--tint) 75%,transparent) calc(100% - 130px),color-mix(in oklab,var(--tint) 30%,transparent) calc(100% - 55px),transparent);border-top:1px solid color-mix(in oklab,var(--gold) 35%,transparent)}
+
+/* ---- 30 Dec: products surface floats on every pass, empty catalogue, small fixes, soft buttons. ---- */
+.ticker-float{transition:opacity 850ms var(--ease-soft),translate 850ms var(--ease-soft)}
+html[data-motion] .ticker-section:not([data-float]) .ticker-float{opacity:0;translate:0 44px}
+.ticker-section.empty .ticker-float{padding-bottom:96px;background:linear-gradient(var(--tint) calc(100% - 80px),transparent)}
+.ticker-section.empty .section-heading{margin-bottom:0}
+/* Treatment window: a close button that is easy to see and to hit. */
+.modal-dialog>button{top:8px;right:8px;z-index:2;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;opacity:1;color:var(--ink)}
+.modal-dialog>button svg,.modal-x svg{width:26px;height:26px}
+@media(hover:hover){.modal-dialog>button:hover{background:var(--hover-gold)}}
+/* "Continue" before a time is chosen: clearly off, and still easy to read. */
+.booking .summary-bar .primary:disabled{opacity:1;background:var(--muted);border-color:var(--border);color:var(--muted-foreground)}
+/* Phones: while booking, the assistant sits in the header corner, clear of the form. */
+@media(max-width:767px){
+body:has(.page-wrap.booking) .bot{--bot-size:42px;top:13px;bottom:auto}
+body:has(.page-wrap.booking) .bot-panel{top:calc(var(--bot-size) + 14px);bottom:auto;transform-origin:top left;max-height:min(410px,calc(calc(100dvh / var(--z,1)) - 170px))}
+body:has(.page-wrap.booking) .bot-panel::after{top:-9px;bottom:auto;clip-path:polygon(50% 0,100% 100%,0 100%)}
+}
+/* The two ways onward, as buttons: thin gold frame over a soft beige. */
+.action-row{display:flex;justify-content:center}
+.secondary.soft{min-width:240px;background-color:color-mix(in oklab,var(--button) 9%,var(--white));box-shadow:var(--float)}
+@media(hover:hover){.secondary.soft:hover{background-color:var(--hover-gold)}}
+@media(min-width:768px){.footer-col .action-row{justify-content:flex-start;margin-top:6px}}
+>>>>>>> Products surface floats on every pass, empty catalogue hidden, small fixes and soft buttons

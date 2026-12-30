@@ -184,9 +184,11 @@ function Index() {
             })
           }
         />
-        <Link to="/treatments" className="text-link centered reveal">
-          כל הטיפולים <ArrowLeft size={18} />
-        </Link>
+        <div className="action-row reveal">
+          <Link to="/treatments" className="secondary soft">
+            כל הטיפולים <ArrowLeft size={18} />
+          </Link>
+        </div>
       </section>
       <ProductsTicker
         openId={p}

@@ -544,9 +544,11 @@ export function Footer() {
         <div className="footer-col">
           <h3>קביעת תור</h3>
           <p>בוחרים טיפול, יום ושעה. בלי הרשמה.</p>
-          <Link to="/booking" className="text-link">
-            לבדיקת זמינות <ArrowLeft size={16} />
-          </Link>
+          <div className="action-row">
+            <Link to="/booking" className="secondary soft">
+              לבדיקת זמינות <ArrowLeft size={18} />
+            </Link>
+          </div>
         </div>
       </div>
       <div className="footer-bottom">

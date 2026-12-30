@@ -1,6 +1,6 @@
 // Home page: the clinic's products glide past, right to left, like a film strip.
 import { useQuery } from "@tanstack/react-query";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cactus } from "@/components/clinic";
 import { Modal } from "@/components/modal";
 import { productsQuery } from "@/lib/queries";
@@ -11,10 +11,45 @@ const RUN = 20;
 
 function Heading() {
   return (
-    <div className="section-heading reveal">
+    <div className="section-heading">
       <h2 id="products-title">הסודות הקטנים שלי לעור זוהר</h2>
       <p>המוצרים שאני הכי אוהבת וממליצה עליהם, מחכים לך בקליניקה</p>
     </div>
+  );
+}
+
+/**
+ * The coloured surface of the products floats in every time it is scrolled into view. The section
+ * itself never moves and is what gets watched, so the movement cannot retrigger itself at the edge.
+ * The hidden state lives in styles.css behind html[data-motion].
+ */
+function ProductsSurface({ empty, children }: { empty?: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (!("IntersectionObserver" in window)) return el.setAttribute("data-float", "");
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e) return;
+        // In once a fair part shows; ready to float again only after it has left the screen.
+        if (e.intersectionRatio >= 0.15) el.setAttribute("data-float", "");
+        else if (!e.isIntersecting) el.removeAttribute("data-float");
+      },
+      { threshold: [0, 0.15] },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <section
+      ref={ref}
+      className={empty ? "ticker-section empty" : "ticker-section"}
+      id="products"
+      aria-labelledby="products-title"
+    >
+      <div className="ticker-float">{children}</div>
+    </section>
   );
 }
 
@@ -24,32 +59,6 @@ function PauseButton({ paused, onToggle }: { paused: boolean; onToggle: () => vo
     <button type="button" className="text-link ticker-pause" onClick={onToggle}>
       {paused ? "המשך התנועה" : "עצירת התנועה"}
     </button>
-  );
-}
-
-/** Until the clinic adds products: soft shapes in their place, moving the same way. Nothing to read or press. */
-function ComingProducts() {
-  const [paused, setPaused] = useState(false);
-  return (
-    <section className="ticker-section" id="products" aria-labelledby="products-title">
-      <Heading />
-      <div className={paused ? "ticker coming paused" : "ticker coming"} aria-hidden="true">
-        <div className="ticker-track" style={{ "--run": `${RUN * 5}s` } as CSSProperties}>
-          {[0, 1].map((copy) => (
-            <ul key={copy} className="ticker-run" aria-hidden={copy === 1 || undefined}>
-              {Array.from({ length: RUN }, (_, i) => (
-                <li key={i}>
-                  <span className="ticker-ghost">
-                    <i />
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ))}
-        </div>
-      </div>
-      <PauseButton paused={paused} onToggle={() => setPaused((v) => !v)} />
-    </section>
   );
 }
 
@@ -64,7 +73,13 @@ export function ProductsTicker({
 }) {
   const [paused, setPaused] = useState(false);
   const { data: products = [] } = useQuery(productsQuery);
-  if (!products.length) return <ComingProducts />;
+  // Until the clinic adds products the surface holds the heading alone.
+  if (!products.length)
+    return (
+      <ProductsSurface empty>
+        <Heading />
+      </ProductsSurface>
+    );
   // One run of the strip has to be wider than any screen, so a short catalogue repeats.
   const run = Array.from(
     { length: Math.ceil(RUN / products.length) * products.length },
@@ -72,7 +87,7 @@ export function ProductsTicker({
   );
   const open = products.find((p) => p.id === openId) ?? null;
   return (
-    <section className="ticker-section" id="products" aria-labelledby="products-title">
+    <ProductsSurface>
       <Heading />
       <div className={paused ? "ticker paused" : "ticker"}>
         <div className="ticker-track" style={{ "--run": `${run.length * 5}s` } as CSSProperties}>
@@ -139,6 +154,6 @@ export function ProductsTicker({
           </div>
         )}
       </Modal>
-    </section>
+    </ProductsSurface>
   );
 }
