@@ -1,5 +1,5 @@
 // The site assistant "SABARINA": fixed rules over the information the site already shows.
-// No AI service and nothing leaves the browser. It never invents: what the site does not say, it says it does not know.
+// The rules run in the browser (bot-ai.ts may help understand free wording). It never invents: what the site does not say, it says it does not know.
 import { explain, subjectOf, type Subject } from "./bot-knowledge";
 import { isLaser, laserInstructions } from "./clinic-config";
 import type { ClinicDetails, Product, Service } from "./clinic.functions";
@@ -79,6 +79,8 @@ export type BotReply = {
   like?: boolean;
   links?: BotLink[];
   chips?: string[];
+  /** The rules did not understand the message. */
+  unknown?: boolean;
   memory: BotMemory;
 };
 
@@ -429,8 +431,8 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
     ...extra,
     memory: about ? { ...keep, serviceId: about.id } : keep,
   });
-  const unknown = () =>
-    say(
+  const unknown = (): BotReply => ({
+    ...say(
       pick(
         [
           "שאלה טובה! על זה אין לי מידע באתר, ואני לא רוצה לנחש. בקליניקה ישמחו לענות לך.",
@@ -439,7 +441,9 @@ function respond(message: string, data: BotData, memory: BotMemory): BotReply {
         turn,
       ),
       { links: contactLinks(data.clinic), chips: startChips },
-    );
+    ),
+    unknown: true,
+  });
   const which = (question: string, wish?: Wish): BotReply => ({
     text: question,
     chips: (found.length > 1 ? found : services).map((s) => s.name),

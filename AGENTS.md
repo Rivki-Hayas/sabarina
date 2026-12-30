@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## App architecture
+- The site assistant may use the clinic's own Gemini key (GEMINI_API_KEY in Secrets, the owner chose the free tier), outside Lovable's gateway: only to classify a message the rules did not understand (src/lib/bot-ai.ts), never to write an answer. Without the key it is off.
 - Use TanStack file routes and shared clinic UI; public reads use server functions and Query loaders, authenticated management relies on database RLS.
 - Keep brand tokens in src/styles.css and missing business details in src/lib/clinic-config.ts, to preserve the original supplied identity.
 - Signed-in pages live under src/routes/_authenticated (client-only gate); /admin additionally checks is_admin, and management screens read and write through the browser client so RLS is the enforcement point.

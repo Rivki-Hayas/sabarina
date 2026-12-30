@@ -6,6 +6,7 @@ import { cactus } from "@/components/clinic";
 import { Logo } from "@/components/logo";
 import { useAuth } from "@/hooks/use-auth";
 import { useClinic } from "@/hooks/use-clinic";
+import { botAiEnabled, understand } from "@/lib/bot-ai.functions";
 import { forgetChat, KEEP_MS, loadChat, saveChat } from "@/lib/bot-store";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -55,6 +56,17 @@ export function SabarinaBot() {
   const lastAt = useRef(0);
   const restored = useRef<string | null | undefined>(undefined);
   const href = useRouterState({ select: (s) => s.location.href });
+  const aiOn = useRef(false);
+  const [aiNote, setAiNote] = useState(false);
+  useEffect(() => {
+    if (!open || aiOn.current) return;
+    botAiEnabled()
+      .then((on) => {
+        aiOn.current = on;
+        setAiNote(on);
+      })
+      .catch(() => {});
+  }, [open]);
 
   const add = (line: Omit<Line, "id" | "time">) => {
     const id = nextId.current++;
@@ -203,7 +215,14 @@ export function SabarinaBot() {
       data.catch(() => {}); // handled by the await below
       await wait(READ_MS);
       read();
-      const answer = reply(message, await data, memory.current);
+      const known = await data;
+      let answer = reply(message, known, memory.current);
+      // Only what the rules did not understand is sent out, and only to find which question was meant.
+      if (answer.unknown && aiOn.current) {
+        const meant = await understand({ data: { message } }).catch(() => null);
+        const better = meant ? reply(meant, known, memory.current) : null;
+        if (better && !better.unknown) answer = better;
+      }
       memory.current = answer.memory;
       if (answer.like)
         setLines((all) => {
@@ -321,6 +340,12 @@ export function SabarinaBot() {
               </div>
             )}
           </div>
+          {aiNote && (
+            <p className="bot-note">
+              שאלה שלא אבין עשויה להישלח לשירות Google כדי להבין אותה. נא לא לכתוב פרטים אישיים או
+              רפואיים.
+            </p>
+          )}
           <form className="bot-form" onSubmit={submit}>
             <input
               ref={input}
