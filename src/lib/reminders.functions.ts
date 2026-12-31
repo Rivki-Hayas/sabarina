@@ -1,13 +1,16 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { failedDeliveries, syncPendingReminders, syncReminder } from "./reminders.server";
+import { syncVisibleReminder } from "./reminder-access.server";
+import { failedDeliveries, syncPendingReminders } from "./reminders.server";
 
-// Open to guests on purpose (a guest books without an account): the caller supplies only an appointment id,
-// and the recipient, content and time all come from the stored appointment.
+/** Signed in only, for her own appointment or by the manager. Guest bookings and cancel links sync on the server itself. */
 export const syncAppointmentReminder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ appointmentId: z.string().uuid() }).parse(d))
-  .handler(async ({ data }) => ({ result: await syncReminder(data.appointmentId) }));
+  .handler(async ({ data, context }) =>
+    syncVisibleReminder(context.supabase, data.appointmentId),
+  );
 
 /** Manager only: customer addresses are in the answer, so the caller's admin status is checked here, not just on the page. */
 export const getFailedDeliveries = createServerFn({ method: "GET" })

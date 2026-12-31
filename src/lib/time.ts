@@ -28,7 +28,14 @@ export type SpecialRow = {
 };
 export type Slot = { minutes: number; iso: string };
 /** A stored decision for one date: closed (festival, eve, chol hamoed) or opened by the manager. */
-export type ClosedRow = { date: string; is_closed: boolean; kind?: string; reason?: string };
+export type ClosedRow = {
+  date: string;
+  is_closed: boolean;
+  kind?: string;
+  reason?: string;
+  /** Sent to visitors in place of the manager's kind and reason. */
+  holy?: boolean;
+};
 
 export function ilParts(d: Date | number | string) {
   const p: Record<string, string> = {};
@@ -75,14 +82,24 @@ export function isClosedDate(date: string, closed: ClosedRow[]) {
   const row = closed.find((c) => c.date === date);
   return row ? row.is_closed : dayOfWeek(date) === 6;
 }
+/** A festival day or chol hamoed, by the stored kind and reason. */
+export function isHolyRow(row: ClosedRow) {
+  if (row.holy !== undefined) return row.holy;
+  if (row.kind === "holiday" || row.kind === "chol_hamoed") return true;
+  // Two "eve" days are themselves chol hamoed.
+  return row.kind === "eve" && /הושענא|שביעי של פסח/.test(row.reason ?? "");
+}
+/** What the public site gets about a closed date: enough to offer the right hours, without the manager's notes. */
+export const publicClosedRow = (row: ClosedRow): ClosedRow => ({
+  date: row.date,
+  is_closed: row.is_closed,
+  holy: isHolyRow(row),
+});
 /** A Saturday night that leads into a festival day or chol hamoed takes no appointments, even if the date was opened. */
 function holyNight(saturday: string, closed: ClosedRow[]) {
   const sunday = addDays(saturday, 1);
   const row = closed.find((c) => c.date === sunday);
-  if (!row) return false;
-  if (row.kind === "holiday" || row.kind === "chol_hamoed") return true;
-  // Two "eve" days are themselves chol hamoed.
-  return row.kind === "eve" && /הושענא|שביעי של פסח/.test(row.reason ?? "");
+  return !!row && isHolyRow(row);
 }
 /**
  * The earliest minute an appointment may start on a Saturday: an hour after Shabbat ends, rounded up to the next

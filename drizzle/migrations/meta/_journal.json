@@ -85,6 +85,13 @@
       "when": 1798536762243,
       "tag": "0011_site_dev_mode",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798716137294,
+      "tag": "0012_close_product_image_and_closed_days_reads",
+      "breakpoints": true
     }
   ]
 }

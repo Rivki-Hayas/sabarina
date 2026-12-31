@@ -32,6 +32,7 @@ import { Route as AuthenticatedAdminProductsRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminRemindersRouteImport } from './routes/_authenticated/admin/reminders'
 import { Route as AuthenticatedAdminScheduleRouteImport } from './routes/_authenticated/admin/schedule'
 import { Route as AuthenticatedAdminServicesRouteImport } from './routes/_authenticated/admin/services'
+import { Route as ApiProductImageIdRouteImport } from './routes/api/product-image.$id'
 import { Route as ApiPublicAccessRouteImport } from './routes/api/public/access'
 import { Route as ApiPublicJobsAppointmentRemindersRouteImport } from './routes/api/public/jobs/appointment-reminders'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -158,6 +159,11 @@ const AuthenticatedAdminServicesRoute =
     path: '/services',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const ApiProductImageIdRoute = ApiProductImageIdRouteImport.update({
+  id: '/api/product-image/$id',
+  path: '/api/product-image/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAccessRoute = ApiPublicAccessRouteImport.update({
   id: '/api/public/access',
   path: '/api/public/access',
@@ -208,6 +214,7 @@ export interface FileRoutesByFullPath {
   '/admin/reminders': typeof AuthenticatedAdminRemindersRoute
   '/admin/schedule': typeof AuthenticatedAdminScheduleRoute
   '/admin/services': typeof AuthenticatedAdminServicesRoute
+  '/api/product-image/$id': typeof ApiProductImageIdRoute
   '/api/public/access': typeof ApiPublicAccessRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/jobs/appointment-reminders': typeof ApiPublicJobsAppointmentRemindersRoute
@@ -236,6 +243,7 @@ export interface FileRoutesByTo {
   '/admin/reminders': typeof AuthenticatedAdminRemindersRoute
   '/admin/schedule': typeof AuthenticatedAdminScheduleRoute
   '/admin/services': typeof AuthenticatedAdminServicesRoute
+  '/api/product-image/$id': typeof ApiProductImageIdRoute
   '/api/public/access': typeof ApiPublicAccessRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/api/public/jobs/appointment-reminders': typeof ApiPublicJobsAppointmentRemindersRoute
@@ -267,6 +275,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/reminders': typeof AuthenticatedAdminRemindersRoute
   '/_authenticated/admin/schedule': typeof AuthenticatedAdminScheduleRoute
   '/_authenticated/admin/services': typeof AuthenticatedAdminServicesRoute
+  '/api/product-image/$id': typeof ApiProductImageIdRoute
   '/api/public/access': typeof ApiPublicAccessRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/jobs/appointment-reminders': typeof ApiPublicJobsAppointmentRemindersRoute
@@ -298,6 +307,7 @@ export interface FileRouteTypes {
     | '/admin/reminders'
     | '/admin/schedule'
     | '/admin/services'
+    | '/api/product-image/$id'
     | '/api/public/access'
     | '/admin/'
     | '/api/public/jobs/appointment-reminders'
@@ -326,6 +336,7 @@ export interface FileRouteTypes {
     | '/admin/reminders'
     | '/admin/schedule'
     | '/admin/services'
+    | '/api/product-image/$id'
     | '/api/public/access'
     | '/admin'
     | '/api/public/jobs/appointment-reminders'
@@ -356,6 +367,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/reminders'
     | '/_authenticated/admin/schedule'
     | '/_authenticated/admin/services'
+    | '/api/product-image/$id'
     | '/api/public/access'
     | '/_authenticated/admin/'
     | '/api/public/jobs/appointment-reminders'
@@ -378,6 +390,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TreatmentsRoute: typeof TreatmentsRoute
+  ApiProductImageIdRoute: typeof ApiProductImageIdRoute
   ApiPublicAccessRoute: typeof ApiPublicAccessRoute
   ApiPublicJobsAppointmentRemindersRoute: typeof ApiPublicJobsAppointmentRemindersRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
@@ -548,6 +561,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminServicesRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/api/product-image/$id': {
+      id: '/api/product-image/$id'
+      path: '/api/product-image/$id'
+      fullPath: '/api/product-image/$id'
+      preLoaderRoute: typeof ApiProductImageIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/access': {
       id: '/api/public/access'
       path: '/api/public/access'
@@ -641,6 +661,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TreatmentsRoute: TreatmentsRoute,
+  ApiProductImageIdRoute: ApiProductImageIdRoute,
   ApiPublicAccessRoute: ApiPublicAccessRoute,
   ApiPublicJobsAppointmentRemindersRoute:
     ApiPublicJobsAppointmentRemindersRoute,

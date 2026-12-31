@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { publicClient } from "./clinic.server";
 import { isMissingTable, type ServiceArea } from "./laser";
-import type { ClosedRow, HoursRow, SpecialRow } from "./time";
+import { publicClosedRow, type ClosedRow, type HoursRow, type SpecialRow } from "./time";
 
 export type Service = {
   id: string;
@@ -87,7 +87,7 @@ export const getHours = createServerFn({ method: "GET" }).handler(
       console.error(h.error ?? s.error ?? c.error);
       throw new Error("hours_unavailable");
     }
-    return { hours: h.data, special: s.data, closed: c.data };
+    return { hours: h.data, special: s.data, closed: c.data.map(publicClosedRow) };
   },
 );
 
@@ -141,27 +141,16 @@ export const getProducts = createServerFn({ method: "GET" }).handler(
       console.error(error);
       throw new Error("products_unavailable");
     }
-    const paths = data.map((p) => p.image_url).filter((p): p is string => !!p);
-    const urls = new Map<string, string>();
-    if (paths.length) {
-      // The image bucket is private: sign links only for images of products guests may already see.
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { data: signed } = await supabaseAdmin.storage
-        .from("product-images")
-        .createSignedUrls(paths, 60 * 60 * 12);
-      const srv = process.env["SUPABASE_URL"]?.replace(/\/+$/, "");
-      const pub = (import.meta.env["VITE_SUPABASE_URL"] as string | undefined)?.replace(/\/+$/, "");
-      for (const s of signed ?? [])
-        if (s.path && s.signedUrl)
-          urls.set(s.path, srv && pub ? s.signedUrl.replace(srv, pub) : s.signedUrl);
-    }
     return data.map((p) => ({
       id: p.id,
       name: p.name,
       description: p.description,
       price: p.price,
       category: p.category,
-      image: p.image_url ? (urls.get(p.image_url) ?? null) : null,
+      // Checked on every view (product-image.server.ts), so hiding a product hides its image at once.
+      image: p.image_url
+        ? `/api/product-image/${p.id}?v=${encodeURIComponent(p.image_url)}`
+        : null,
     }));
   },
 );

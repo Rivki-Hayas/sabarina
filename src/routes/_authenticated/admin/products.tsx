@@ -20,7 +20,6 @@ type Row = {
   category: string | null;
   image_url: string | null;
   is_active: boolean;
-  thumb: string | null;
 };
 type Draft = {
   id?: string;
@@ -29,7 +28,6 @@ type Draft = {
   category: string;
   description: string;
   image_url: string | null;
-  thumb: string | null;
 };
 const BUCKET = "product-images";
 
@@ -40,13 +38,30 @@ async function fetchProducts(): Promise<Row[]> {
     .order("created_at", { ascending: false })
     .limit(500);
   if (error) throw error;
-  const paths = data.map((p) => p.image_url).filter((p): p is string => !!p);
-  const urls = new Map<string, string>();
-  if (paths.length) {
-    const { data: signed } = await supabase.storage.from(BUCKET).createSignedUrls(paths, 3600);
-    for (const s of signed ?? []) if (s.path && s.signedUrl) urls.set(s.path, s.signedUrl);
-  }
-  return data.map((p) => ({ ...p, thumb: p.image_url ? (urls.get(p.image_url) ?? null) : null }));
+  return data;
+}
+/** The stored image, read with the manager's own rights each time; no link that would outlive them is created. */
+function useStoredImage(path: string | null) {
+  const { data } = useQuery({
+    queryKey: ["admin", "product-image", path],
+    enabled: !!path,
+    staleTime: Infinity,
+    queryFn: async () => {
+      const { data: file, error } = await supabase.storage.from(BUCKET).download(path!);
+      if (error) throw error;
+      return new Promise<string>((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(String(r.result));
+        r.onerror = () => rej(new Error("read"));
+        r.readAsDataURL(file);
+      });
+    },
+  });
+  return data ?? null;
+}
+function Thumb({ path }: { path: string | null }) {
+  const image = useStoredImage(path);
+  return <img className="thumb" src={image ?? cactus.url} alt="" width="48" height="60" />;
 }
 /** Crop to 4:5 around the chosen focus point and compress to WebP. */
 function cropToWebp(bitmap: ImageBitmap, focus: number): Promise<Blob> {
@@ -98,7 +113,6 @@ function Products() {
     category: "",
     description: "",
     image_url: null,
-    thumb: null,
   };
   return (
     <div className="admin-page">
@@ -136,14 +150,7 @@ function Products() {
         <ul className="manage-list">
           {list.map((p) => (
             <li key={p.id} className={p.is_active ? "" : "inactive"}>
-              <img
-                className="thumb"
-                src={p.thumb ?? cactus.url}
-                alt=""
-                width="48"
-                height="60"
-                loading="lazy"
-              />
+              <Thumb path={p.image_url} />
               <div className="manage-main">
                 <strong>{p.name}</strong>
                 <span>
@@ -173,7 +180,6 @@ function Products() {
                       category: p.category ?? "",
                       description: p.description ?? "",
                       image_url: p.image_url,
-                      thumb: p.thumb,
                     })
                   }
                   aria-label={`עריכת ${p.name}`}
@@ -246,7 +252,8 @@ function ProductForm({
     }
   }
   const price = Number(f.price);
-  const image = previewUrl ?? f.thumb;
+  const stored = useStoredImage(f.image_url);
+  const image = previewUrl ?? stored;
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (pending) return;

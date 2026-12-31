@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { closedCalendar, onClosedDates, type ClosedDay } from "@/lib/closed-days";
 import { holidaysOfHebrewYear } from "@/lib/holidays";
-import { isClosedDate, slotsFor, windowsFor, zonedToUtc, type HoursRow } from "@/lib/time";
+import { isClosedDate, publicClosedRow, slotsFor, windowsFor, zonedToUtc, type HoursRow } from "@/lib/time";
 
 const everyDay: HoursRow[] = Array.from({ length: 7 }, (_, d) => ({
   day_of_week: d,
@@ -91,5 +91,16 @@ describe("Shabbat and festival closing", () => {
     ];
     expect(onClosedDates(appts, rows).map((a) => a.id)).toEqual(["a"]);
     expect(appts[0]?.status).toBe("confirmed");
+  });
+
+  it("gives visitors the same hours without the manager's notes", () => {
+    const open: ClosedDay[] = [
+      ...rows.filter((r) => r.date !== "2027-04-24"),
+      { date: "2027-04-24", reason: "הערה פרטית", kind: "manual", is_closed: false },
+    ];
+    const shown = open.map(publicClosedRow);
+    for (const row of shown) expect(Object.keys(row).sort()).toEqual(["date", "holy", "is_closed"]);
+    for (const { date } of closedCalendar("2027-04-18", 200, open))
+      expect(windowsFor(date, everyDay, [], shown)).toEqual(windowsFor(date, everyDay, [], open));
   });
 });
